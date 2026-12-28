@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="title" width="392" height="340" viewBox="0 0 392 340">
+<title id="title">虚基类 A 的两个指针</title>
+<style>
+svg { --ink:#173648; --low:#f5fafc; --mid:#d7f0f8; --high:#9ddbe8; --accent:#b64722; }
+@media (prefers-color-scheme:dark) { svg { --ink:#e0f1fa; --low:#172735; --mid:#153b4a; --high:#1a5463; --accent:#ffac7e } }
+text {fill:var(--ink);font:15px Consolas,monospace;text-anchor:middle}
+rect,ellipse,path {stroke:var(--ink);stroke-width:1.5;fill:var(--low)}
+.mid {fill:var(--mid)} .high {fill:var(--high)}
+path {fill:none} .pointer {stroke:var(--accent)} polygon {fill:var(--ink)}
+</style>
+<defs><marker id="arrow" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="7" markerHeight="7" orient="auto"><polygon points="0,1 10,5 0,9"/></marker></defs>
+<rect x="65" y="8" width="262" height="62" class="low"/>
+<text x="196.0" y="44.0">B Data Members</text>
+<rect x="65" y="70" width="262" height="34" class="mid"/>
+<text x="196.0" y="92.0">Pointer to virtual base class</text>
+<rect x="65" y="104" width="262" height="62" class="low"/>
+<text x="196.0" y="140.0">C Data Members</text>
+<rect x="65" y="166" width="262" height="34" class="mid"/>
+<text x="196.0" y="188.0">Pointer to virtual base class</text>
+<rect x="65" y="200" width="262" height="62" class="low"/>
+<text x="196.0" y="236.0">D Data Members</text>
+<rect x="65" y="262" width="262" height="62" class="low"/>
+<text x="196.0" y="298.0">A Data Members</text>
+<path d="M65 87 C-9 107 -9 238 65 262" marker-end="url(#arrow)"/>
+<path d="M327 183 C401 203 401 238 327 262" marker-end="url(#arrow)"/>
+</svg>

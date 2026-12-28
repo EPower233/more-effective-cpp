@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="title" width="412" height="285" viewBox="0 0 412 285">
+<title id="title">程序地址空间的简化模型</title>
+<style>
+svg { --ink:#173648; --low:#f5fafc; --mid:#d7f0f8; --high:#9ddbe8; --accent:#b64722; }
+@media (prefers-color-scheme:dark) { svg { --ink:#e0f1fa; --low:#172735; --mid:#153b4a; --high:#1a5463; --accent:#ffac7e } }
+text {fill:var(--ink);font:15px Consolas,monospace;text-anchor:middle}
+rect,ellipse,path {stroke:var(--ink);stroke-width:1.5;fill:var(--low)}
+.mid {fill:var(--mid)} .high {fill:var(--high)}
+path {fill:none} .pointer {stroke:var(--accent)} polygon {fill:var(--ink)}
+</style>
+<defs><marker id="arrow" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="7" markerHeight="7" orient="auto"><polygon points="0,1 10,5 0,9"/></marker></defs>
+<text x="65" y="111.5">Program’s</text>
+<text x="65" y="129.5">Address</text>
+<text x="65" y="147.5">Space</text>
+<text x="65" y="165.5">(Incomplete</text>
+<text x="65" y="183.5">Picture)</text>
+<text x="356" y="24.0">High</text>
+<text x="356" y="42.0">Addresses</text>
+<text x="356" y="251.0">Low</text>
+<text x="356" y="269.0">Addresses</text>
+<rect x="139" y="10" width="160" height="77" class="high"/>
+<text x="219.0" y="44.5">Stack</text>
+<text x="219.0" y="62.5">(Grows Down)</text>
+<rect x="139" y="87" width="160" height="112" class="low"/>
+<rect x="139" y="199" width="160" height="76" class="high"/>
+<text x="219.0" y="233.0">Heap</text>
+<text x="219.0" y="251.0">(Grows Up)</text>
+</svg>

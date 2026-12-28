@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="title" width="268" height="286" viewBox="0 0 268 286">
+<title id="title">五个字符串共享 Hello</title>
+<style>
+svg { --ink:#173648; --low:#f5fafc; --mid:#d7f0f8; --high:#9ddbe8; --accent:#b64722; }
+@media (prefers-color-scheme:dark) { svg { --ink:#e0f1fa; --low:#172735; --mid:#153b4a; --high:#1a5463; --accent:#ffac7e } }
+text {fill:var(--ink);font:15px Consolas,monospace;text-anchor:middle}
+rect,ellipse,path {stroke:var(--ink);stroke-width:1.5;fill:var(--low)}
+.mid {fill:var(--mid)} .high {fill:var(--high)}
+path {fill:none} .pointer {stroke:var(--accent)} polygon {fill:var(--ink)}
+</style>
+<defs><marker id="arrow" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="7" markerHeight="7" orient="auto"><polygon points="0,1 10,5 0,9"/></marker></defs>
+<ellipse cx="28" cy="31" rx="21" ry="21" class="mid"/>
+<text x="28" y="36.0">a</text>
+<path d="M 49,31 C 108.5,31 108.5,131.0 168,131.0" class="pointer" marker-end="url(#arrow)"/>
+<rect x="168" y="122.0" width="90" height="42" class="high"/>
+<text x="213.0" y="148.0">Hello</text>
+<ellipse cx="28" cy="87" rx="21" ry="21" class="mid"/>
+<text x="28" y="92.0">b</text>
+<path d="M 49,87 C 108.5,87 108.5,137.0 168,137.0" class="pointer" marker-end="url(#arrow)"/>
+<ellipse cx="28" cy="143" rx="21" ry="21" class="mid"/>
+<text x="28" y="148.0">c</text>
+<path d="M 49,143 C 108.5,143 108.5,143.0 168,143.0" class="pointer" marker-end="url(#arrow)"/>
+<ellipse cx="28" cy="199" rx="21" ry="21" class="mid"/>
+<text x="28" y="204.0">d</text>
+<path d="M 49,199 C 108.5,199 108.5,149.0 168,149.0" class="pointer" marker-end="url(#arrow)"/>
+<ellipse cx="28" cy="255" rx="21" ry="21" class="mid"/>
+<text x="28" y="260.0">e</text>
+<path d="M 49,255 C 108.5,255 108.5,155.0 168,155.0" class="pointer" marker-end="url(#arrow)"/>
+</svg>

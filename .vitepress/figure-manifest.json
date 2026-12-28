@@ -1,0 +1,1170 @@
+{
+  "version": 1,
+  "policy": "explicit-raster",
+  "source_inventory_evidence": "以章清单、Markdown 图片引用、转换脚本及图件目录为核对依据。只覆盖本次转入章节的图片，未断言所有底本图版均已识别。EPUB 使用节序号并记录原始图名。",
+  "source_figures": [
+    {
+      "id": "fig-en-front-matter-cover",
+      "document": "Effective C++ Digital Collection · More Effective C++ English edition",
+      "page": 329,
+      "locator_unit": "physical-pdf-page",
+      "label": "Book cover",
+      "locator": "原版封面"
+    },
+    {
+      "id": "fig-en-introduction-p346-1",
+      "document": "Effective C++ Digital Collection · More Effective C++ English edition",
+      "page": 346,
+      "locator_unit": "physical-pdf-page",
+      "label": "GameObject · SpaceShip · SpaceStation · Asteroid",
+      "locator": "转换脚本所标示的底本物理页及该页图序"
+    },
+    {
+      "id": "fig-en-item-09-p386-1",
+      "document": "Effective C++ Digital Collection · More Effective C++ English edition",
+      "page": 386,
+      "locator_unit": "physical-pdf-page",
+      "label": "ALA · Kitten · Puppy",
+      "locator": "转换脚本所标示的底本物理页及该页图序"
+    },
+    {
+      "id": "fig-en-item-12-p407-1",
+      "document": "Effective C++ Digital Collection · More Effective C++ English edition",
+      "page": 407,
+      "locator_unit": "physical-pdf-page",
+      "label": "invalid_argument · exception · runtime_error · logic_error · length_error · range_error · overflow_error · domain_error · out_of_range · underflow_err",
+      "locator": "转换脚本所标示的底本物理页及该页图序"
+    },
+    {
+      "id": "fig-en-item-24-p455-1",
+      "document": "Effective C++ Digital Collection · More Effective C++ English edition",
+      "page": 455,
+      "locator_unit": "physical-pdf-page",
+      "label": "implementation of · C1 · :: · f1 · f2 · f3 · ’s · vtbl · ~C1",
+      "locator": "转换脚本所标示的底本物理页及该页图序"
+    },
+    {
+      "id": "fig-en-item-24-p455-2",
+      "document": "Effective C++ Digital Collection · More Effective C++ English edition",
+      "page": 455,
+      "locator_unit": "physical-pdf-page",
+      "label": "implementation of · C2 · :: · f1 · C1 · f2 · f3 · ’s · vtbl · ~C2 · f5",
+      "locator": "转换脚本所标示的底本物理页及该页图序"
+    },
+    {
+      "id": "fig-en-item-24-p457-1",
+      "document": "Effective C++ Digital Collection · More Effective C++ English edition",
+      "page": 457,
+      "locator_unit": "physical-pdf-page",
+      "label": "Data members · for · the object · Object’s vptr",
+      "locator": "转换脚本所标示的底本物理页及该页图序"
+    },
+    {
+      "id": "fig-en-item-24-p458-1",
+      "document": "Effective C++ Digital Collection · More Effective C++ English edition",
+      "page": 458,
+      "locator_unit": "physical-pdf-page",
+      "label": "C2 · ’s · vtbl · C1 · Object · vptr · Data · Members · Implementations · of · ’s virtual · functions",
+      "locator": "转换脚本所标示的底本物理页及该页图序"
+    },
+    {
+      "id": "fig-en-item-24-p460-1",
+      "document": "Effective C++ Digital Collection · More Effective C++ English edition",
+      "page": 460,
+      "locator_unit": "physical-pdf-page",
+      "label": "B · D · C · A",
+      "locator": "转换脚本所标示的底本物理页及该页图序"
+    },
+    {
+      "id": "fig-en-item-24-p460-2",
+      "document": "Effective C++ Digital Collection · More Effective C++ English edition",
+      "page": 460,
+      "locator_unit": "physical-pdf-page",
+      "label": "B · Data Members · C · D · A · Pointer to virtual base class",
+      "locator": "转换脚本所标示的底本物理页及该页图序"
+    },
+    {
+      "id": "fig-en-item-24-p461-1",
+      "document": "Effective C++ Digital Collection · More Effective C++ English edition",
+      "page": 461,
+      "locator_unit": "physical-pdf-page",
+      "label": "B · Data Members · C · D · A · Pointer to virtual base class · vptr",
+      "locator": "转换脚本所标示的底本物理页及该页图序"
+    },
+    {
+      "id": "fig-en-item-24-p462-1",
+      "document": "Effective C++ Digital Collection · More Effective C++ English edition",
+      "page": 462,
+      "locator_unit": "physical-pdf-page",
+      "label": "implementation of · C1 · :: · f1 · f2 · f3 · ~C1 · ’s · type_info · object · vtbl",
+      "locator": "转换脚本所标示的底本物理页及该页图序"
+    },
+    {
+      "id": "fig-en-item-25-p465-1",
+      "document": "Effective C++ Digital Collection · More Effective C++ English edition",
+      "page": 465,
+      "locator_unit": "physical-pdf-page",
+      "label": "NLComponent · TextBlock · Graphic · NewsLetter · object · list · public · inheritance · pointers",
+      "locator": "转换脚本所标示的底本物理页及该页图序"
+    },
+    {
+      "id": "fig-en-item-27-p491-1",
+      "document": "Effective C++ Digital Collection · More Effective C++ English edition",
+      "page": 491,
+      "locator_unit": "physical-pdf-page",
+      "label": "High · Addresses · Low · Heap · Stack · (Grows Down) · (Grows Up) · Program’s · Address · Space · (Incomplete · Picture)",
+      "locator": "转换脚本所标示的底本物理页及该页图序"
+    },
+    {
+      "id": "fig-en-item-27-p492-1",
+      "document": "Effective C++ Digital Collection · More Effective C++ English edition",
+      "page": 492,
+      "locator_unit": "physical-pdf-page",
+      "label": "High · Addresses · Low · Heap · Stack · Static · Objects · (Grows Down) · (Grows Up) · Program’s · Address · Space · (Complete · Picture)",
+      "locator": "转换脚本所标示的底本物理页及该页图序"
+    },
+    {
+      "id": "fig-en-item-28-p514-1",
+      "document": "Effective C++ Digital Collection · More Effective C++ English edition",
+      "page": 514,
+      "locator_unit": "physical-pdf-page",
+      "label": "MusicProduct · CD · Cassette",
+      "locator": "转换脚本所标示的底本物理页及该页图序"
+    },
+    {
+      "id": "fig-en-item-28-p519-1",
+      "document": "Effective C++ Digital Collection · More Effective C++ English edition",
+      "page": 519,
+      "locator_unit": "physical-pdf-page",
+      "label": "MusicProduct · CasSingle · CD · Cassette",
+      "locator": "转换脚本所标示的底本物理页及该页图序"
+    },
+    {
+      "id": "fig-en-item-28-p522-1",
+      "document": "Effective C++ Digital Collection · More Effective C++ English edition",
+      "page": 522,
+      "locator_unit": "physical-pdf-page",
+      "label": "Smart · pointer-to- · const · - · T · pointer-to-non-",
+      "locator": "转换脚本所标示的底本物理页及该页图序"
+    },
+    {
+      "id": "fig-en-item-29-p525-1",
+      "document": "Effective C++ Digital Collection · More Effective C++ English edition",
+      "page": 525,
+      "locator_unit": "physical-pdf-page",
+      "label": "Hello · a · b · c · d · e",
+      "locator": "转换脚本所标示的底本物理页及该页图序"
+    },
+    {
+      "id": "fig-en-item-29-p525-2",
+      "document": "Effective C++ Digital Collection · More Effective C++ English edition",
+      "page": 525,
+      "locator_unit": "physical-pdf-page",
+      "label": "a · b · Hello · c · d · e",
+      "locator": "转换脚本所标示的底本物理页及该页图序"
+    },
+    {
+      "id": "fig-en-item-29-p526-1",
+      "document": "Effective C++ Digital Collection · More Effective C++ English edition",
+      "page": 526,
+      "locator_unit": "physical-pdf-page",
+      "label": "5 · a · b · Hello · c · d · e",
+      "locator": "转换脚本所标示的底本物理页及该页图序"
+    },
+    {
+      "id": "fig-en-item-29-p528-1",
+      "document": "Effective C++ Digital Collection · More Effective C++ English edition",
+      "page": 528,
+      "locator_unit": "physical-pdf-page",
+      "label": "More Effective C++ · s · 1",
+      "locator": "转换脚本所标示的底本物理页及该页图序"
+    },
+    {
+      "id": "fig-en-item-29-p528-2",
+      "document": "Effective C++ Digital Collection · More Effective C++ English edition",
+      "page": 528,
+      "locator_unit": "physical-pdf-page",
+      "label": "More Effective C++ · s1 · 1 · s2",
+      "locator": "转换脚本所标示的底本物理页及该页图序"
+    },
+    {
+      "id": "fig-en-item-29-p529-1",
+      "document": "Effective C++ Digital Collection · More Effective C++ English edition",
+      "page": 529,
+      "locator_unit": "physical-pdf-page",
+      "label": "More Effective C++ · s1 · 2 · s2",
+      "locator": "转换脚本所标示的底本物理页及该页图序"
+    },
+    {
+      "id": "fig-en-item-29-p532-1",
+      "document": "Effective C++ Digital Collection · More Effective C++ English edition",
+      "page": 532,
+      "locator_unit": "physical-pdf-page",
+      "label": "Hello · s1 · 1 · p",
+      "locator": "转换脚本所标示的底本物理页及该页图序"
+    },
+    {
+      "id": "fig-en-item-29-p533-1",
+      "document": "Effective C++ Digital Collection · More Effective C++ English edition",
+      "page": 533,
+      "locator_unit": "physical-pdf-page",
+      "label": "s1 · 2 · s2 · Hello · p",
+      "locator": "转换脚本所标示的底本物理页及该页图序"
+    },
+    {
+      "id": "fig-en-item-29-p544-1",
+      "document": "Effective C++ Digital Collection · More Effective C++ English edition",
+      "page": 544,
+      "locator_unit": "physical-pdf-page",
+      "label": "String · object · RCPtr · StringValue · RCObject · class · Heap Memory · public · inheritance · pointer",
+      "locator": "转换脚本所标示的底本物理页及该页图序"
+    },
+    {
+      "id": "fig-en-item-29-p549-1",
+      "document": "Effective C++ Digital Collection · More Effective C++ English edition",
+      "page": 549,
+      "locator_unit": "physical-pdf-page",
+      "label": "RCWidget · object · RCPtr · Widget · RCObject · class · public · inheritance · pointer",
+      "locator": "转换脚本所标示的底本物理页及该页图序"
+    },
+    {
+      "id": "fig-en-item-29-p549-2",
+      "document": "Effective C++ Digital Collection · More Effective C++ English edition",
+      "page": 549,
+      "locator_unit": "physical-pdf-page",
+      "label": "RCWidget · RCIPtr · object · RCObject · class · public · inheritance · pointer · Widget · CountHolder",
+      "locator": "转换脚本所标示的底本物理页及该页图序"
+    },
+    {
+      "id": "fig-en-item-31-p570-1",
+      "document": "Effective C++ Digital Collection · More Effective C++ English edition",
+      "page": 570,
+      "locator_unit": "physical-pdf-page",
+      "label": "GameObject · SpaceShip · SpaceStation · Asteroid",
+      "locator": "转换脚本所标示的底本物理页及该页图序"
+    },
+    {
+      "id": "fig-en-item-31-p583-1",
+      "document": "Effective C++ Digital Collection · More Effective C++ English edition",
+      "page": 583,
+      "locator_unit": "physical-pdf-page",
+      "label": "B · Data Members · C · D · A · Pointer to virtual base class · vptr",
+      "locator": "转换脚本所标示的底本物理页及该页图序"
+    },
+    {
+      "id": "fig-en-item-31-p589-1",
+      "document": "Effective C++ Digital Collection · More Effective C++ English edition",
+      "page": 589,
+      "locator_unit": "physical-pdf-page",
+      "label": "Military · Ship · Commercial · SpaceStation · GameObject · SpaceShip · Asteroid",
+      "locator": "转换脚本所标示的底本物理页及该页图序"
+    },
+    {
+      "id": "fig-en-item-33-p599-1",
+      "document": "Effective C++ Digital Collection · More Effective C++ English edition",
+      "page": 599,
+      "locator_unit": "physical-pdf-page",
+      "label": "Animal · Lizard · Chicken",
+      "locator": "转换脚本所标示的底本物理页及该页图序"
+    },
+    {
+      "id": "fig-en-item-33-p605-1",
+      "document": "Effective C++ Digital Collection · More Effective C++ English edition",
+      "page": 605,
+      "locator_unit": "physical-pdf-page",
+      "label": "AbstractAnimal · Lizard · Animal · Chicken",
+      "locator": "转换脚本所标示的底本物理页及该页图序"
+    },
+    {
+      "id": "fig-en-item-33-p607-1",
+      "document": "Effective C++ Digital Collection · More Effective C++ English edition",
+      "page": 607,
+      "locator_unit": "physical-pdf-page",
+      "label": "A · C2 · C1 · Your initial idea · Your transformed hierarchy",
+      "locator": "转换脚本所标示的底本物理页及该页图序"
+    },
+    {
+      "id": "fig-zh-title-page-cover",
+      "document": "More Effective C++ 中文版",
+      "page": 1,
+      "locator_unit": "physical-pdf-page",
+      "label": "More Effective C++ 中文版封面",
+      "locator": "原版封面"
+    },
+    {
+      "id": "fig-zh-introduction-fig-9",
+      "document": "More Effective C++ 中文版",
+      "page": 9,
+      "locator_unit": "physical-pdf-page",
+      "label": "GameObject 的继承体系",
+      "locator": "原文提取记录 work/lines.json 中的图标记 @9"
+    },
+    {
+      "id": "fig-zh-item-24-fig-199",
+      "document": "More Effective C++ 中文版",
+      "page": 102,
+      "locator_unit": "physical-pdf-page",
+      "label": "C1 的虚函数表",
+      "locator": "原文提取记录 work/lines.json 中的图标记 @199"
+    },
+    {
+      "id": "fig-zh-item-24-fig-203",
+      "document": "More Effective C++ 中文版",
+      "page": 103,
+      "locator_unit": "physical-pdf-page",
+      "label": "C2 的虚函数表",
+      "locator": "原文提取记录 work/lines.json 中的图标记 @203"
+    },
+    {
+      "id": "fig-zh-item-24-fig-207",
+      "document": "More Effective C++ 中文版",
+      "page": 104,
+      "locator_unit": "physical-pdf-page",
+      "label": "对象中的数据成员和虚表指针",
+      "locator": "原文提取记录 work/lines.json 中的图标记 @207"
+    },
+    {
+      "id": "fig-zh-item-24-fig-211",
+      "document": "More Effective C++ 中文版",
+      "page": 105,
+      "locator_unit": "physical-pdf-page",
+      "label": "多个对象指向所属类的同一张虚函数表",
+      "locator": "原文提取记录 work/lines.json 中的图标记 @211"
+    },
+    {
+      "id": "fig-zh-item-24-fig-215",
+      "document": "More Effective C++ 中文版",
+      "page": 106,
+      "locator_unit": "physical-pdf-page",
+      "label": "A、B、C、D 的菱形继承",
+      "locator": "原文提取记录 work/lines.json 中的图标记 @215"
+    },
+    {
+      "id": "fig-zh-item-24-fig-219",
+      "document": "More Effective C++ 中文版",
+      "page": 107,
+      "locator_unit": "physical-pdf-page",
+      "label": "虚基类 A 的两个指针",
+      "locator": "原文提取记录 work/lines.json 中的图标记 @219"
+    },
+    {
+      "id": "fig-zh-item-24-fig-223",
+      "document": "More Effective C++ 中文版",
+      "page": 108,
+      "locator_unit": "physical-pdf-page",
+      "label": "D 对象中的三个虚表指针与两个虚基类指针",
+      "locator": "原文提取记录 work/lines.json 中的图标记 @223"
+    },
+    {
+      "id": "fig-zh-item-24-fig-227",
+      "document": "More Effective C++ 中文版",
+      "page": 109,
+      "locator_unit": "physical-pdf-page",
+      "label": "C1 的虚函数表与类型信息",
+      "locator": "原文提取记录 work/lines.json 中的图标记 @227"
+    },
+    {
+      "id": "fig-zh-item-25-fig-231",
+      "document": "More Effective C++ 中文版",
+      "page": 110,
+      "locator_unit": "physical-pdf-page",
+      "label": "NewsLetter 包含的列表及其组件",
+      "locator": "原文提取记录 work/lines.json 中的图标记 @231"
+    },
+    {
+      "id": "fig-zh-item-27-fig-277",
+      "document": "More Effective C++ 中文版",
+      "page": 132,
+      "locator_unit": "physical-pdf-page",
+      "label": "程序地址空间的简化模型",
+      "locator": "原文提取记录 work/lines.json 中的图标记 @277"
+    },
+    {
+      "id": "fig-zh-item-27-fig-281",
+      "document": "More Effective C++ 中文版",
+      "page": 133,
+      "locator_unit": "physical-pdf-page",
+      "label": "程序地址空间与静态对象",
+      "locator": "原文提取记录 work/lines.json 中的图标记 @281"
+    },
+    {
+      "id": "fig-zh-item-28-fig-309",
+      "document": "More Effective C++ 中文版",
+      "page": 146,
+      "locator_unit": "physical-pdf-page",
+      "label": "MusicProduct 的继承体系",
+      "locator": "原文提取记录 work/lines.json 中的图标记 @309"
+    },
+    {
+      "id": "fig-zh-item-28-fig-317",
+      "document": "More Effective C++ 中文版",
+      "page": 149,
+      "locator_unit": "physical-pdf-page",
+      "label": "MusicProduct 的继承体系",
+      "locator": "原文提取记录 work/lines.json 中的图标记 @317"
+    },
+    {
+      "id": "fig-zh-item-28-fig-323",
+      "document": "More Effective C++ 中文版",
+      "page": 151,
+      "locator_unit": "physical-pdf-page",
+      "label": "非常量与常量智能指针的继承关系",
+      "locator": "原文提取记录 work/lines.json 中的图标记 @323"
+    },
+    {
+      "id": "fig-zh-item-29-fig-329",
+      "document": "More Effective C++ 中文版",
+      "page": 153,
+      "locator_unit": "physical-pdf-page",
+      "label": "五个字符串各自存储 Hello",
+      "locator": "原文提取记录 work/lines.json 中的图标记 @329"
+    },
+    {
+      "id": "fig-zh-item-29-fig-331",
+      "document": "More Effective C++ 中文版",
+      "page": 153,
+      "locator_unit": "physical-pdf-page",
+      "label": "五个字符串共享 Hello",
+      "locator": "原文提取记录 work/lines.json 中的图标记 @331"
+    },
+    {
+      "id": "fig-zh-item-29-fig-335",
+      "document": "More Effective C++ 中文版",
+      "page": 154,
+      "locator_unit": "physical-pdf-page",
+      "label": "五个字符串共享一个带引用计数的值",
+      "locator": "原文提取记录 work/lines.json 中的图标记 @335"
+    },
+    {
+      "id": "fig-zh-item-29-fig-341",
+      "document": "More Effective C++ 中文版",
+      "page": 156,
+      "locator_unit": "physical-pdf-page",
+      "label": "单一字符串的引用计数",
+      "locator": "原文提取记录 work/lines.json 中的图标记 @341"
+    },
+    {
+      "id": "fig-zh-item-29-fig-343",
+      "document": "More Effective C++ 中文版",
+      "page": 156,
+      "locator_unit": "physical-pdf-page",
+      "label": "两个独立字符串及其引用计数",
+      "locator": "原文提取记录 work/lines.json 中的图标记 @343"
+    },
+    {
+      "id": "fig-zh-item-29-fig-347",
+      "document": "More Effective C++ 中文版",
+      "page": 157,
+      "locator_unit": "physical-pdf-page",
+      "label": "两个字符串共享一个值",
+      "locator": "原文提取记录 work/lines.json 中的图标记 @347"
+    },
+    {
+      "id": "fig-zh-item-29-fig-355",
+      "document": "More Effective C++ 中文版",
+      "page": 160,
+      "locator_unit": "physical-pdf-page",
+      "label": "指针 p 指向字符串的字符数据",
+      "locator": "原文提取记录 work/lines.json 中的图标记 @355"
+    },
+    {
+      "id": "fig-zh-item-29-fig-357",
+      "document": "More Effective C++ 中文版",
+      "page": 160,
+      "locator_unit": "physical-pdf-page",
+      "label": "指针 p 仍指向两个字符串共享的字符数据",
+      "locator": "原文提取记录 work/lines.json 中的图标记 @357"
+    },
+    {
+      "id": "fig-zh-item-29-fig-379",
+      "document": "More Effective C++ 中文版",
+      "page": 170,
+      "locator_unit": "physical-pdf-page",
+      "label": "String 的引用计数结构",
+      "locator": "原文提取记录 work/lines.json 中的图标记 @379"
+    },
+    {
+      "id": "fig-zh-item-29-fig-391",
+      "document": "More Effective C++ 中文版",
+      "page": 175,
+      "locator_unit": "physical-pdf-page",
+      "label": "RCWidget 的引用计数结构",
+      "locator": "原文提取记录 work/lines.json 中的图标记 @391"
+    },
+    {
+      "id": "fig-zh-item-29-fig-393",
+      "document": "More Effective C++ 中文版",
+      "page": 175,
+      "locator_unit": "physical-pdf-page",
+      "label": "RCWidget 的引用计数结构与 Widget 对象",
+      "locator": "原文提取记录 work/lines.json 中的图标记 @393"
+    },
+    {
+      "id": "fig-zh-item-31-fig-433",
+      "document": "More Effective C++ 中文版",
+      "page": 194,
+      "locator_unit": "physical-pdf-page",
+      "label": "GameObject 的继承体系",
+      "locator": "原文提取记录 work/lines.json 中的图标记 @433"
+    },
+    {
+      "id": "fig-zh-item-31-fig-457",
+      "document": "More Effective C++ 中文版",
+      "page": 205,
+      "locator_unit": "physical-pdf-page",
+      "label": "菱形继承与 D 对象的内存布局",
+      "locator": "原文提取记录 work/lines.json 中的图标记 @457"
+    },
+    {
+      "id": "fig-zh-item-31-fig-471",
+      "document": "More Effective C++ 中文版",
+      "page": 211,
+      "locator_unit": "physical-pdf-page",
+      "label": "GameObject 的继承体系",
+      "locator": "原文提取记录 work/lines.json 中的图标记 @471"
+    },
+    {
+      "id": "fig-zh-item-33-fig-489",
+      "document": "More Effective C++ 中文版",
+      "page": 219,
+      "locator_unit": "physical-pdf-page",
+      "label": "Animal 的继承体系",
+      "locator": "原文提取记录 work/lines.json 中的图标记 @489"
+    },
+    {
+      "id": "fig-zh-item-33-fig-503",
+      "document": "More Effective C++ 中文版",
+      "page": 225,
+      "locator_unit": "physical-pdf-page",
+      "label": "AbstractAnimal 的继承体系",
+      "locator": "原文提取记录 work/lines.json 中的图标记 @503"
+    },
+    {
+      "id": "fig-zh-item-33-fig-509",
+      "document": "More Effective C++ 中文版",
+      "page": 227,
+      "locator_unit": "physical-pdf-page",
+      "label": "引入共同基类 A 前后的继承体系",
+      "locator": "原文提取记录 work/lines.json 中的图标记 @509"
+    }
+  ],
+  "dispositions": [
+    {
+      "id": "fig-en-front-matter-cover",
+      "route": "/en/front-matter.html",
+      "fragment": "fig-en-front-matter-cover",
+      "kind": "raster",
+      "asset": "figures/more-effective-cpp/en/cover.jpeg",
+      "evidence": "原版封面。已比对源章节图片引用及复制前后文件内容。",
+      "sha256": "e98f807b41f7590124848dd2de6dcbcd1ec1760c61c176d89b3941bd25b6ef70",
+      "reason": "原版封面保留装帧与原作细节。书名和作者另以文字呈现。"
+    },
+    {
+      "id": "fig-en-introduction-p346-1",
+      "route": "/en/introduction.html",
+      "fragment": "fig-en-introduction-p346-1",
+      "kind": "svg",
+      "asset": "figures/more-effective-cpp/en/p346-1.svg",
+      "evidence": "转换脚本所标示的底本物理页及该页图序。已比对源章节图片引用及复制前后文件内容。已对照源图保留几何路径和标签，另加深色主题配色。",
+      "sha256": "9523449c9be21af5ba156774098ef130d10d2daf1e930270bab1b80f82d1f1b8"
+    },
+    {
+      "id": "fig-en-item-09-p386-1",
+      "route": "/en/item-09.html",
+      "fragment": "fig-en-item-09-p386-1",
+      "kind": "svg",
+      "asset": "figures/more-effective-cpp/en/p386-1.svg",
+      "evidence": "转换脚本所标示的底本物理页及该页图序。已比对源章节图片引用及复制前后文件内容。已对照源图保留几何路径和标签，另加深色主题配色。",
+      "sha256": "1bcaa35af95defecc597e9fa4f21cc6b503e6cf77a4c79b602c093198fab8f18"
+    },
+    {
+      "id": "fig-en-item-12-p407-1",
+      "route": "/en/item-12.html",
+      "fragment": "fig-en-item-12-p407-1",
+      "kind": "svg",
+      "asset": "figures/more-effective-cpp/en/p407-1.svg",
+      "evidence": "转换脚本所标示的底本物理页及该页图序。已比对源章节图片引用及复制前后文件内容。已对照源图保留几何路径和标签，另加深色主题配色。",
+      "sha256": "f6b7f3996b4d5e181eea02f20885bbac4f0f2cae9161be428d2d017d7811a39a"
+    },
+    {
+      "id": "fig-en-item-24-p455-1",
+      "route": "/en/item-24.html",
+      "fragment": "fig-en-item-24-p455-1",
+      "kind": "svg",
+      "asset": "figures/more-effective-cpp/en/p455-1.svg",
+      "evidence": "转换脚本所标示的底本物理页及该页图序。已比对源章节图片引用及复制前后文件内容。已对照源图保留几何路径和标签，另加深色主题配色。",
+      "sha256": "939e0780fd4b60e59d3fb9842ec0db333b104ccaf17d77f9106b999672c0c729"
+    },
+    {
+      "id": "fig-en-item-24-p455-2",
+      "route": "/en/item-24.html",
+      "fragment": "fig-en-item-24-p455-2",
+      "kind": "svg",
+      "asset": "figures/more-effective-cpp/en/p455-2.svg",
+      "evidence": "转换脚本所标示的底本物理页及该页图序。已比对源章节图片引用及复制前后文件内容。已对照源图保留几何路径和标签，另加深色主题配色。",
+      "sha256": "b0cb218bba2d17979608b98029959b8c2902ab8b4d3ec850b36da7e08302eb64"
+    },
+    {
+      "id": "fig-en-item-24-p457-1",
+      "route": "/en/item-24.html",
+      "fragment": "fig-en-item-24-p457-1",
+      "kind": "svg",
+      "asset": "figures/more-effective-cpp/en/p457-1.svg",
+      "evidence": "转换脚本所标示的底本物理页及该页图序。已比对源章节图片引用及复制前后文件内容。已对照源图保留几何路径和标签，另加深色主题配色。",
+      "sha256": "9d1d738fc98ae4ff08fc7c171c755a16f0505652a00f0c00736ff14e4f6a2c6c"
+    },
+    {
+      "id": "fig-en-item-24-p458-1",
+      "route": "/en/item-24.html",
+      "fragment": "fig-en-item-24-p458-1",
+      "kind": "svg",
+      "asset": "figures/more-effective-cpp/en/p458-1.svg",
+      "evidence": "转换脚本所标示的底本物理页及该页图序。已比对源章节图片引用及复制前后文件内容。已对照源图保留几何路径和标签，另加深色主题配色。",
+      "sha256": "9cf6dba062585e8be43eb94eadb5dbd9f096322af88a9514a90767c5d5e4f0c3"
+    },
+    {
+      "id": "fig-en-item-24-p460-1",
+      "route": "/en/item-24.html",
+      "fragment": "fig-en-item-24-p460-1",
+      "kind": "svg",
+      "asset": "figures/more-effective-cpp/en/p460-1.svg",
+      "evidence": "转换脚本所标示的底本物理页及该页图序。已比对源章节图片引用及复制前后文件内容。已对照源图保留几何路径和标签，另加深色主题配色。",
+      "sha256": "1919aae93fe8490f3ab455c1e2b0eda6b5625d932fa2addbc43371b722ed988e"
+    },
+    {
+      "id": "fig-en-item-24-p460-2",
+      "route": "/en/item-24.html",
+      "fragment": "fig-en-item-24-p460-2",
+      "kind": "svg",
+      "asset": "figures/more-effective-cpp/en/p460-2.svg",
+      "evidence": "转换脚本所标示的底本物理页及该页图序。已比对源章节图片引用及复制前后文件内容。已对照源图保留几何路径和标签，另加深色主题配色。",
+      "sha256": "65e14421da45aac0adbf3088e93b100f978e6a29464bc76f831b8507ee1ab9ab"
+    },
+    {
+      "id": "fig-en-item-24-p461-1",
+      "route": "/en/item-24.html",
+      "fragment": "fig-en-item-24-p461-1",
+      "kind": "svg",
+      "asset": "figures/more-effective-cpp/en/p461-1.svg",
+      "evidence": "转换脚本所标示的底本物理页及该页图序。已比对源章节图片引用及复制前后文件内容。已对照源图保留几何路径和标签，另加深色主题配色。",
+      "sha256": "18ff8b5b44c5eebec4b90a1f9437e0408ceac43c83d3d1041da96420b90b7542"
+    },
+    {
+      "id": "fig-en-item-24-p462-1",
+      "route": "/en/item-24.html",
+      "fragment": "fig-en-item-24-p462-1",
+      "kind": "svg",
+      "asset": "figures/more-effective-cpp/en/p462-1.svg",
+      "evidence": "转换脚本所标示的底本物理页及该页图序。已比对源章节图片引用及复制前后文件内容。已对照源图保留几何路径和标签，另加深色主题配色。",
+      "sha256": "d07965ffba71073ab907a08f61de6ec3e583ad90aa3a5264a907d5f89d98cc12"
+    },
+    {
+      "id": "fig-en-item-25-p465-1",
+      "route": "/en/item-25.html",
+      "fragment": "fig-en-item-25-p465-1",
+      "kind": "svg",
+      "asset": "figures/more-effective-cpp/en/p465-1.svg",
+      "evidence": "转换脚本所标示的底本物理页及该页图序。已比对源章节图片引用及复制前后文件内容。已对照源图保留几何路径和标签，另加深色主题配色。",
+      "sha256": "7fb45ccf29842675dace2825fa5e6caacb443e6f16c99687de2ab33407fc0ee0"
+    },
+    {
+      "id": "fig-en-item-27-p491-1",
+      "route": "/en/item-27.html",
+      "fragment": "fig-en-item-27-p491-1",
+      "kind": "svg",
+      "asset": "figures/more-effective-cpp/en/p491-1.svg",
+      "evidence": "转换脚本所标示的底本物理页及该页图序。已比对源章节图片引用及复制前后文件内容。已对照源图保留几何路径和标签，另加深色主题配色。",
+      "sha256": "fc79bf63bf3f407181a6b0463db801fcb20971171aa5dcdc01d60c834498fe25"
+    },
+    {
+      "id": "fig-en-item-27-p492-1",
+      "route": "/en/item-27.html",
+      "fragment": "fig-en-item-27-p492-1",
+      "kind": "svg",
+      "asset": "figures/more-effective-cpp/en/p492-1.svg",
+      "evidence": "转换脚本所标示的底本物理页及该页图序。已比对源章节图片引用及复制前后文件内容。已对照源图保留几何路径和标签，另加深色主题配色。",
+      "sha256": "f73e6988da30c6c3d7d7d4f388e9dedaeeed5d149a6d64504536d48c83f19cf2"
+    },
+    {
+      "id": "fig-en-item-28-p514-1",
+      "route": "/en/item-28.html",
+      "fragment": "fig-en-item-28-p514-1",
+      "kind": "svg",
+      "asset": "figures/more-effective-cpp/en/p514-1.svg",
+      "evidence": "转换脚本所标示的底本物理页及该页图序。已比对源章节图片引用及复制前后文件内容。已对照源图保留几何路径和标签，另加深色主题配色。",
+      "sha256": "bcbc78d80ed4e8982bc62375bea2def1b54d09c898a9cb3c7146e4122d9033bc"
+    },
+    {
+      "id": "fig-en-item-28-p519-1",
+      "route": "/en/item-28.html",
+      "fragment": "fig-en-item-28-p519-1",
+      "kind": "svg",
+      "asset": "figures/more-effective-cpp/en/p519-1.svg",
+      "evidence": "转换脚本所标示的底本物理页及该页图序。已比对源章节图片引用及复制前后文件内容。已对照源图保留几何路径和标签，另加深色主题配色。",
+      "sha256": "9c8e738a6d1a33d686e1eaee7c41a34ccdfe30e86c60e480b16ab428b4d41266"
+    },
+    {
+      "id": "fig-en-item-28-p522-1",
+      "route": "/en/item-28.html",
+      "fragment": "fig-en-item-28-p522-1",
+      "kind": "svg",
+      "asset": "figures/more-effective-cpp/en/p522-1.svg",
+      "evidence": "转换脚本所标示的底本物理页及该页图序。已比对源章节图片引用及复制前后文件内容。已对照源图保留几何路径和标签，另加深色主题配色。",
+      "sha256": "bda98a492961edba237473db89f340e4b6820760ba274774545452ff233cba80"
+    },
+    {
+      "id": "fig-en-item-29-p525-1",
+      "route": "/en/item-29.html",
+      "fragment": "fig-en-item-29-p525-1",
+      "kind": "svg",
+      "asset": "figures/more-effective-cpp/en/p525-1.svg",
+      "evidence": "转换脚本所标示的底本物理页及该页图序。已比对源章节图片引用及复制前后文件内容。已对照源图保留几何路径和标签，另加深色主题配色。",
+      "sha256": "5f19139baeb829bd36ef8320b14a2edb1636a2a5a0efe6d6b2619e0c452c1310"
+    },
+    {
+      "id": "fig-en-item-29-p525-2",
+      "route": "/en/item-29.html",
+      "fragment": "fig-en-item-29-p525-2",
+      "kind": "svg",
+      "asset": "figures/more-effective-cpp/en/p525-2.svg",
+      "evidence": "转换脚本所标示的底本物理页及该页图序。已比对源章节图片引用及复制前后文件内容。已对照源图保留几何路径和标签，另加深色主题配色。",
+      "sha256": "968efb2777f724f92a9977ac9621df2398b5f643378b2ef8b20dab74ee63e306"
+    },
+    {
+      "id": "fig-en-item-29-p526-1",
+      "route": "/en/item-29.html",
+      "fragment": "fig-en-item-29-p526-1",
+      "kind": "svg",
+      "asset": "figures/more-effective-cpp/en/p526-1.svg",
+      "evidence": "转换脚本所标示的底本物理页及该页图序。已比对源章节图片引用及复制前后文件内容。已对照源图保留几何路径和标签，另加深色主题配色。",
+      "sha256": "e51d4a9e2680cabc003623f1ae04e35cbe28557eee8f6e94f1f7052d1071af9d"
+    },
+    {
+      "id": "fig-en-item-29-p528-1",
+      "route": "/en/item-29.html",
+      "fragment": "fig-en-item-29-p528-1",
+      "kind": "svg",
+      "asset": "figures/more-effective-cpp/en/p528-1.svg",
+      "evidence": "转换脚本所标示的底本物理页及该页图序。已比对源章节图片引用及复制前后文件内容。已对照源图保留几何路径和标签，另加深色主题配色。",
+      "sha256": "cc8ebeb158010068184bb6d17c8ee46bc5288e02bfeae697b46da297c6e4f2d7"
+    },
+    {
+      "id": "fig-en-item-29-p528-2",
+      "route": "/en/item-29.html",
+      "fragment": "fig-en-item-29-p528-2",
+      "kind": "svg",
+      "asset": "figures/more-effective-cpp/en/p528-2.svg",
+      "evidence": "转换脚本所标示的底本物理页及该页图序。已比对源章节图片引用及复制前后文件内容。已对照源图保留几何路径和标签，另加深色主题配色。",
+      "sha256": "631107a40ddb5d457b9196e689a968860f2800f693af35b878396ba0859122c2"
+    },
+    {
+      "id": "fig-en-item-29-p529-1",
+      "route": "/en/item-29.html",
+      "fragment": "fig-en-item-29-p529-1",
+      "kind": "svg",
+      "asset": "figures/more-effective-cpp/en/p529-1.svg",
+      "evidence": "转换脚本所标示的底本物理页及该页图序。已比对源章节图片引用及复制前后文件内容。已对照源图保留几何路径和标签，另加深色主题配色。",
+      "sha256": "3d5ce8367072881e028a0dbbcae33dcacfb8330c4d3a2abe18ec8cfe97cc8386"
+    },
+    {
+      "id": "fig-en-item-29-p532-1",
+      "route": "/en/item-29.html",
+      "fragment": "fig-en-item-29-p532-1",
+      "kind": "svg",
+      "asset": "figures/more-effective-cpp/en/p532-1.svg",
+      "evidence": "转换脚本所标示的底本物理页及该页图序。已比对源章节图片引用及复制前后文件内容。已对照源图保留几何路径和标签，另加深色主题配色。",
+      "sha256": "07c9db8d3da8053b06c5b3e6332ad52ce6a301223e98d16368b7e9c34179c3f3"
+    },
+    {
+      "id": "fig-en-item-29-p533-1",
+      "route": "/en/item-29.html",
+      "fragment": "fig-en-item-29-p533-1",
+      "kind": "svg",
+      "asset": "figures/more-effective-cpp/en/p533-1.svg",
+      "evidence": "转换脚本所标示的底本物理页及该页图序。已比对源章节图片引用及复制前后文件内容。已对照源图保留几何路径和标签，另加深色主题配色。",
+      "sha256": "1665c619f0c44fb43457f012612fe00bb731f3299c0d240efc1a1c3045801354"
+    },
+    {
+      "id": "fig-en-item-29-p544-1",
+      "route": "/en/item-29.html",
+      "fragment": "fig-en-item-29-p544-1",
+      "kind": "svg",
+      "asset": "figures/more-effective-cpp/en/p544-1.svg",
+      "evidence": "转换脚本所标示的底本物理页及该页图序。已比对源章节图片引用及复制前后文件内容。已对照源图保留几何路径和标签，另加深色主题配色。",
+      "sha256": "335f37f70abed06254a0b662f6cca2cbc26e5ddea85685a57634c439c83a4d4e"
+    },
+    {
+      "id": "fig-en-item-29-p549-1",
+      "route": "/en/item-29.html",
+      "fragment": "fig-en-item-29-p549-1",
+      "kind": "svg",
+      "asset": "figures/more-effective-cpp/en/p549-1.svg",
+      "evidence": "转换脚本所标示的底本物理页及该页图序。已比对源章节图片引用及复制前后文件内容。已对照源图保留几何路径和标签，另加深色主题配色。",
+      "sha256": "2a1b070a4d6a1524f2fdf864a43c4ce41c51ab380926a62b8ad6589f2b98ec6d"
+    },
+    {
+      "id": "fig-en-item-29-p549-2",
+      "route": "/en/item-29.html",
+      "fragment": "fig-en-item-29-p549-2",
+      "kind": "svg",
+      "asset": "figures/more-effective-cpp/en/p549-2.svg",
+      "evidence": "转换脚本所标示的底本物理页及该页图序。已比对源章节图片引用及复制前后文件内容。已对照源图保留几何路径和标签，另加深色主题配色。",
+      "sha256": "03fdd24e0ca6ec92b30d3b7c859abb4e0c841e607e9c9063e6af01ec1f6ea808"
+    },
+    {
+      "id": "fig-en-item-31-p570-1",
+      "route": "/en/item-31.html",
+      "fragment": "fig-en-item-31-p570-1",
+      "kind": "svg",
+      "asset": "figures/more-effective-cpp/en/p570-1.svg",
+      "evidence": "转换脚本所标示的底本物理页及该页图序。已比对源章节图片引用及复制前后文件内容。已对照源图保留几何路径和标签，另加深色主题配色。",
+      "sha256": "8d3deb49f10d0cbf62e3df6dc14297e05b20417355191f7c6da3d24379754b77"
+    },
+    {
+      "id": "fig-en-item-31-p583-1",
+      "route": "/en/item-31.html",
+      "fragment": "fig-en-item-31-p583-1",
+      "kind": "svg",
+      "asset": "figures/more-effective-cpp/en/p583-1.svg",
+      "evidence": "转换脚本所标示的底本物理页及该页图序。已比对源章节图片引用及复制前后文件内容。已对照源图保留几何路径和标签，另加深色主题配色。",
+      "sha256": "5ae80f5f96434e4ea8158c250082c6c362039c5a80ae2bda7d012dcad7d40fbf"
+    },
+    {
+      "id": "fig-en-item-31-p589-1",
+      "route": "/en/item-31.html",
+      "fragment": "fig-en-item-31-p589-1",
+      "kind": "svg",
+      "asset": "figures/more-effective-cpp/en/p589-1.svg",
+      "evidence": "转换脚本所标示的底本物理页及该页图序。已比对源章节图片引用及复制前后文件内容。已对照源图保留几何路径和标签，另加深色主题配色。",
+      "sha256": "fb2189ab262396ff171fba19971ebbf2067a0cd2b20d671fc4e9ac1e89fb7b00"
+    },
+    {
+      "id": "fig-en-item-33-p599-1",
+      "route": "/en/item-33.html",
+      "fragment": "fig-en-item-33-p599-1",
+      "kind": "svg",
+      "asset": "figures/more-effective-cpp/en/p599-1.svg",
+      "evidence": "转换脚本所标示的底本物理页及该页图序。已比对源章节图片引用及复制前后文件内容。已对照源图保留几何路径和标签，另加深色主题配色。",
+      "sha256": "8f5dc34d1587d7d8f162ac727f595950be162c35ab7bc4de536a23c3ff67ff9b"
+    },
+    {
+      "id": "fig-en-item-33-p605-1",
+      "route": "/en/item-33.html",
+      "fragment": "fig-en-item-33-p605-1",
+      "kind": "svg",
+      "asset": "figures/more-effective-cpp/en/p605-1.svg",
+      "evidence": "转换脚本所标示的底本物理页及该页图序。已比对源章节图片引用及复制前后文件内容。已对照源图保留几何路径和标签，另加深色主题配色。",
+      "sha256": "5f65ed71daf6a6ec40d31929502974994369f7c80924bb57ecefe575f1c9d959"
+    },
+    {
+      "id": "fig-en-item-33-p607-1",
+      "route": "/en/item-33.html",
+      "fragment": "fig-en-item-33-p607-1",
+      "kind": "svg",
+      "asset": "figures/more-effective-cpp/en/p607-1.svg",
+      "evidence": "转换脚本所标示的底本物理页及该页图序。已比对源章节图片引用及复制前后文件内容。已对照源图保留几何路径和标签，另加深色主题配色。",
+      "sha256": "85d0daf9840f6761af5d89094dbb0410ee1d83258939f535b68cffc8b42e1d04"
+    },
+    {
+      "id": "fig-zh-title-page-cover",
+      "route": "/zh/title-page.html",
+      "fragment": "fig-zh-title-page-cover",
+      "kind": "raster",
+      "asset": "figures/more-effective-cpp/zh/cover.jpeg",
+      "evidence": "原版封面。已比对源章节图片引用及复制前后文件内容。",
+      "sha256": "1ae0f8f260f22bcfcec75e5c100b4d9561ac3ba467d643095d15756cada0acec",
+      "reason": "原版封面保留装帧与原作细节。书名和作者另以文字呈现。"
+    },
+    {
+      "id": "fig-zh-introduction-fig-9",
+      "route": "/zh/introduction.html",
+      "fragment": "fig-zh-introduction-fig-9",
+      "kind": "svg",
+      "asset": "figures/more-effective-cpp/zh/fig-9.svg",
+      "evidence": "原文提取记录 work/lines.json 中的图标记 @9。已比对源章节图片引用及复制前后文件内容。",
+      "sha256": "89438815cce8db4c92bebfb9ed131f7b4221cf9da0bd8ec9bec147d062dadbbc"
+    },
+    {
+      "id": "fig-zh-item-24-fig-199",
+      "route": "/zh/item-24.html",
+      "fragment": "fig-zh-item-24-fig-199",
+      "kind": "svg",
+      "asset": "figures/more-effective-cpp/zh/fig-199.svg",
+      "evidence": "原文提取记录 work/lines.json 中的图标记 @199。已比对源章节图片引用及复制前后文件内容。",
+      "sha256": "d4fa98e79bd9964dc19316dce1e2a3e7a71b707737b45a01cd85d79db8a62553"
+    },
+    {
+      "id": "fig-zh-item-24-fig-203",
+      "route": "/zh/item-24.html",
+      "fragment": "fig-zh-item-24-fig-203",
+      "kind": "svg",
+      "asset": "figures/more-effective-cpp/zh/fig-203.svg",
+      "evidence": "原文提取记录 work/lines.json 中的图标记 @203。已比对源章节图片引用及复制前后文件内容。",
+      "sha256": "4c808c16b99f2efc9a1715528fbe271a82b4f39b20a0833cfc1e90de9eae1a27"
+    },
+    {
+      "id": "fig-zh-item-24-fig-207",
+      "route": "/zh/item-24.html",
+      "fragment": "fig-zh-item-24-fig-207",
+      "kind": "svg",
+      "asset": "figures/more-effective-cpp/zh/fig-207.svg",
+      "evidence": "原文提取记录 work/lines.json 中的图标记 @207。已比对源章节图片引用及复制前后文件内容。",
+      "sha256": "2626f9ff99c811b7dd65ca86839d877a7dff3ec8ca1aea3b06e2b80a5909e851"
+    },
+    {
+      "id": "fig-zh-item-24-fig-211",
+      "route": "/zh/item-24.html",
+      "fragment": "fig-zh-item-24-fig-211",
+      "kind": "svg",
+      "asset": "figures/more-effective-cpp/zh/fig-211.svg",
+      "evidence": "原文提取记录 work/lines.json 中的图标记 @211。已比对源章节图片引用及复制前后文件内容。",
+      "sha256": "462e3cbbdbc8f6aa7bc77fbddc7f72e5f924cc3481ca32ced1154febe3cd8272"
+    },
+    {
+      "id": "fig-zh-item-24-fig-215",
+      "route": "/zh/item-24.html",
+      "fragment": "fig-zh-item-24-fig-215",
+      "kind": "svg",
+      "asset": "figures/more-effective-cpp/zh/fig-215.svg",
+      "evidence": "原文提取记录 work/lines.json 中的图标记 @215。已比对源章节图片引用及复制前后文件内容。",
+      "sha256": "e5b2154e2de3e944b18d92f3d99c956be00df1913415fbff78e99d496fe163f6"
+    },
+    {
+      "id": "fig-zh-item-24-fig-219",
+      "route": "/zh/item-24.html",
+      "fragment": "fig-zh-item-24-fig-219",
+      "kind": "svg",
+      "asset": "figures/more-effective-cpp/zh/fig-219.svg",
+      "evidence": "原文提取记录 work/lines.json 中的图标记 @219。已比对源章节图片引用及复制前后文件内容。",
+      "sha256": "618f520e240283d97f013a403e2156a8c61b980d48803b3c4b1cb4e0162f89f1"
+    },
+    {
+      "id": "fig-zh-item-24-fig-223",
+      "route": "/zh/item-24.html",
+      "fragment": "fig-zh-item-24-fig-223",
+      "kind": "svg",
+      "asset": "figures/more-effective-cpp/zh/fig-223.svg",
+      "evidence": "原文提取记录 work/lines.json 中的图标记 @223。已比对源章节图片引用及复制前后文件内容。",
+      "sha256": "8b2960b8d2110d554ee32a14e989200eae6d72a1a9e2add6f83a8e87a4060ff9"
+    },
+    {
+      "id": "fig-zh-item-24-fig-227",
+      "route": "/zh/item-24.html",
+      "fragment": "fig-zh-item-24-fig-227",
+      "kind": "svg",
+      "asset": "figures/more-effective-cpp/zh/fig-227.svg",
+      "evidence": "原文提取记录 work/lines.json 中的图标记 @227。已比对源章节图片引用及复制前后文件内容。",
+      "sha256": "f814c9ddf1659203e17c2e818b851aac6dc6eb55bc044918ec7d507be6c415be"
+    },
+    {
+      "id": "fig-zh-item-25-fig-231",
+      "route": "/zh/item-25.html",
+      "fragment": "fig-zh-item-25-fig-231",
+      "kind": "svg",
+      "asset": "figures/more-effective-cpp/zh/fig-231.svg",
+      "evidence": "原文提取记录 work/lines.json 中的图标记 @231。已比对源章节图片引用及复制前后文件内容。",
+      "sha256": "d5f0fa86f95c77f068abb5d5669732ece79b3dda6c10bd52eecf189269ab0187"
+    },
+    {
+      "id": "fig-zh-item-27-fig-277",
+      "route": "/zh/item-27.html",
+      "fragment": "fig-zh-item-27-fig-277",
+      "kind": "svg",
+      "asset": "figures/more-effective-cpp/zh/fig-277.svg",
+      "evidence": "原文提取记录 work/lines.json 中的图标记 @277。已比对源章节图片引用及复制前后文件内容。",
+      "sha256": "44796e056d0f1614c6a738a734a3e6651d3a7d8e59e57ce4c5c7d7c578db8536"
+    },
+    {
+      "id": "fig-zh-item-27-fig-281",
+      "route": "/zh/item-27.html",
+      "fragment": "fig-zh-item-27-fig-281",
+      "kind": "svg",
+      "asset": "figures/more-effective-cpp/zh/fig-281.svg",
+      "evidence": "原文提取记录 work/lines.json 中的图标记 @281。已比对源章节图片引用及复制前后文件内容。",
+      "sha256": "ef295064e3002dd3ad0d2b872097520b6330983806f8094f2efd52822daf393b"
+    },
+    {
+      "id": "fig-zh-item-28-fig-309",
+      "route": "/zh/item-28.html",
+      "fragment": "fig-zh-item-28-fig-309",
+      "kind": "svg",
+      "asset": "figures/more-effective-cpp/zh/fig-309.svg",
+      "evidence": "原文提取记录 work/lines.json 中的图标记 @309。已比对源章节图片引用及复制前后文件内容。",
+      "sha256": "62de353542338a3de3e2b808e8cfd61b07a46089c1d3af7f427078b164f83f7b"
+    },
+    {
+      "id": "fig-zh-item-28-fig-317",
+      "route": "/zh/item-28.html",
+      "fragment": "fig-zh-item-28-fig-317",
+      "kind": "svg",
+      "asset": "figures/more-effective-cpp/zh/fig-317.svg",
+      "evidence": "原文提取记录 work/lines.json 中的图标记 @317。已比对源章节图片引用及复制前后文件内容。",
+      "sha256": "2511bbb041563f5e573c8533b7ddc3402d3cfee600ac3cc7760481facdff31ac"
+    },
+    {
+      "id": "fig-zh-item-28-fig-323",
+      "route": "/zh/item-28.html",
+      "fragment": "fig-zh-item-28-fig-323",
+      "kind": "svg",
+      "asset": "figures/more-effective-cpp/zh/fig-323.svg",
+      "evidence": "原文提取记录 work/lines.json 中的图标记 @323。已比对源章节图片引用及复制前后文件内容。",
+      "sha256": "8d5d5a9210843401a5ee380db48632590518e2370c6ad1a9e7006a947a66ebfc"
+    },
+    {
+      "id": "fig-zh-item-29-fig-329",
+      "route": "/zh/item-29.html",
+      "fragment": "fig-zh-item-29-fig-329",
+      "kind": "svg",
+      "asset": "figures/more-effective-cpp/zh/fig-329.svg",
+      "evidence": "原文提取记录 work/lines.json 中的图标记 @329。已比对源章节图片引用及复制前后文件内容。",
+      "sha256": "a49988e5df2f2a3e791f1e713403027d4e1df12930edc77fc29c3f0975e85f74"
+    },
+    {
+      "id": "fig-zh-item-29-fig-331",
+      "route": "/zh/item-29.html",
+      "fragment": "fig-zh-item-29-fig-331",
+      "kind": "svg",
+      "asset": "figures/more-effective-cpp/zh/fig-331.svg",
+      "evidence": "原文提取记录 work/lines.json 中的图标记 @331。已比对源章节图片引用及复制前后文件内容。",
+      "sha256": "81e961a8ead2eeb664f3f16b78ed0c74f0c0eb001dfbe0c908bfb34aac2b741c"
+    },
+    {
+      "id": "fig-zh-item-29-fig-335",
+      "route": "/zh/item-29.html",
+      "fragment": "fig-zh-item-29-fig-335",
+      "kind": "svg",
+      "asset": "figures/more-effective-cpp/zh/fig-335.svg",
+      "evidence": "原文提取记录 work/lines.json 中的图标记 @335。已比对源章节图片引用及复制前后文件内容。",
+      "sha256": "f0c13e18aea3c0b77938c4d9789957cc590455940568e343d4d3877c6fffe485"
+    },
+    {
+      "id": "fig-zh-item-29-fig-341",
+      "route": "/zh/item-29.html",
+      "fragment": "fig-zh-item-29-fig-341",
+      "kind": "svg",
+      "asset": "figures/more-effective-cpp/zh/fig-341.svg",
+      "evidence": "原文提取记录 work/lines.json 中的图标记 @341。已比对源章节图片引用及复制前后文件内容。",
+      "sha256": "4c2a9e6b05818b97efdb636c123c55bc7e56a5072629185d91c29324324af0e1"
+    },
+    {
+      "id": "fig-zh-item-29-fig-343",
+      "route": "/zh/item-29.html",
+      "fragment": "fig-zh-item-29-fig-343",
+      "kind": "svg",
+      "asset": "figures/more-effective-cpp/zh/fig-343.svg",
+      "evidence": "原文提取记录 work/lines.json 中的图标记 @343。已比对源章节图片引用及复制前后文件内容。",
+      "sha256": "2779e2f2e2c862423e6ec66857851505d06a2c99ef1f95c27008c18925fb6349"
+    },
+    {
+      "id": "fig-zh-item-29-fig-347",
+      "route": "/zh/item-29.html",
+      "fragment": "fig-zh-item-29-fig-347",
+      "kind": "svg",
+      "asset": "figures/more-effective-cpp/zh/fig-347.svg",
+      "evidence": "原文提取记录 work/lines.json 中的图标记 @347。已比对源章节图片引用及复制前后文件内容。",
+      "sha256": "a3f681a0913a622c67287e9c8ef78fdc5dbccc89aeb310f2e6b94c60f462f1c2"
+    },
+    {
+      "id": "fig-zh-item-29-fig-355",
+      "route": "/zh/item-29.html",
+      "fragment": "fig-zh-item-29-fig-355",
+      "kind": "svg",
+      "asset": "figures/more-effective-cpp/zh/fig-355.svg",
+      "evidence": "原文提取记录 work/lines.json 中的图标记 @355。已比对源章节图片引用及复制前后文件内容。",
+      "sha256": "3bb0278e5737220f0553b7005b0efae2c08848a45e22b0de9f97cf35a80119f3"
+    },
+    {
+      "id": "fig-zh-item-29-fig-357",
+      "route": "/zh/item-29.html",
+      "fragment": "fig-zh-item-29-fig-357",
+      "kind": "svg",
+      "asset": "figures/more-effective-cpp/zh/fig-357.svg",
+      "evidence": "原文提取记录 work/lines.json 中的图标记 @357。已比对源章节图片引用及复制前后文件内容。",
+      "sha256": "b5d8362353285407b31eb4e76385756f680e099069147dc0f05eb06554956d81"
+    },
+    {
+      "id": "fig-zh-item-29-fig-379",
+      "route": "/zh/item-29.html",
+      "fragment": "fig-zh-item-29-fig-379",
+      "kind": "svg",
+      "asset": "figures/more-effective-cpp/zh/fig-379.svg",
+      "evidence": "原文提取记录 work/lines.json 中的图标记 @379。已比对源章节图片引用及复制前后文件内容。",
+      "sha256": "1c8a00e42cf5fdf56c01bf5ed5213376390c37c321b8130289569fe3df5a8724"
+    },
+    {
+      "id": "fig-zh-item-29-fig-391",
+      "route": "/zh/item-29.html",
+      "fragment": "fig-zh-item-29-fig-391",
+      "kind": "svg",
+      "asset": "figures/more-effective-cpp/zh/fig-391.svg",
+      "evidence": "原文提取记录 work/lines.json 中的图标记 @391。已比对源章节图片引用及复制前后文件内容。",
+      "sha256": "83e6088a84bd2e796b5db8c1e7cdb3d25ba6da2e2a809dcc696fcf7f98fa5162"
+    },
+    {
+      "id": "fig-zh-item-29-fig-393",
+      "route": "/zh/item-29.html",
+      "fragment": "fig-zh-item-29-fig-393",
+      "kind": "svg",
+      "asset": "figures/more-effective-cpp/zh/fig-393.svg",
+      "evidence": "原文提取记录 work/lines.json 中的图标记 @393。已比对源章节图片引用及复制前后文件内容。",
+      "sha256": "2583c86ae48387c7f58be312aab9ccf98ba7bd887cf0f9594fbc2a857cfb5fae"
+    },
+    {
+      "id": "fig-zh-item-31-fig-433",
+      "route": "/zh/item-31.html",
+      "fragment": "fig-zh-item-31-fig-433",
+      "kind": "svg",
+      "asset": "figures/more-effective-cpp/zh/fig-433.svg",
+      "evidence": "原文提取记录 work/lines.json 中的图标记 @433。已比对源章节图片引用及复制前后文件内容。",
+      "sha256": "61ed334eba66aec65decd0159683498dfa9ee6f61aa1b591d59b2ff6d2526df2"
+    },
+    {
+      "id": "fig-zh-item-31-fig-457",
+      "route": "/zh/item-31.html",
+      "fragment": "fig-zh-item-31-fig-457",
+      "kind": "svg",
+      "asset": "figures/more-effective-cpp/zh/fig-457.svg",
+      "evidence": "原文提取记录 work/lines.json 中的图标记 @457。已比对源章节图片引用及复制前后文件内容。",
+      "sha256": "1cf5070de3765b49c90be7f65f18ab20169179eef9c28eecce5f0375edf0e06f"
+    },
+    {
+      "id": "fig-zh-item-31-fig-471",
+      "route": "/zh/item-31.html",
+      "fragment": "fig-zh-item-31-fig-471",
+      "kind": "svg",
+      "asset": "figures/more-effective-cpp/zh/fig-471.svg",
+      "evidence": "原文提取记录 work/lines.json 中的图标记 @471。已比对源章节图片引用及复制前后文件内容。",
+      "sha256": "5e37e291f7050dc3161ace9a134ac0668330b6fbf7cad49a77cfce5af91f8c79"
+    },
+    {
+      "id": "fig-zh-item-33-fig-489",
+      "route": "/zh/item-33.html",
+      "fragment": "fig-zh-item-33-fig-489",
+      "kind": "svg",
+      "asset": "figures/more-effective-cpp/zh/fig-489.svg",
+      "evidence": "原文提取记录 work/lines.json 中的图标记 @489。已比对源章节图片引用及复制前后文件内容。",
+      "sha256": "e7b33d192d3798208a34088a6837f0f5a9d7b19be65fc5309a0173fca5e263d8"
+    },
+    {
+      "id": "fig-zh-item-33-fig-503",
+      "route": "/zh/item-33.html",
+      "fragment": "fig-zh-item-33-fig-503",
+      "kind": "svg",
+      "asset": "figures/more-effective-cpp/zh/fig-503.svg",
+      "evidence": "原文提取记录 work/lines.json 中的图标记 @503。已比对源章节图片引用及复制前后文件内容。",
+      "sha256": "7c137f3f2c7ab25a0c29b47db38b2959be71fece852f5909f5a007d4e7437ee2"
+    },
+    {
+      "id": "fig-zh-item-33-fig-509",
+      "route": "/zh/item-33.html",
+      "fragment": "fig-zh-item-33-fig-509",
+      "kind": "svg",
+      "asset": "figures/more-effective-cpp/zh/fig-509.svg",
+      "evidence": "原文提取记录 work/lines.json 中的图标记 @509。已比对源章节图片引用及复制前后文件内容。",
+      "sha256": "2e0e0269fcad6c83d5d5a78ce54a42f8950797b517e4ae1c258541d9413fec95"
+    }
+  ],
+  "source_notes": [
+    "中文版第 267 物理页提及袋熊照片，底本相应位置缺图。保留原文，不以其他照片代替。"
+  ]
+}

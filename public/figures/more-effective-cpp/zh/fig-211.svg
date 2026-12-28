@@ -1,0 +1,76 @@
+<svg xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="title" width="520" height="520" viewBox="0 0 520 520">
+<title id="title">多个对象指向所属类的同一张虚函数表</title>
+<style>
+svg { --ink:#173648; --low:#f5fafc; --mid:#d7f0f8; --high:#9ddbe8; --accent:#b64722; }
+@media (prefers-color-scheme:dark) { svg { --ink:#e0f1fa; --low:#172735; --mid:#153b4a; --high:#1a5463; --accent:#ffac7e } }
+text {fill:var(--ink);font:15px Consolas,monospace;text-anchor:middle}
+rect,ellipse,path {stroke:var(--ink);stroke-width:1.5;fill:var(--low)}
+.mid {fill:var(--mid)} .high {fill:var(--high)}
+path {fill:none} .pointer {stroke:var(--accent)} polygon {fill:var(--ink)}
+</style>
+<defs><marker id="arrow" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="7" markerHeight="7" orient="auto"><polygon points="0,1 10,5 0,9"/></marker></defs>
+<rect x="10" y="10" width="139" height="44" class="low"/>
+<text x="79.5" y="28.0">c1 object</text>
+<text x="79.5" y="46.0">Data members</text>
+<rect x="10" y="54" width="139" height="26" class="mid"/>
+<text x="79.5" y="72.0">vptr</text>
+<path d="M 149,67 C 215.0,67 215.0,89 281,89" class="pointer" marker-end="url(#arrow)"/>
+<rect x="70" y="93" width="139" height="44" class="low"/>
+<text x="139.5" y="111.0">c1 object</text>
+<text x="139.5" y="129.0">Data members</text>
+<rect x="70" y="137" width="139" height="26" class="mid"/>
+<text x="139.5" y="155.0">vptr</text>
+<path d="M 209,150 C 245.0,150 245.0,89 281,89" class="pointer" marker-end="url(#arrow)"/>
+<rect x="10" y="176" width="139" height="44" class="low"/>
+<text x="79.5" y="194.0">c1 object</text>
+<text x="79.5" y="212.0">Data members</text>
+<rect x="10" y="220" width="139" height="26" class="mid"/>
+<text x="79.5" y="238.0">vptr</text>
+<path d="M 149,233 C 215.0,233 215.0,89 281,89" class="pointer" marker-end="url(#arrow)"/>
+<text x="294" y="48.0">C1’s</text>
+<text x="294" y="66.0">vtbl</text>
+<rect x="281" y="79" width="26" height="22" class="high"/>
+<path d="M 294,90 L 352,90" class="" marker-end="url(#arrow)"/>
+<rect x="281" y="101" width="26" height="22" class="high"/>
+<path d="M 294,112 L 352,112" class="" marker-end="url(#arrow)"/>
+<rect x="281" y="123" width="26" height="22" class="high"/>
+<path d="M 294,134 L 352,134" class="" marker-end="url(#arrow)"/>
+<rect x="281" y="145" width="26" height="22" class="high"/>
+<path d="M 294,156 L 352,156" class="" marker-end="url(#arrow)"/>
+<text x="433" y="117.0">Implementations</text>
+<text x="433" y="135.0">of C1’s virtual</text>
+<text x="433" y="153.0">functions</text>
+<rect x="10" y="270" width="139" height="44" class="low"/>
+<text x="79.5" y="288.0">c2 object</text>
+<text x="79.5" y="306.0">Data members</text>
+<rect x="10" y="314" width="139" height="26" class="mid"/>
+<text x="79.5" y="332.0">vptr</text>
+<path d="M 149,327 C 215.0,327 215.0,349 281,349" class="pointer" marker-end="url(#arrow)"/>
+<rect x="70" y="353" width="139" height="44" class="low"/>
+<text x="139.5" y="371.0">c2 object</text>
+<text x="139.5" y="389.0">Data members</text>
+<rect x="70" y="397" width="139" height="26" class="mid"/>
+<text x="139.5" y="415.0">vptr</text>
+<path d="M 209,410 C 245.0,410 245.0,349 281,349" class="pointer" marker-end="url(#arrow)"/>
+<rect x="10" y="436" width="139" height="44" class="low"/>
+<text x="79.5" y="454.0">c2 object</text>
+<text x="79.5" y="472.0">Data members</text>
+<rect x="10" y="480" width="139" height="26" class="mid"/>
+<text x="79.5" y="498.0">vptr</text>
+<path d="M 149,493 C 215.0,493 215.0,349 281,349" class="pointer" marker-end="url(#arrow)"/>
+<text x="294" y="308.0">C2’s</text>
+<text x="294" y="326.0">vtbl</text>
+<rect x="281" y="339" width="26" height="22" class="high"/>
+<path d="M 294,350 L 352,350" class="" marker-end="url(#arrow)"/>
+<rect x="281" y="361" width="26" height="22" class="high"/>
+<path d="M 294,372 L 352,372" class="" marker-end="url(#arrow)"/>
+<rect x="281" y="383" width="26" height="22" class="high"/>
+<path d="M 294,394 L 352,394" class="" marker-end="url(#arrow)"/>
+<rect x="281" y="405" width="26" height="22" class="high"/>
+<path d="M 294,416 L 352,416" class="" marker-end="url(#arrow)"/>
+<rect x="281" y="427" width="26" height="22" class="high"/>
+<path d="M 294,438 L 352,438" class="" marker-end="url(#arrow)"/>
+<text x="433" y="377.0">Implementations</text>
+<text x="433" y="395.0">of C2’s virtual</text>
+<text x="433" y="413.0">functions</text>
+</svg>

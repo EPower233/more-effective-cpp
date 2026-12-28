@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="title" width="388" height="176" viewBox="0 0 388 176">
+<title id="title">C1 的虚函数表与类型信息</title>
+<style>
+svg { --ink:#173648; --low:#f5fafc; --mid:#d7f0f8; --high:#9ddbe8; --accent:#b64722; }
+@media (prefers-color-scheme:dark) { svg { --ink:#e0f1fa; --low:#172735; --mid:#153b4a; --high:#1a5463; --accent:#ffac7e } }
+text {fill:var(--ink);font:15px Consolas,monospace;text-anchor:middle}
+rect,ellipse,path {stroke:var(--ink);stroke-width:1.5;fill:var(--low)}
+.mid {fill:var(--mid)} .high {fill:var(--high)}
+path {fill:none} .pointer {stroke:var(--accent)} polygon {fill:var(--ink)}
+</style>
+<defs><marker id="arrow" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="7" markerHeight="7" orient="auto"><polygon points="0,1 10,5 0,9"/></marker></defs>
+<text x="28" y="84.0">C1’s</text>
+<text x="28" y="102.0">vtbl</text>
+<rect x="56" y="8" width="26" height="32" class="high"/>
+<path d="M 68,24 L 128,24" class="" marker-end="url(#arrow)"/>
+<text x="256" y="29.0">C1’s type_info object</text>
+<rect x="56" y="40" width="26" height="32" class="high"/>
+<path d="M 68,56 L 128,56" class="" marker-end="url(#arrow)"/>
+<text x="256" y="61.0">implementation of C1::~C1</text>
+<rect x="56" y="72" width="26" height="32" class="high"/>
+<path d="M 68,88 L 128,88" class="" marker-end="url(#arrow)"/>
+<text x="256" y="93.0">implementation of C1::f1</text>
+<rect x="56" y="104" width="26" height="32" class="high"/>
+<path d="M 68,120 L 128,120" class="" marker-end="url(#arrow)"/>
+<text x="256" y="125.0">implementation of C1::f2</text>
+<rect x="56" y="136" width="26" height="32" class="high"/>
+<path d="M 68,152 L 128,152" class="" marker-end="url(#arrow)"/>
+<text x="256" y="157.0">implementation of C1::f3</text>
+</svg>

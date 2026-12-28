@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="title" width="450" height="268" viewBox="0 0 450 268">
+<title id="title">RCWidget 的引用计数结构</title>
+<style>
+svg { --ink:#173648; --low:#f5fafc; --mid:#d7f0f8; --high:#9ddbe8; --accent:#b64722; }
+@media (prefers-color-scheme:dark) { svg { --ink:#e0f1fa; --low:#172735; --mid:#153b4a; --high:#1a5463; --accent:#ffac7e } }
+text {fill:var(--ink);font:15px Consolas,monospace;text-anchor:middle}
+rect,ellipse,path {stroke:var(--ink);stroke-width:1.5;fill:var(--low)}
+.mid {fill:var(--mid)} .high {fill:var(--high)}
+path {fill:none} .pointer {stroke:var(--accent)} polygon {fill:var(--ink)}
+</style>
+<defs><marker id="arrow" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="7" markerHeight="7" orient="auto"><polygon points="0,1 10,5 0,9"/></marker></defs>
+<ellipse cx="86" cy="168" rx="78" ry="91" class="high"/>
+<text x="86" y="128.0">RCWidget</text>
+<text x="86" y="146.0">object</text>
+<ellipse cx="86" cy="202" rx="57" ry="37" class="mid"/>
+<text x="86" y="198.0">RCPtr</text>
+<text x="86" y="216.0">object</text>
+<rect x="246" y="10" width="150" height="63" class="mid"/>
+<text x="321.0" y="37.5">RCObject</text>
+<text x="321.0" y="55.5">class</text>
+<path d="M 321,163 L 321,73" class="" marker-end="url(#arrow)"/>
+<text x="381" y="110.0">public</text>
+<text x="381" y="128.0">inheritance</text>
+<path d="M 157,202 C 198.0,202 198.0,202 239,202" class="pointer" marker-end="url(#arrow)"/>
+<text x="198" y="229.0">pointer</text>
+<ellipse cx="321" cy="202" rx="82" ry="46" class="high"/>
+<text x="321" y="198.0">CountHolder</text>
+<text x="321" y="216.0">object</text>
+</svg>

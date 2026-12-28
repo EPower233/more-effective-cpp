@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="title" width="444" height="171" viewBox="0 0 444 171">
+<title id="title">五个字符串各自存储 Hello</title>
+<style>
+svg { --ink:#173648; --low:#f5fafc; --mid:#d7f0f8; --high:#9ddbe8; --accent:#b64722; }
+@media (prefers-color-scheme:dark) { svg { --ink:#e0f1fa; --low:#172735; --mid:#153b4a; --high:#1a5463; --accent:#ffac7e } }
+text {fill:var(--ink);font:15px Consolas,monospace;text-anchor:middle}
+rect,ellipse,path {stroke:var(--ink);stroke-width:1.5;fill:var(--low)}
+.mid {fill:var(--mid)} .high {fill:var(--high)}
+path {fill:none} .pointer {stroke:var(--accent)} polygon {fill:var(--ink)}
+</style>
+<defs><marker id="arrow" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="7" markerHeight="7" orient="auto"><polygon points="0,1 10,5 0,9"/></marker></defs>
+<ellipse cx="30" cy="30" rx="21" ry="21" class="mid"/>
+<text x="30" y="35.0">a</text>
+<path d="M 51,30 L 110,30" class="" marker-end="url(#arrow)"/>
+<rect x="110" y="11" width="86" height="38" class="high"/>
+<text x="153.0" y="35.0">Hello</text>
+<ellipse cx="30" cy="85" rx="21" ry="21" class="mid"/>
+<text x="30" y="90.0">b</text>
+<path d="M 51,85 L 110,85" class="" marker-end="url(#arrow)"/>
+<rect x="110" y="66" width="86" height="38" class="high"/>
+<text x="153.0" y="90.0">Hello</text>
+<ellipse cx="30" cy="140" rx="21" ry="21" class="mid"/>
+<text x="30" y="145.0">c</text>
+<path d="M 51,140 L 110,140" class="" marker-end="url(#arrow)"/>
+<rect x="110" y="121" width="86" height="38" class="high"/>
+<text x="153.0" y="145.0">Hello</text>
+<ellipse cx="260" cy="57" rx="21" ry="21" class="mid"/>
+<text x="260" y="62.0">d</text>
+<path d="M 281,57 L 340,57" class="" marker-end="url(#arrow)"/>
+<rect x="340" y="38" width="86" height="38" class="high"/>
+<text x="383.0" y="62.0">Hello</text>
+<ellipse cx="260" cy="112" rx="21" ry="21" class="mid"/>
+<text x="260" y="117.0">e</text>
+<path d="M 281,112 L 340,112" class="" marker-end="url(#arrow)"/>
+<rect x="340" y="93" width="86" height="38" class="high"/>
+<text x="383.0" y="117.0">Hello</text>
+</svg>

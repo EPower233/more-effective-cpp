@@ -1,0 +1,886 @@
+/* Critical for embedded SVG @media (prefers-color-scheme: dark) to follow manual site theme toggle */
+html {
+  color-scheme: light;
+}
+
+html.dark {
+  color-scheme: dark;
+}
+
+/* The panel is teleported to body. Teek 1.6.3 can compute its inline
+   left offset using the previous viewport when a resize also triggers hover.
+   Follow the right edge of the nav, including on ultrawide screens. */
+#tk-popover-container .tk-popover.tk-theme-enhance__popover {
+  left: auto !important;
+  right: max(.75rem, calc((100% - var(--vp-layout-max-width, 1440px)) / 2 + .75rem)) !important;
+  max-inline-size: calc(100% - 1.5rem);
+  max-block-size: calc(100dvh - var(--vp-nav-height, 64px) - 1rem);
+  overflow-y: auto;
+}
+
+.vp-doc img {
+  display: block;
+  margin: 1rem auto;
+  max-width: 100%;
+  max-height: 70vh;
+  height: auto;
+}
+
+/* A query or named view (#detail) does not turn an SVG into a raster. */
+.vp-doc img:where(:not([src$='.svg' i], [src*='.svg#' i], [src*='.svg?' i])) {
+  border-radius: 4px;
+}
+
+html.dark .vp-doc img.taocp-diagram-raster:not(.taocp-photo, [src$='.svg' i], [src*='.svg#' i], [src*='.svg?' i]) {
+  filter: invert(0.89) hue-rotate(180deg);
+  mix-blend-mode: lighten;
+}
+
+.vp-doc :is(td, th) img {
+  margin-block: 0;
+}
+
+.vp-doc img:is(.inline-glyph, .inline-diagram, .tree-glyph) {
+  display: inline-block;
+  vertical-align: middle;
+  margin: 0 .1em;
+  border-radius: 0;
+  object-fit: contain;
+}
+
+.vp-doc img.inline-glyph {
+  height: 1.15em;
+  width: auto;
+  vertical-align: -0.15em;
+}
+
+.vp-doc img.tree-glyph { height: 2.75em; width: auto; }
+.vp-doc p:not(.book-figure) > img.inline-diagram { height: 2.15em; width: auto; }
+
+/* KaTeX supplies unbreakable bases and legal breaks between them. Leave
+   inline math on the text baseline. Only a display owns a scroll region. */
+.vp-doc .katex {
+  letter-spacing: normal;
+  word-spacing: normal;
+  word-break: normal;
+  overflow-wrap: normal;
+}
+
+/* KaTeX_Main has no Han glyphs. Prefer scalable CJK fonts at small script
+   sizes, without replacing math letters, operators, digits or equation tags. */
+.katex .katex-html .cjk_fallback {
+  font-family: "Noto Sans SC", "Source Han Sans SC", "PingFang SC", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;
+  font-size: .90em;
+}
+html.reader-serif .katex .katex-html .cjk_fallback {
+  font-family: "Noto Serif SC", "Source Han Serif SC", "Songti SC", "Noto Serif CJK SC", "Noto Sans SC", "Microsoft YaHei", sans-serif;
+}
+.katex .msupsub .katex-sizing .cjk_fallback {
+  font-size: .96em;
+}
+.katex .msupsub .mord.text > .cjk_fallback:first-child {
+  padding-inline-start: .14em;
+}
+
+.vp-doc .katex-display {
+  max-width: 100%;
+  overflow-x: auto;
+  padding-block: 0.25em;
+}
+
+.vp-doc .katex-display > .katex {
+  min-width: min-content;
+  padding-inline: .18em;
+  white-space: normal;
+  text-wrap: balance;
+}
+
+/* Keep aligned row numbers together. KaTeX 0.19 uses .katex-tag. */
+.vp-doc .katex-display > .katex > .katex-html:has(> :is(.katex-tag, .tag)) {
+  display: flex;
+  align-items: baseline;
+  white-space: nowrap;
+}
+
+/* A single align/matrix base stays with its tag. An ordinary long sum may
+   use multiple lines, breaking only where KaTeX has already split it. */
+.vp-doc .katex-display .katex-html:has(> :is(.katex-base, .base) + :is(.katex-base, .base)) {
+  flex-wrap: wrap;
+  justify-content: center;
+}
+
+.vp-doc .katex-display > .katex > .katex-html:has(> :is(.katex-tag, .tag))::before {
+  content: "";
+  flex: 1 0 1em;
+}
+
+.vp-doc .katex-display > .katex > .katex-html > :is(.katex-tag, .tag) {
+  position: static;
+  flex: 1 0 auto;
+  text-align: right;
+  padding-left: 1.25em;
+}
+
+/* Native bordered + zebra-striped table container */
+.vp-doc .book-table {
+  min-width: 0;
+  max-width: 100%;
+  box-sizing: border-box;
+  margin: 20px 0;
+  overflow: auto;
+  overscroll-behavior-inline: contain;
+}
+
+.vp-doc .book-table > table {
+  display: table;
+  width: auto;
+  max-width: 100%;
+  margin: 0 auto;
+  overflow: visible;
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+}
+
+.vp-doc .book-table tr {
+  border-top: 1px solid var(--vp-c-divider);
+  background-color: var(--vp-c-bg);
+  transition: none;
+}
+
+.vp-doc .book-table tbody tr:nth-child(2n) {
+  background-color: var(--vp-c-bg-soft);
+}
+
+.vp-doc .book-table tbody tr:hover {
+  background-color: rgba(128, 128, 128, 0.08);
+}
+
+.vp-doc .book-table thead tr {
+  background-color: var(--vp-c-bg-soft);
+}
+
+.vp-doc .book-table :is(th, td) {
+  min-width: 2em;
+  padding: 6px 12px;
+  font-size: 1rem;
+  line-height: 1.5;
+  word-break: normal;
+  border: 1px solid var(--vp-c-divider);
+  vertical-align: middle;
+  white-space: normal;
+  overflow-wrap: break-word;
+}
+
+.vp-doc .book-table th {
+  font-weight: 600;
+  color: var(--vp-c-text-1);
+  text-wrap: balance;
+}
+
+.vp-doc .book-table--comparison > table {
+  width: 100%;
+}
+
+.vp-doc .book-table--comparison th { width: 50%; }
+
+/* Prevent empty table cells from collapsing narrower than populated sibling cells. */
+.vp-doc .book-table:not(.book-table--mixal):not(.book-table--grid) :is(th, td) {
+  min-width: 44px;
+}
+
+.vp-doc .book-table:not(.book-table--mixal):not(.book-table--grid) :is(th, td):empty::after {
+  content: "\00a0";
+  display: inline-block;
+  min-width: 2.2em;
+}
+
+/* Let the actual data set column widths. Fixed tracks can overprint long
+   labels, while a fixed minimum for every short value wastes the measure. */
+.vp-doc .book-table--grid > table { width: 100%; }
+.vp-doc .book-table--grid :is(th, td) {
+  min-width: 1.5em;
+  padding: .25em .22em;
+  text-align: center;
+  white-space: nowrap;
+}
+
+.vp-doc .book-table--grid :is(th, td):empty::after {
+  content: "\00a0";
+}
+
+.vp-doc .book-table--grid :is(th, td):first-child {
+  padding-right: .35em;
+  text-align: right;
+  font-weight: 500;
+}
+
+.vp-doc .book-table--grid > table:has(tr > :nth-child(20)) :is(th, td):not(:first-child) {
+  padding-inline: .12em;
+}
+
+/* Combinatorial puzzle / crossword / chessboard HTML grids: crisp square cells in both themes */
+.vp-doc table.puzzle-grid {
+  width: auto !important;
+  margin: 0 auto;
+  border-collapse: collapse;
+}
+
+.vp-doc table.puzzle-grid td,
+.vp-doc table.puzzle-grid th {
+  min-width: 2.1rem !important;
+  height: 2.1rem !important;
+  padding: 0.15em 0.3em !important;
+  font-size: 1rem;
+  line-height: 1.2;
+  text-align: center;
+  vertical-align: middle;
+}
+
+.dark .vp-doc table.puzzle-grid {
+  filter: brightness(0.88) contrast(0.96);
+}
+
+/* Algorithm step-by-step trace tables (e.g. TAOCP Table 1): keep native bordered Markdown look */
+.vp-doc .taocp-trace .book-table th {
+  font-size: 1rem;
+  white-space: nowrap;
+}
+
+.vp-doc .taocp-trace .book-table tbody td {
+  font-size: 1rem;
+  padding: 5px 10px;
+  line-height: 1.4;
+  vertical-align: middle;
+}
+
+.vp-doc .taocp-trace .book-table :is(th, td):first-child {
+  text-align: center;
+  white-space: nowrap;
+}
+
+.vp-doc .taocp-trace .book-table tbody td:has(.taocp-step-dots) {
+  padding-top: 15px;
+}
+
+.vp-doc .taocp-step-dots {
+  position: relative;
+  display: inline-block;
+}
+
+.vp-doc .taocp-step-dots::before {
+  content: "···";
+  position: absolute;
+  left: 50%;
+  bottom: 100%;
+  margin-bottom: 1px;
+  transform: translateX(-50%);
+  font-size: 0.8em;
+  line-height: 0.6;
+  letter-spacing: 0.16em;
+  text-indent: 0.16em;
+  white-space: nowrap;
+  color: var(--vp-c-text-2);
+  pointer-events: none;
+}
+
+/* A single local scroll area keeps even a multi-row header over its columns. */
+@media (min-width: 768px) {
+  .vp-doc .taocp-sticky-table .book-table {
+    overflow: auto;
+    max-height: 78vh;
+    max-height: 78svh;
+  }
+  .vp-doc .taocp-sticky-table .book-table thead {
+    position: sticky;
+    top: 0;
+    z-index: 2;
+    background-color: var(--vp-c-bg-soft);
+    box-shadow: inset 0 -1px 0 var(--vp-c-divider);
+  }
+}
+
+/* Modern ISA instruction header & subtle example/note callouts */
+.vp-doc .taocp-isa-op {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 6px 12px;
+  margin: 22px 0 8px;
+  padding-top: 12px;
+  border-top: 1px dashed var(--vp-c-divider);
+  font-size: 1rem;
+  line-height: 1.5;
+}
+
+.vp-doc .taocp-isa-op > p {
+  margin: 0;
+  display: contents;
+}
+
+.vp-doc .taocp-isa-name {
+  font-weight: 600;
+  color: var(--vp-c-text-1);
+}
+
+.vp-doc .taocp-isa-meta {
+  font-family: var(--vp-font-family-mono);
+  font-size: 0.88rem;
+  color: var(--vp-c-text-2);
+  background: var(--vp-c-default-soft);
+  border: 1px solid var(--vp-c-divider);
+  border-radius: 4px;
+  padding: 1px 8px;
+  white-space: nowrap;
+}
+
+.vp-doc .taocp-example {
+  margin: 12px 0 16px;
+  padding: 8px 14px;
+  border-left: 3px solid var(--vp-c-divider);
+  background: var(--vp-c-bg-soft);
+  border-radius: 0 6px 6px 0;
+}
+
+.vp-doc .taocp-example > :first-child {
+  margin-top: 0;
+}
+
+.vp-doc .taocp-example > :last-child {
+  margin-bottom: 0;
+}
+
+/* MIX 6-byte word-box diagrams and instruction/register example tables */
+.vp-doc .taocp-mix-table {
+  margin: 14px 0;
+  overflow-x: auto;
+}
+
+.vp-doc .taocp-mix-table .book-table {
+  margin: 0;
+  overflow-x: visible;
+}
+
+.vp-doc .taocp-mix-table table {
+  border-top: none;
+  border-bottom: none;
+  border-collapse: collapse;
+  width: auto;
+  margin: 0 auto;
+  font-size: 1rem;
+  line-height: 1.4;
+}
+
+.vp-doc .taocp-mix-table tr {
+  border: none;
+  background: transparent;
+}
+
+.vp-doc .taocp-mix-table :is(th, td) {
+  border: none;
+  padding: 3px 6px;
+  font-size: 1rem;
+  vertical-align: middle;
+  background: transparent;
+}
+
+.vp-doc .taocp-mix-table .hdr {
+  font-weight: 600;
+  text-align: center;
+  padding-bottom: 6px;
+  white-space: nowrap;
+}
+
+.vp-doc .taocp-mix-table .idx {
+  text-align: center;
+  font-family: "KaTeX_Main", "Times New Roman", serif;
+  font-size: 0.9em;
+  color: var(--vp-c-text-2);
+  padding-bottom: 2px;
+}
+
+.vp-doc .taocp-mix-table .w {
+  border: 1px solid var(--vp-c-text-1);
+  text-align: center;
+  min-width: 2.15em;
+  padding: 3px 7px;
+  font-family: var(--vp-font-family-mono);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.vp-doc .taocp-mix-table .w-r {
+  border: 1px solid var(--vp-c-text-1);
+  text-align: right;
+  min-width: 2.15em;
+  padding: 3px 8px;
+  font-family: var(--vp-font-family-mono);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.vp-doc .taocp-mix-table .op {
+  font-family: var(--vp-font-family-mono);
+  text-align: left;
+  white-space: pre;
+  padding-right: 1.4em;
+}
+
+.vp-doc .taocp-mix-table .lbl {
+  text-align: left;
+  white-space: nowrap;
+  padding-left: 1em;
+}
+
+.vp-doc .taocp-mix-table .gap {
+  width: 1.2em;
+  padding: 0;
+}
+
+.vp-doc .taocp-mix-table .eqno {
+  text-align: right;
+  padding-left: 1.4em;
+  color: var(--vp-c-text-2);
+  white-space: nowrap;
+}
+
+.vp-doc .taocp-mix-table .sep td {
+  height: 12px;
+  padding: 0;
+}
+
+/* Match fenced code block font size to body text (1rem) */
+.vp-doc div[class*="language-"] pre,
+.vp-doc div[class*="language-"] code {
+  font-size: 1rem;
+}
+
+/* Knuth TAOCP exercise difficulty rating pill with hover tooltip */
+.vp-doc .taocp-rating {
+  display: inline-block;
+  font-family: var(--vp-font-family-mono);
+  font-size: 0.78em;
+  line-height: 1.3;
+  padding: 1px 6px;
+  margin: 0 3px;
+  border-radius: 4px;
+  background: var(--vp-c-default-soft);
+  color: var(--vp-c-text-2);
+  border: 1px solid var(--vp-c-divider);
+  cursor: help;
+  vertical-align: 1px;
+}
+
+.vp-doc .taocp-rec {
+  color: var(--vp-c-brand-1);
+  cursor: help;
+  margin-right: 2px;
+  font-variant-emoji: text;
+}
+
+.VPDocAsideOutline a.outline-link {
+  font-variant-emoji: text;
+}
+
+/* Exercise headings (### 习题 N ▶︎ [02] [答案]) */
+.vp-doc h3:has(.taocp-rating) {
+  font-size: 1.08rem;
+  margin-top: 26px;
+  margin-bottom: 8px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.vp-doc h3:has(.taocp-rating) .taocp-ans-link {
+  font-size: 0.88rem;
+  font-weight: 500;
+}
+
+/* Borderless Knuth-style assembly / MIXAL program listing table */
+.vp-doc .book-table--mixal {
+  container: mixal / inline-size;
+  background: var(--vp-code-block-bg);
+  border-radius: 8px;
+  padding: .75em clamp(.375em, 2%, 1em);
+}
+
+.vp-doc .book-table--mixal > table {
+  margin: 0;
+  border-top: none;
+  border-bottom: none;
+  font-size: 1rem;
+  line-height: 1.55;
+}
+
+.vp-doc .book-table--mixal thead tr {
+  border-bottom: 1px solid var(--vp-c-divider);
+  background-color: transparent !important;
+}
+
+.vp-doc .book-table--mixal th {
+  border: none;
+  padding: 2px 6px 6px;
+  font-size: 1rem;
+  font-weight: 600;
+  color: var(--vp-c-text-2);
+  white-space: nowrap;
+  background: transparent;
+}
+
+.vp-doc .book-table--mixal tr {
+  border-top: none;
+  background-color: transparent !important;
+}
+
+.vp-doc .book-table--mixal td {
+  padding: 2px 6px;
+  border: none;
+  vertical-align: baseline;
+}
+
+.vp-doc .book-table--mixal td:first-child {
+  font-family: var(--vp-font-family-mono);
+  font-style: italic;
+  color: var(--vp-c-text-2);
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  padding-right: 10px;
+}
+
+.vp-doc .book-table--mixal td:nth-child(2),
+.vp-doc .book-table--mixal td:nth-child(3),
+.vp-doc .book-table--mixal td:nth-child(4) {
+  font-family: var(--vp-font-family-mono);
+  white-space: pre;
+  padding-inline: 5px;
+}
+
+.vp-doc .book-table--mixal-timed :is(th, td):nth-child(5) {
+  text-align: center;
+  white-space: nowrap;
+  padding-inline: 10px;
+}
+
+/* Unnumbered MIXAL snippets (LOC | OP | ADDRESS [| 次数] [| 注释]) */
+.vp-doc .book-table--mixal-unnumbered td:first-child {
+  font-style: normal;
+  color: var(--vp-c-text-1);
+  text-align: left;
+  white-space: pre;
+  padding-right: 5px;
+}
+
+.vp-doc .book-table--mixal-unnumbered td:nth-child(4) {
+  font-family: inherit;
+  white-space: normal;
+  padding-left: 12px;
+}
+
+.vp-doc .book-table--mixal-unnumbered.book-table--mixal-timed td:nth-child(4) {
+  text-align: center;
+  white-space: nowrap;
+  padding-inline: 10px;
+}
+
+.vp-doc .book-table--mixal-unnumbered.book-table--mixal-timed td:nth-child(5) {
+  text-align: left;
+  white-space: normal;
+  padding-left: 12px;
+}
+
+/* 7-column MIXAL tables with leading "汇编后的指令" column (e.g. Program M) */
+.vp-doc .book-table--mixal-assembled thead {
+  display: table-header-group;
+}
+
+.vp-doc .book-table--mixal-assembled thead tr {
+  border-bottom: 1px solid var(--vp-c-divider);
+}
+
+.vp-doc .book-table--mixal-assembled th {
+  border: none;
+  padding: 2px 6px 6px;
+  font-size: 1rem;
+  font-weight: 600;
+  color: var(--vp-c-text-2);
+  white-space: nowrap;
+  background: transparent;
+}
+
+.vp-doc .book-table--mixal-assembled td:first-child {
+  font-family: var(--vp-font-family-mono);
+  font-style: normal;
+  color: var(--vp-c-text-1);
+  text-align: left;
+  white-space: nowrap;
+  padding-right: 12px;
+}
+
+/* Inline boxed 5-field MIX assembled instruction word (e.g. 3000: [+][3009][0][2][32]) */
+.vp-doc .mix-asm {
+  display: inline-flex;
+  align-items: stretch;
+  font-family: var(--vp-font-family-mono);
+  font-size: 0.86rem;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.3;
+}
+
+.vp-doc .mix-asm-loc {
+  display: inline-block;
+  width: 4.8ch;
+  padding-right: 0.35ch;
+  color: var(--vp-c-text-2);
+}
+
+.vp-doc .mix-asm-box {
+  display: inline-flex;
+  border: 1px solid var(--vp-c-text-2);
+}
+
+.vp-doc .mix-asm-box > span {
+  display: inline-block;
+  padding: 0 2px;
+  border-right: 1px solid var(--vp-c-text-2);
+  text-align: center;
+}
+
+.vp-doc .mix-asm-box > span:last-child {
+  border-right: none;
+}
+
+.vp-doc .mix-asm-box .s { width: 1.8ch; }
+.vp-doc .mix-asm-box .a { width: 4.6ch; text-align: right; }
+.vp-doc .mix-asm-box .i { width: 1.9ch; }
+.vp-doc .mix-asm-box .f { width: 1.9ch; }
+.vp-doc .mix-asm-box .c { width: 2.5ch; }
+
+.vp-doc .book-table--mixal-assembled td:nth-child(2) {
+  font-style: italic;
+  color: var(--vp-c-text-2);
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  padding-right: 10px;
+}
+
+.vp-doc .book-table--mixal-assembled td:nth-child(5) {
+  font-family: var(--vp-font-family-mono);
+  white-space: pre;
+  text-align: left;
+  padding-inline: 5px;
+}
+
+.vp-doc .book-table--mixal-assembled.book-table--mixal-timed td:nth-child(6) {
+  text-align: center;
+  white-space: nowrap;
+  padding-inline: 10px;
+}
+
+.vp-doc .book-table--mixal-comment td:last-child {
+  font-family: var(--vp-font-family-base);
+  font-size: 1rem;
+  white-space: normal;
+  min-width: 6em;
+  min-width: clamp(6em, 26cqi, 14em);
+  overflow-wrap: anywhere;
+  padding-left: .5em;
+}
+
+@container mixal (max-width: 35rem) {
+  .vp-doc .book-table--mixal > table tr > :is(td, th) {
+    padding-inline: .2em;
+  }
+}
+
+.vp-doc .book-table--mixal-comment td:last-child strong {
+  font-weight: 600;
+  color: var(--vp-c-brand-1);
+  text-decoration: none;
+}
+
+.vp-doc .book-table :is(th, td) code {
+  white-space: pre-wrap;
+  background: transparent;
+  padding: 0;
+  color: inherit;
+  font-size: 1em;
+}
+
+.vp-doc .book-table--grid :is(th, td) code,
+.vp-doc .book-table--mixal td:not(:last-child) code,
+.vp-doc .book-table--mixal:not(.book-table--mixal-comment) td:last-child code {
+  white-space: pre;
+}
+
+/* A code/comment field takes the space left by cost and count. Avoid a
+   fixed percentage for a count that may be a sum, a constant or blank. */
+.vp-doc .book-table--cost { container: book-cost / inline-size; }
+.vp-doc .book-table--cost > table { width: 100%; }
+.vp-doc .book-table--cost tr > :is(th, td) {
+  padding-inline: .35em;
+  vertical-align: baseline;
+}
+.vp-doc .book-table--cost tr > :first-child,
+.vp-doc .book-table--cost tr > :first-child code {
+  overflow-wrap: anywhere;
+}
+.vp-doc .book-table--cost tr > :not(:first-child) {
+  width: 1%;
+  text-align: center;
+  white-space: nowrap;
+}
+
+/* Opt in with <div class="book-cost-groups"> around a Markdown table.
+   Reflow headers and data identically, without duplicating or hiding cells. */
+@supports (grid-template-columns: subgrid) {
+  @container book-cost (max-width: 23rem) {
+    .vp-doc .book-cost-groups .book-table--cost table {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(min-content, 1fr));
+    }
+    .vp-doc .book-cost-groups .book-table--cost :is(thead, tbody, tr) {
+      display: grid;
+      grid-column: 1 / -1;
+      grid-template-columns: subgrid;
+    }
+    .vp-doc .book-cost-groups .book-table--cost tr > :first-child { grid-column: 1 / -1; }
+    .vp-doc .book-cost-groups .book-table--cost tr > :not(:first-child) { width: auto; }
+  }
+}
+
+.vp-doc .taocp-seq {
+  font-family: "KaTeX_Math", "KaTeX_Main", "Times New Roman", serif;
+  font-style: italic;
+  letter-spacing: 0.12em;
+  white-space: nowrap;
+}
+
+.vp-doc .taocp-tagged {
+  opacity: 0.38;
+}
+
+.vp-doc .taocp-cursor {
+  color: var(--vp-c-brand-1);
+  font-style: normal;
+  font-weight: 700;
+  margin: 0 1px;
+}
+
+/* Gentle breathing room for dense CJK + inline math prose */
+.vp-doc p {
+  line-height: 1.85;
+}
+
+/* Match callout boxes (algorithms/theorems) and blockquotes to body font size */
+.vp-doc .custom-block,
+.vp-doc .custom-block p,
+.vp-doc .custom-block li,
+.vp-doc blockquote,
+.vp-doc blockquote p,
+.vp-doc blockquote li {
+  font-size: 1rem;
+  line-height: 1.8;
+}
+
+.vp-doc .custom-block .custom-block-title {
+  font-size: 1.02rem;
+}
+
+/* Keep long book titles within the navbar's title column. */
+.VPNavBar > .wrapper > .container > .title {
+  flex-shrink: 1;
+  min-width: 0;
+}
+
+.VPNavBarTitle > .title > span {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  min-width: 0;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+  white-space: normal;
+  line-height: 1.2;
+  text-wrap: balance;
+}
+
+.home-book-note {
+  max-width: 1152px;
+  margin: 0 auto;
+  padding: 0 24px 48px;
+}
+
+@media (min-width: 640px) {
+  .home-book-note {
+    padding-inline: 48px;
+  }
+}
+
+/* Center the plate and its caption on the same reading column. */
+.vp-doc :is(figure, .book-figure) {
+  margin: 1.5rem auto;
+  max-width: 100%;
+  text-align: center;
+  break-inside: avoid;
+}
+
+.vp-doc :is(figure, .book-figure) > img:not(.inline-glyph, .inline-diagram, .tree-glyph) {
+  margin: 0 auto;
+}
+
+.vp-doc :is(p:has(img), figure, img):has(+ .figure-caption),
+.vp-doc p:has(+ .figure-caption) > img:only-child {
+  margin-bottom: 0;
+  break-after: avoid;
+}
+
+.vp-doc :is(.figure-caption, figcaption) {
+  margin: .65rem auto 1.25rem;
+  text-align: center;
+  text-wrap: balance;
+  font-size: 0.9em;
+  line-height: 1.6;
+  color: var(--vp-c-text-2);
+}
+
+.vp-doc :is(.figure-caption, figcaption) > p {
+  margin: 0;
+  line-height: inherit;
+}
+
+.vp-doc small {
+  color: var(--vp-c-text-2);
+}
+
+.vp-doc [id] {
+  scroll-margin-top: calc(var(--vp-nav-height) + 32px);
+}
+
+.tk-article-analyze {
+  display: none;
+}
+
+
+/* Pair the two editions by chapter, independent of differences in pagination. */
+.VPHome .VPHero .image-src { max-height: 286px; width: auto; border-radius: 2px 6px 6px 2px; box-shadow: 1px 2px 4px #16193033, 3px 14px 30px -12px #14183355; }
+.VPHome .VPHero .image-bg { background: transparent; }
+.VPHome .VPHero .name { text-wrap: balance; }
+.VPHome .meyers { max-width: 1280px; padding: 0 max(24px,5vw) 64px; }
+.meyers .chapter-pair { display:grid; grid-template-columns: 3em 2fr 3fr; gap: 0 16px; align-items: baseline; border-top: 1px solid var(--vp-c-divider); padding: .8rem 0; }
+.meyers .chapter-pair span { font: .88rem var(--vp-font-family-mono); color: var(--vp-c-text-2); }
+.meyers .chapter-pair a { color: var(--vp-c-text-1); font-weight: 500; text-decoration:none; }
+.meyers .chapter-pair a[lang] { font-size: .95em; color: var(--vp-c-text-2); }
+.meyers .chapter-pair a:hover { color: var(--vp-c-brand-1); text-decoration: underline; }
+.vp-doc div[class*="language-"] :is(pre,code) { font-size: clamp(.84rem,.92em,1.04rem); tab-size: 4; }
+.vp-doc div[class*="language-"] pre code { font-size: inherit; }
+.vp-doc :not(pre)>code { overflow-wrap: anywhere; }
+.vp-doc .book-figure img[src*="cover."] { max-height: 65vh; width:auto; }
+@media(max-width: 768px) {
+  .VPHome .VPHero .image-src {max-height: 175px;}
+  .meyers .chapter-pair { grid-template-columns: 2em 1fr; gap: 2px 6px; }
+  .meyers .chapter-pair span { grid-row: span 2; }
+  .meyers .chapter-pair a[lang] { grid-column:2; }
+}

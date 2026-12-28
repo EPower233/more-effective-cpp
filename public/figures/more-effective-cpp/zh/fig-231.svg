@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="title" width="510" height="240" viewBox="0 0 510 240">
+<title id="title">NewsLetter 包含的列表及其组件</title>
+<style>
+svg { --ink:#173648; --low:#f5fafc; --mid:#d7f0f8; --high:#9ddbe8; --accent:#b64722; }
+@media (prefers-color-scheme:dark) { svg { --ink:#e0f1fa; --low:#172735; --mid:#153b4a; --high:#1a5463; --accent:#ffac7e } }
+text {fill:var(--ink);font:15px Consolas,monospace;text-anchor:middle}
+rect,ellipse,path {stroke:var(--ink);stroke-width:1.5;fill:var(--low)}
+.mid {fill:var(--mid)} .high {fill:var(--high)}
+path {fill:none} .pointer {stroke:var(--accent)} polygon {fill:var(--ink)}
+</style>
+<defs><marker id="arrow" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="7" markerHeight="7" orient="auto"><polygon points="0,1 10,5 0,9"/></marker></defs>
+<ellipse cx="88" cy="113" rx="80" ry="101" class="high"/>
+<text x="88" y="72.0">NewsLetter</text>
+<text x="88" y="90.0">object</text>
+<ellipse cx="88" cy="151" rx="61" ry="39" class="mid"/>
+<text x="88" y="147.0">List</text>
+<text x="88" y="165.0">object</text>
+<path d="M 149,151 C 225.5,151 225.5,53 302,53" class="pointer" marker-end="url(#arrow)"/>
+<text x="216" y="79.0">pointer</text>
+<path d="M 270,185 L 335,80" class="" marker-end="url(#arrow)"/>
+<path d="M 438,180 L 393,80" class="" marker-end="url(#arrow)"/>
+<ellipse cx="365" cy="51" rx="85" ry="31" class="high"/>
+<text x="365" y="56.0">NLComponent</text>
+<text x="357" y="147.0">public</text>
+<text x="357" y="165.0">inheritance</text>
+<ellipse cx="270" cy="204" rx="70" ry="28" class="mid"/>
+<text x="270" y="209.0">TextBlock</text>
+<ellipse cx="438" cy="204" rx="64" ry="28" class="mid"/>
+<text x="438" y="209.0">Graphic</text>
+</svg>

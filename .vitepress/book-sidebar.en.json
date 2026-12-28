@@ -1,0 +1,218 @@
+[
+  {
+    "text": "Contents",
+    "link": "/en/",
+    "items": [
+      {
+        "text": "More Effective C++",
+        "link": "/en/front-matter"
+      },
+      {
+        "text": "Acknowledgments",
+        "link": "/en/acknowledgments"
+      },
+      {
+        "text": "Introduction",
+        "link": "/en/introduction"
+      },
+      {
+        "text": "Basics",
+        "link": "/en/chapter-01",
+        "items": [
+          {
+            "text": "Item 1: Distinguish between pointers and references.",
+            "link": "/en/item-01"
+          },
+          {
+            "text": "Item 2: Prefer C++-style casts.",
+            "link": "/en/item-02"
+          },
+          {
+            "text": "Item 3: Never treat arrays polymorphically.",
+            "link": "/en/item-03"
+          },
+          {
+            "text": "Item 4: Avoid gratuitous default constructors.",
+            "link": "/en/item-04"
+          }
+        ],
+        "collapsed": true
+      },
+      {
+        "text": "Operators",
+        "link": "/en/chapter-02",
+        "items": [
+          {
+            "text": "Item 5: Be wary of user-defined conversion functions.",
+            "link": "/en/item-05"
+          },
+          {
+            "text": "Item 6: Distinguish between prefix and postfix forms of increment and decrement operators.",
+            "link": "/en/item-06"
+          },
+          {
+            "text": "Item 7: Never overload &amp;&amp;, ||, or ,.",
+            "link": "/en/item-07"
+          },
+          {
+            "text": "Item 8: Understand the different meanings of new and delete.",
+            "link": "/en/item-08"
+          }
+        ],
+        "collapsed": true
+      },
+      {
+        "text": "Exceptions",
+        "link": "/en/chapter-03",
+        "items": [
+          {
+            "text": "Item 9: Use destructors to prevent resource leaks.",
+            "link": "/en/item-09"
+          },
+          {
+            "text": "Item 10: Prevent resource leaks in constructors.",
+            "link": "/en/item-10"
+          },
+          {
+            "text": "Item 11: Prevent exceptions from leaving destructors.",
+            "link": "/en/item-11"
+          },
+          {
+            "text": "Item 12: Understand how throwing an exception differs from passing a parameter or calling a virtual function.",
+            "link": "/en/item-12"
+          },
+          {
+            "text": "Item 13: Catch exceptions by reference.",
+            "link": "/en/item-13"
+          },
+          {
+            "text": "Item 14: Use exception specifications judiciously.",
+            "link": "/en/item-14"
+          },
+          {
+            "text": "Item 15: Understand the costs of exception handling.",
+            "link": "/en/item-15"
+          }
+        ],
+        "collapsed": true
+      },
+      {
+        "text": "Efficiency",
+        "link": "/en/chapter-04",
+        "items": [
+          {
+            "text": "Item 16: Remember the 80-20 rule.",
+            "link": "/en/item-16"
+          },
+          {
+            "text": "Item 17: Consider using lazy evaluation.",
+            "link": "/en/item-17"
+          },
+          {
+            "text": "Item 18: Amortize the cost of expected computations.",
+            "link": "/en/item-18"
+          },
+          {
+            "text": "Item 19: Understand the origin of temporary objects.",
+            "link": "/en/item-19"
+          },
+          {
+            "text": "Item 20: Facilitate the return value optimization.",
+            "link": "/en/item-20"
+          },
+          {
+            "text": "Item 21: Overload to avoid implicit type conversions.",
+            "link": "/en/item-21"
+          },
+          {
+            "text": "Item 22: Consider using op= instead of stand-alone op.",
+            "link": "/en/item-22"
+          },
+          {
+            "text": "Item 23: Consider alternative libraries.",
+            "link": "/en/item-23"
+          },
+          {
+            "text": "Item 24: Understand the costs of virtual functions, multiple inheritance, virtual base classes, and RTTI.",
+            "link": "/en/item-24"
+          }
+        ],
+        "collapsed": true
+      },
+      {
+        "text": "Techniques",
+        "link": "/en/chapter-05",
+        "items": [
+          {
+            "text": "Item 25: Virtualizing constructors and non-member functions.",
+            "link": "/en/item-25"
+          },
+          {
+            "text": "Item 26: Limiting the number of objects of a class.",
+            "link": "/en/item-26"
+          },
+          {
+            "text": "Item 27: Requiring or prohibiting heap-based objects.",
+            "link": "/en/item-27"
+          },
+          {
+            "text": "Item 28: Smart pointers.",
+            "link": "/en/item-28"
+          },
+          {
+            "text": "Item 29: Reference counting.",
+            "link": "/en/item-29"
+          },
+          {
+            "text": "Item 30: Proxy classes.",
+            "link": "/en/item-30"
+          },
+          {
+            "text": "Item 31: Making functions virtual with respect to more than one object.",
+            "link": "/en/item-31"
+          }
+        ],
+        "collapsed": true
+      },
+      {
+        "text": "Miscellany",
+        "link": "/en/chapter-06",
+        "items": [
+          {
+            "text": "Item 32: Program in the future tense.",
+            "link": "/en/item-32"
+          },
+          {
+            "text": "Item 33: Make non-leaf classes abstract.",
+            "link": "/en/item-33"
+          },
+          {
+            "text": "Item 34: Understand how to combine C++ and C in the same program.",
+            "link": "/en/item-34"
+          },
+          {
+            "text": "Item 35: Familiarize yourself with the language standard.",
+            "link": "/en/item-35"
+          }
+        ],
+        "collapsed": true
+      },
+      {
+        "text": "Recommended Reading",
+        "link": "/en/recommended-reading"
+      },
+      {
+        "text": "An auto_ptr Implementation",
+        "link": "/en/auto-ptr"
+      },
+      {
+        "text": "General Index",
+        "link": "/en/book-index"
+      },
+      {
+        "text": "Index of Example Classes, Functions, and Templates",
+        "link": "/en/examples-index"
+      }
+    ]
+  }
+]

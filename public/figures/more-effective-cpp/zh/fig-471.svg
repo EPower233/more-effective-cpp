@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="title" width="465" height="268" viewBox="0 0 465 268">
+<title id="title">GameObject 的继承体系</title>
+<style>
+svg { --ink:#173648; --low:#f5fafc; --mid:#d7f0f8; --high:#9ddbe8; --accent:#b64722; }
+@media (prefers-color-scheme:dark) { svg { --ink:#e0f1fa; --low:#172735; --mid:#153b4a; --high:#1a5463; --accent:#ffac7e } }
+text {fill:var(--ink);font:15px Consolas,monospace;text-anchor:middle}
+rect,ellipse,path {stroke:var(--ink);stroke-width:1.5;fill:var(--low)}
+.mid {fill:var(--mid)} .high {fill:var(--high)}
+path {fill:none} .pointer {stroke:var(--accent)} polygon {fill:var(--ink)}
+</style>
+<defs><marker id="arrow" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="7" markerHeight="7" orient="auto"><polygon points="0,1 10,5 0,9"/></marker></defs>
+<path d="M 115.91839282361495,111.45324310810696 L 194.57899018862952,63.24190923922706" class="" marker-end="url(#arrow)"/>
+<ellipse cx="77.5" cy="135" rx="71" ry="28" class="mid"/>
+<text x="77.5" y="140.0">SpaceStation</text>
+<path d="M 232.5,107.0 L 232.5,68.0" class="" marker-end="url(#arrow)"/>
+<ellipse cx="232.5" cy="135" rx="71" ry="28" class="mid"/>
+<text x="232.5" y="140.0">SpaceShip</text>
+<path d="M 180.58796025390603,198.67876875520858 L 210.7693286829438,161.65629014892227" class="" marker-end="url(#arrow)"/>
+<ellipse cx="157.5" cy="227" rx="70" ry="30" class="low"/>
+<text x="157.5" y="223.0">Commercial</text>
+<text x="157.5" y="241.0">Ship</text>
+<path d="M 284.41203974609397,198.67876875520858 L 254.2306713170562,161.65629014892227" class="" marker-end="url(#arrow)"/>
+<ellipse cx="307.5" cy="227" rx="70" ry="30" class="low"/>
+<text x="307.5" y="223.0">Military</text>
+<text x="307.5" y="241.0">Ship</text>
+<path d="M 349.08160717638503,111.45324310810696 L 270.4210098113705,63.24190923922706" class="" marker-end="url(#arrow)"/>
+<ellipse cx="387.5" cy="135" rx="71" ry="28" class="mid"/>
+<text x="387.5" y="140.0">Asteroid</text>
+<ellipse cx="232.5" cy="40" rx="68" ry="28" class="high"/>
+<text x="232.5" y="45.0">GameObject</text>
+</svg>
