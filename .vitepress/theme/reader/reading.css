@@ -4,7 +4,7 @@
   --reader-leading: 1.86;
   --reader-face: var(--vp-font-family-base);
 }
-html.reader-serif { --reader-face: Georgia, "Noto Serif CJK SC", "Source Han Serif SC", "Songti SC", SimSun, serif; }
+html.reader-serif { --reader-face: Georgia, "Noto Serif CJK SC", "Source Han Serif SC", "Songti SC", serif; }
 html:not(.reader-serif):lang(en), html:not(.reader-serif) .bilingual-peer-pane:lang(en) {
   --reader-face: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
 }
@@ -33,8 +33,44 @@ html.reader-loose { --reader-leading: 2.12; }
 .VPDoc .vp-doc .book-margin-note p { line-height: inherit; }
 .VPDoc .vp-doc p:has(>img:only-child) { text-align:center; }
 .VPDoc .vp-doc p > img:not(.inline-glyph,.inline-diagram,.tree-glyph) { max-width:100%; }
-.reader-tools { display:flex; align-items:center; gap:2px; margin-left:10px; color:var(--vp-c-text-2); }
-.reader-tools button,.reader-mid-guide,.reader-top { min-height:42px; padding:0 9px; color:var(--vp-c-text-2); font-size:13px; font-weight:500; }
+/* The local header already has a working jump to the top. A second button
+   would sit on top of the last two lines as the reader scrolls. */
+@media screen and (max-width:959.98px) {
+  body:has(.VPLocalNav .reader-top) .tk-right-bottom-button__button.back-top { display:none }
+}
+@media screen and (min-width:960px) {
+  /* Leave the full text column free, also on tablets without a local outline. */
+  body .tk-right-bottom-button { right:14px }
+}
+@media screen and (min-width:960px) and (max-width:1279.98px) {
+  body:has(.VPLocalNav:not(.empty) .reader-top, .VPLocalNav.empty .reader-mid-guide)
+    .tk-right-bottom-button__button.back-top { display:none }
+}
+/* Wait for the target row instead of overlaying the mobile menu during hydration. */
+@media (max-width:959.98px) {
+  .VPNavBar .reader-tools.reader-doc-tools {display:none}
+}
+.reader-tools { display:flex; flex:none; align-items:center; gap:4px; margin-inline:8px 3px; color:var(--vp-c-text-2); }
+.reader-tools button,.reader-mid-guide,.reader-top { min-height:36px; padding:0 9px; color:var(--vp-c-text-2); font-size:13px; font-weight:500; }
+.reader-tools :is(.book-type-toggle,.book-mark-toggle) {
+  display:inline-flex; align-items:center; justify-content:center; font:600 19px/1.2 Georgia,serif;
+  color:var(--vp-c-text-2); flex:none; width:36px; height:36px; padding:0; border-radius:6px
+}
+.reader-tools button:hover,.reader-mid-guide:hover,.reader-top:hover {color:var(--vp-c-brand-1); background:var(--vp-c-bg-soft)}
+.VPNavBar .content-body > :is(.VPNavBarAppearance,.VPNavBarSocialLinks,.VPNavBarExtra) {order:1}
+.VPNavBar .content-body > :is(.reader-tools,.tk-theme-enhance,.hamburger) {order:2}
+.VPNavBar .content-body > :is(.VPNavBarExtra,.VPNavBarSocialLinks) {margin-right:0}
+@media screen and (min-width:960px) and (max-width:1199px) {
+  .VPNavBar .VPNavBarSearch .DocSearch-Button-Placeholder,.VPNavBar .VPNavBarSearch .DocSearch-Button-Keys {display:none}
+  .VPNavBar .VPNavBarSearch .DocSearch-Button {min-width:36px;padding:0 8px}
+}
+@media screen and (max-width:959px) {
+  .VPLocalNav .reader-tools :is(.book-type-toggle,.book-mark-toggle) {width:38px;height:44px;padding:0}
+}
+@media screen and (max-width:367px) {
+  .VPLocalNav .reader-tools :is(.book-type-toggle,.book-mark-toggle) {width:34px}
+}
+.reader-top { min-height:42px; padding:0 9px; color:var(--vp-c-text-2); font-size:13px; font-weight:500; }
 .reader-tools .reader-type { font:600 20px Georgia,serif; min-width:42px; }
 .reader-tools .reader-save { display:grid; place-content:center; min-width:38px; }
 .reader-tools button:hover,.reader-mid-guide:hover,.reader-top:hover {color:var(--vp-c-brand-1)}
@@ -61,15 +97,18 @@ html.reader-loose { --reader-leading: 2.12; }
 }
 @media (max-width: 380px) {
   .VPNavBar > .wrapper { padding-inline: 14px; }
+  .VPNavBar > .wrapper > .container > .content { flex: 0 0 auto; }
   .VPNavBar .container > .title { margin-right: 0; padding-right: 0; }
   .VPNavBar .VPNavBarTitle .title { margin-right: 0; padding-right: 0; }
   .VPNavBar .VPNavBarTitle .title > span { font-size: 12.5px; text-wrap: pretty; }
 }
-html:has(dialog.reader-panel[open]) {overflow:hidden}
+html:has(dialog:is(.reader-panel,.study-notes)[open]) {overflow:hidden}
 .reader-panel { margin:auto; padding:0; background:var(--vp-c-bg); color:var(--vp-c-text-1);
   border:1px solid var(--vp-c-divider); border-radius:15px; width:min(440px, calc(100vw - 26px));
   max-height: min(85dvh, 720px); overflow:auto; box-shadow:var(--vp-shadow-4); overscroll-behavior:contain; }
-.reader-panel::backdrop {background:#10172575}
+:is(.reader-panel,.study-notes)::backdrop {background:#10172575;backdrop-filter:blur(3px)}
+.reader-panel.reader-type-panel {position:fixed;inset:0;width:min(440px,calc(100vw - 24px));max-width:100vw;max-height:min(90dvh,800px);box-shadow:0 18px 64px #0003}
+.reader-panel .reader-inner > header {position:sticky;top:0;z-index:1;background:var(--vp-c-bg)}
 .reader-inner {padding:0 20px 18px}
 .reader-inner > header { font-weight:650; font-size:17px; padding:9px 0; display:flex; justify-content:space-between; align-items:center;
   border-bottom:1px solid var(--vp-c-divider); }
@@ -77,7 +116,7 @@ html:has(dialog.reader-panel[open]) {overflow:hidden}
 .reader-sample { background:var(--vp-c-bg-soft); border-radius:9px; padding:14px; margin:16px 0; text-align:center }
 .reader-row {display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:6px; margin:12px 0}
 .reader-row > div {display:flex; border-radius:8px; background:var(--vp-c-bg-soft); padding:3px}
-.reader-row button {min-width:56px; padding:7px 11px; font-size:14px; border-radius:6px;}
+.reader-row button {min-width:0; padding:7px 11px; font-size:14px; border-radius:6px;}
 .reader-row button[aria-pressed=true] {background:var(--vp-c-bg); color:var(--vp-c-brand-1); box-shadow:var(--vp-shadow-1)}
 .reader-row button:disabled {opacity:.45}
 .reader-links {border-top:1px solid var(--vp-c-divider); margin-top:18px; padding-top:12px; display:flex; gap:4px 18px; flex-wrap:wrap}
@@ -94,4 +133,36 @@ html:has(dialog.reader-panel[open]) {overflow:hidden}
   .Layout .vp-doc :is(h1,h2,h3,h4,h5,h6) {break-after:avoid}
   .Layout .vp-doc :is(pre,table,.katex-display) {overflow:visible; white-space:pre-wrap}
   html.book-sidenotes .Layout .vp-doc .book-margin-note {float:none!important;margin:1em 0!important;width:auto!important}
+}
+
+/* Keep full titles in the document title and accessible name. Use the
+   edition's own short name where a long English title would break words. */
+.VPNavBarTitle .reader-short-name {display:none}
+@media screen and (max-width:719px) {
+  .VPNavBarTitle .reader-full-name {display:none}
+  .VPNavBarTitle .reader-short-name {display:inline}
+  .VPNavBarTitle .title {min-width:0}
+  .VPNavBarTitle > .title > span {text-overflow:ellipsis;max-height:3.7em}
+}
+@media screen and (max-width:385px) {
+  .VPNavBar .content-body > .bilingual-switcher {margin-left:3px}
+  .VPNavBar .content-body .VPNavBarSearch .DocSearch-Button {padding-inline:5px; min-width:34px; width:34px}
+  .VPNavBar .content-body .VPNavBarHamburger {width:38px}
+}
+@media screen and (min-width:960px) and (max-width:1100px) {
+  .VPNavBar .content-body .VPNavBarMenu .VPNavBarMenuLink {padding-inline:6px;font-size:13px}
+  .VPNavBar .content-body .bilingual-switcher {margin-left:5px}
+  .VPNavBar .content-body .bilingual-btn {padding-inline:6px}
+  .VPNavBar .content-body .reader-tools {gap:2px; margin-inline:3px 0}
+}
+@media screen and (min-width:768px) and (max-width:959px) {
+  .VPNavBar .content-body .VPNavBarMenu .VPNavBarMenuLink {padding-inline:7px;font-size:13px}
+}
+@media screen and (min-width:960px) {
+  .VPNavBar .content-body .reader-tools :is(.book-mark-toggle,.book-type-toggle) {width:36px; min-width:36px;padding:0}
+}
+
+@media screen and (min-width:1440px) and (max-width:1535px) {
+  html:is(.bilingual-split,.bilingual-paired) .VPNavBar .content-body:has(.reader-series) .VPNavBarSearch :is(.DocSearch-Button-Placeholder,.DocSearch-Button-Keys) {display:none}
+  html:is(.bilingual-split,.bilingual-paired) .VPNavBar .content-body:has(.reader-series) .DocSearch-Button {min-width:36px;padding:0 8px}
 }

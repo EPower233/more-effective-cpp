@@ -18,9 +18,8 @@ class String { ... };            // 一个string 类 (the standard
                                 // as described below, but it
                                 // doesn't have to be)
 String s1 = "Hello";
+String s2 = s1;  // 调用 string 拷贝构造函数
 ~~~
-
-String s2 = s1; / 调用 string 拷贝构造函数
 
 通常 string 拷贝构造函数让 s2 被 s1 初始化后，s1 和 s2 都有自己的”Hello”拷贝。这种拷贝构造函数会引起较大的开销，因为要制作 s1 值的拷贝，并把值赋给 s2，这通常需要用 new 操作符分配堆内存(参见条款 8)，需要调用 strcpy 函数拷贝 s1 内的数据到 s2。这是一个 eager evaluation（热情计算）：只因为到 string 拷贝构造函数，就要制作 s1 值的拷贝并把它赋给 s2。然而这时的 s2 并不需要这个值的拷贝，因为 s2 没有被使用。
 
@@ -41,7 +40,7 @@ s2.convertToUpperCase();
 
 为了这样执行语句，string 的 convertToUpperCase 函数应该制作 s2 值的一个拷贝，在修改前把这个私有的值赋给 s2。在 convertToUpperCase 内部，我们不能再懒惰了：必须为 s2（共享的）值制作拷贝以让 s2 自己使用。另一方面，如果不修改 s2，我们就不用制作它自己值的拷贝。继续保持共享值直到程序退出。如果我们很幸运，s2 不会被修改，这种情况下我们永远也不会为赋给它独立的值耗费精力。
 
-这种共享值方法的实现细节（包括所有的代码）在条款 M29 中被提供，但是其蕴含的原则就是 lazy evaluation：除非你确实需要，不去为任何东西制作拷贝。我们应该是懒惰的，只要可能就共享使用其它值。在一些应用领域，你经常可以这么做。
+这种共享值方法的实现细节（包括所有的代码）在条款 [M29](./item-29.md) 中被提供，但是其蕴含的原则就是 lazy evaluation：除非你确实需要，不去为任何东西制作拷贝。我们应该是懒惰的，只要可能就共享使用其它值。在一些应用领域，你经常可以这么做。
 
 ## 区别对待读取和写入
 
@@ -57,7 +56,7 @@ s[3] = 'x';                           // 调用 operator[] 写入 s[3]
 
 首先调用 `operator[]`用来读取 string 的部分值，但是第二次调用该函数是为了完成写操作。我们应能够区别对待读调用和写调用，因为读取 reference-counted string 是很容易的，而写入这个 string 则需要在写入前对该 string 值制作一个新拷贝。
 
-我们陷入了困难之中。为了能够这样做，需要在 `operator[]`里采取不同的措施（根据是为了完成读取操作而调用该函数还是为了完成写入操作而调用该函数）。我们如果判断调用 `operator[]`的 context 是读取操作还是写入操作呢？残酷的事实是我们不可能判断出来。通过使用 lazy evaluation 和条款 M30 中讲述的 proxy class，我们可以推迟做出是读操作还是写操作的决定，直到我们能判断出正确的答案。
+我们陷入了困难之中。为了能够这样做，需要在 `operator[]`里采取不同的措施（根据是为了完成读取操作而调用该函数还是为了完成写入操作而调用该函数）。我们如果判断调用 `operator[]`的 context 是读取操作还是写入操作呢？残酷的事实是我们不可能判断出来。通过使用 lazy evaluation 和条款 [M30](./item-30.md) 中讲述的 proxy class，我们可以推迟做出是读操作还是写操作的决定，直到我们能判断出正确的答案。
 
 ## Lazy Fetching（懒惰提取）
 
@@ -125,7 +124,7 @@ LargeObject::LargeObject(ObjectID id)
 const string& LargeObject::field1() const
 {
   if (field1Value == 0) {
-    从数据库中为filed 1读取数据，使
+    从数据库中为 field1 读取数据，使
     field1Value 指向这个值;
   }
   return *field1Value;
@@ -175,7 +174,7 @@ const string& LargeObject::field1() const
 }
 ~~~
 
-再来看 LargeObject 里的指针，必须把这些指针都初始化为空，然后每次使用它们时都必须进行测试，这是令人厌烦的而且容易导致错误发生。幸运的是使用 smart(灵巧)指针可以自动地完成这种苦差使，具体内容可以参见条款 M28。如果在 LargeObject 里使用 smart 指针，你也将发现不再需要用 mutalbe 声明指针。这只是暂时的，因为当你实现 smart 指针类时你最终会碰到 mutalbe。
+再来看 LargeObject 里的指针，必须把这些指针都初始化为空，然后每次使用它们时都必须进行测试，这是令人厌烦的而且容易导致错误发生。幸运的是使用 smart(灵巧)指针可以自动地完成这种苦差使，具体内容可以参见条款 [M28](./item-28.md)。如果在 LargeObject 里使用 smart 指针，你也将发现不再需要用 mutalbe 声明指针。这只是暂时的，因为当你实现 smart 指针类时你最终会碰到 mutalbe。
 
 ## Lazy Expression Evaluation(懒惰表达式计算)
 
@@ -241,4 +240,4 @@ m1 = m4;                                     // 现在m3是m2与m1的旧值之�
 
 lazy evaluation 对于 `C++` 来说没有什么特殊的东西。这个技术能被运用于各种语言里，几种语言例如著名的 APL、dialects of Lisp（事实上所有的数据流语言）都把这种思想做为语言的一个基本部分。然而主流程序设计语言采用的是 eager evaluation，`C++` 是主流语言。不过 `C++` 特别适合用户实现 lazy evaluation，因为它对封装的支持使得能在类里加入 lazy evaluation，而根本不用让类的使用者知道。
 
-再看一下上述例子中的代码片段，你就能知道采用 eager 还是 lazy evaluation，在类提供的接口中并没有半点差别。这就是说我们可以直接用 eager evaluation 方法来实现一个类，但是如果你用通过 profiler 调查（参见条款 M16）显示出类实现有一个性能瓶颈，就可以用使用 lazy evaluation 的类实现来替代它（参见 Effective `C++` 条款 34）。对于使用者来说所改变的仅是性能的提高（重新编译和链接后）。这是使用者喜欢的软件升级方式，它使你完全可以为懒惰而骄傲。
+再看一下上述例子中的代码片段，你就能知道采用 eager 还是 lazy evaluation，在类提供的接口中并没有半点差别。这就是说我们可以直接用 eager evaluation 方法来实现一个类，但是如果你用通过 profiler 调查（参见条款 [M16](./item-16.md)）显示出类实现有一个性能瓶颈，就可以用使用 lazy evaluation 的类实现来替代它（参见 Effective `C++` 条款 34）。对于使用者来说所改变的仅是性能的提高（重新编译和链接后）。这是使用者喜欢的软件升级方式，它使你完全可以为懒惰而骄傲。

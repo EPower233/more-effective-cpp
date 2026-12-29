@@ -14,7 +14,7 @@
 
 这好象是个无聊的游戏，但用作我们的例子已经足够了，考虑一下怎么组织 `C++` 代码以处理物体间的碰撞。
 
-我们从分析飞船、太空站和小行星的共同特性开始。至少，它们都在运动，所以有一个速度来描述这个运动。基于这一点，自然而然地设计一个基类，而它们可以从此继承。实际上，这样的类几乎总是抽象基类，并且，如果你留心我在 Item M33 中的警告，基类总是抽象的。所以，继承体系是这样的：
+我们从分析飞船、太空站和小行星的共同特性开始。至少，它们都在运动，所以有一个速度来描述这个运动。基于这一点，自然而然地设计一个基类，而它们可以从此继承。实际上，这样的类几乎总是抽象基类，并且，如果你留心我在 Item [M33](./item-33.md) 中的警告，基类总是抽象的。所以，继承体系是这样的：
 
 <div id="fig-zh-item-31-fig-433" class="book-figure">
 
@@ -50,7 +50,7 @@ void checkForCollision(GameObject& object1,
 
 一种办法是扔掉 `C++`，换种其它语言。比如，你可以改用 CLOS（Common Lisp Object System）。CLOS 支持绝大部分面向对象的函数调用体系中只能想象的东西：multi-method。multi-method 是在任意多的参数上虚拟的函数，并且 CLOS 更进一步的提供了明确控制“被重载的 multi-method 将如何调用”的特性。
 
-让我们假设，你必须用 `C++` 实现，所以必须找到一个方法来解决这个被称为“二重调度（double dispatch）”的问题。（这个名字来自于 object-oriented programming community，在那里虚函数调用的术语是“message dispatch”，而基两个参数的虚调用是通过“double dispatch”实现的，推而广之，在多个参数上的虚函数叫“multiple dispatch”。）有几个方法可以考虑。但没有哪个是没有缺点的，这不该奇怪。`C++` 没有直接提供“double dispatch”，所以你必须自己完成编译器在实现虚函数时所做的工作（见 Item M24）。如果容易的话，我们可能就什么都自己做了，并用 C 语言编程了。我们没有，而且我们也不能够，所以系紧你的安全带，有一个坎途了。
+让我们假设，你必须用 `C++` 实现，所以必须找到一个方法来解决这个被称为“二重调度（double dispatch）”的问题。（这个名字来自于 object-oriented programming community，在那里虚函数调用的术语是“message dispatch”，而基两个参数的虚调用是通过“double dispatch”实现的，推而广之，在多个参数上的虚函数叫“multiple dispatch”。）有几个方法可以考虑。但没有哪个是没有缺点的，这不该奇怪。`C++` 没有直接提供“double dispatch”，所以你必须自己完成编译器在实现虚函数时所做的工作（见 Item [M24](./item-24.md)）。如果容易的话，我们可能就什么都自己做了，并用 C 语言编程了。我们没有，而且我们也不能够，所以系紧你的安全带，有一个坎途了。
 
 ## 用虚函数加 RTTI
 
@@ -173,13 +173,13 @@ void SpaceShip::collide(Asteroid& otherObject)
 
 这个缺陷是，和前面看到的 RTTI 方法一样：每个类都必须知道它的同胞类。当增加新类时，所有的代码都必须更新。不过，更新方法和前面不一样。确实，没有 if...then...else 需要修改，但通常是更差：每个类都需要增加一个新的虚函数。就本例而言，如果你决定增加一个新类 Satellite（继承于 GameObjcet），你必须为每个现存类增加一个 collide 函数。
 
-修改现存类经常是你做不到的。比如，你不是在写整个游戏，只是在完成程序框架下的一个支撑库，你可能无权修改 GameObject 类或从其经常的框架类。此时，增加一个新的成员函数（虚的或不虚的），都是不可能的。也就说，你理论上有操作需要被修改的类的权限，但实际上没有。打个比方，你受雇于 Nitendo，使用一个包含 GameObject 和其它需要的类的运行库进行编程。当然不是只有你一个人在使用这个库，全公司都将震动于每次你决定在你的代码中增加一个新类型时，所有的程序都需要重新编译。实际中，广被使用的库极少被修改，因为重新编译所有用了这个库的程序的代价太大了。（参见 Item M34，以了解怎么设计将编译依赖度降到最低的运行库。）
+修改现存类经常是你做不到的。比如，你不是在写整个游戏，只是在完成程序框架下的一个支撑库，你可能无权修改 GameObject 类或从其经常的框架类。此时，增加一个新的成员函数（虚的或不虚的），都是不可能的。也就说，你理论上有操作需要被修改的类的权限，但实际上没有。打个比方，你受雇于 Nitendo，使用一个包含 GameObject 和其它需要的类的运行库进行编程。当然不是只有你一个人在使用这个库，全公司都将震动于每次你决定在你的代码中增加一个新类型时，所有的程序都需要重新编译。实际中，广被使用的库极少被修改，因为重新编译所有用了这个库的程序的代价太大了。（参见 Item [M34](./item-34.md)，以了解怎么设计将编译依赖度降到最低的运行库。）
 
 总结一下就是：如果你需要实现二重调度，最好的办法是修改设计以取消这个需要。如果做不到的话，虚函数的方法比 RTTI 的方法安全，但它限制了你的程序的可控制性（取决于你是否有权修改头文件）。另一方面，RTTI 的方法不需要重编译，但通常会导致代码无法维护。自己做抉择啦！
 
 ## 模拟虚函数表
 
-有一个方法来增加选择。你可以回顾 Item M24，编译器通常创建一个函数指针数组（vtbl）来实现虚函数，并在虚函数被调用时在这个数组中进行下标索引。使用 vtbl，编译器避免了使用 if...then...else 链，并能在所有调用虚函数的地方生成同样的代码：确定正确的 vtbl 下标，然后调用 vtbl 这个位置上存储的指针所指向的函数。
+有一个方法来增加选择。你可以回顾 Item [M24](./item-24.md)，编译器通常创建一个函数指针数组（vtbl）来实现虚函数，并在虚函数被调用时在这个数组中进行下标索引。使用 vtbl，编译器避免了使用 if...then...else 链，并能在所有调用虚函数的地方生成同样的代码：确定正确的 vtbl 下标，然后调用 vtbl 这个位置上存储的指针所指向的函数。
 
 没理由说你不能这么做。如果这么做了，不但使得你基于 RTTI 的代码更具效率（下标索引加函数指针的反引用通常比 if...then...else 高效，产生的代码也少），同样也将 RTTI 的使用范围限定在一处：你初始化函数指针数组的地方。提醒一下，看下面的内容前最好做一下深呼吸（I should mention that the meek may inherit the earth, but the meek of heart may wish to take a few deep breaths before reading what follows）。
 
@@ -271,9 +271,9 @@ SpaceShip::lookup(const GameObject& whatWeHit)
 
 此处，collisionMap 就是我们的映射表。它映射类名（一个 string 对象）到一个 Spaceship 的成员函数指针。因为 `map<string, HitFunctionPtr>` 太拗口了，我们用了一个类型重定义。（开个玩笑，试一下不用 HitMap 和 HitFunctionPtr 这两个类型重定义来写 collisionMap 的申明。大部分人不会做第二次的。）
 
-给出了 collisionMap 后，lookup 的实现有些虎头蛇尾。因为搜索工作是 map 类直接支持的操作，并且我们在 `typeid()`的返回结果上总可以调用的（可移植的）一个成员函数是 `name()`（可以确定（注 11），它返回对象的动态类型的名字）。于是，实现 lookup，仅仅是根据形参的动态类型在 collisionMap 中找到它的对应项、
+给出了 collisionMap 后，lookup 的实现有些虎头蛇尾。因为搜索工作是 map 类直接支持的操作，并且我们在 `typeid()`的返回结果上总可以调用的（可移植的）一个成员函数是 `name()`（可以确定（注 11），它返回对象的动态类型的名字）。于是，实现 lookup，仅仅是根据形参的动态类型在 collisionMap 中找到它的对应项。
 
-lookup 的代码很简单，但如果不熟悉标准模板库的话（再次参见 Item M35），就不会怎么简单了。别担心，程序中的注释解释了每一步在做什么。
+lookup 的代码很简单，但如果不熟悉标准模板库的话（再次参见 Item [M35](./item-35.md)），就不会怎么简单了。别担心，程序中的注释解释了每一步在做什么。
 
 ~~~cpp
 SpaceShip::HitFunctionPtr
@@ -297,7 +297,7 @@ SpaceShip::lookup(const GameObject& whatWeHit)
 }
 ~~~
 
-最后一句是 return (\*mapEntry).second 而不是习惯上的 mapEntry-&gt;second 以满足 STL 的奇怪行为。具体原因见 Item M18。
+最后一句是 return (\*mapEntry).second 而不是习惯上的 mapEntry-&gt;second 以满足 STL 的奇怪行为。具体原因见 Item [M18](./item-18.md)。
 
 ## 初始化模拟虚函数表
 
@@ -334,9 +334,9 @@ SpaceShip::lookup(const GameObject& whatWeHit)
 }
 ~~~
 
-不过这意味着我们要付出拷贝赋值的代价（见 Item M19 和 M20）。我们不想这么做。如果 `initializeCollisionMap()`返回指针的话，我们就不需要付出这个代价，但这样就需要担心指针指向的 map 对象是否能在恰当的时候被析构了。
+不过这意味着我们要付出拷贝赋值的代价（见 Item [M19](./item-19.md) 和 [M20](./item-20.md)）。我们不想这么做。如果 `initializeCollisionMap()`返回指针的话，我们就不需要付出这个代价，但这样就需要担心指针指向的 map 对象是否能在恰当的时候被析构了。
 
-幸好，有个两全的方法。我们可以将 collisionMap 改为一个灵巧指针（见 Item M28）它将在自己被析构时 delete 所指向的对象。实际上，标准 `C++` 运行库提供的模板 auto\_ptr，正是这样的一个灵巧指针（见 Item M9）。通过将 lookup 中的 collisionMap 申明为 static 的 auto\_ptr，我们可以让 initializeCollisionMap 返回一个指向初始化了的 map 对象的指针了，不用再担心资源泄漏了；collisionMap 指向的 map 对象将在 collisinMap 自己被析构时自动析构。于是：
+幸好，有个两全的方法。我们可以将 collisionMap 改为一个灵巧指针（见 Item [M28](./item-28.md)）它将在自己被析构时 delete 所指向的对象。实际上，标准 `C++` 运行库提供的模板 auto\_ptr，正是这样的一个灵巧指针（见 Item [M9](./item-09.md)）。通过将 lookup 中的 collisionMap 申明为 static 的 auto\_ptr，我们可以让 initializeCollisionMap 返回一个指向初始化了的 map 对象的指针了，不用再担心资源泄漏了；collisionMap 指向的 map 对象将在 collisinMap 自己被析构时自动析构。于是：
 
 ~~~cpp
 class SpaceShip: public GameObject {
@@ -368,7 +368,7 @@ SpaceShip::HitMap * SpaceShip::initializeCollisionMap()
 
 但和我在前面指出的一样，这不能编译通过。因为 HitMap 被申明为包容一堆指向成员函数的指针，它们全带同样的参数类型，也就是 GameObject。但，hitSpaceShip 带的是一个 spaceShip 参数，hitSpaceStation 带的是 SpaceStation，hitAsteroid 带的是 Asteroid。虽然 SpaceShip、SpaceStation 和 Asteroid 能被隐式的转换为 GameObject，但对带这些参数类型的函数指针可没有这样的转换关系。
 
-为了摆平你的编译器，你可能想使用 `reinterpret_cast`s（见 Item M2），而它在函数指针的类型转换中通常是被舍弃的：
+为了摆平你的编译器，你可能想使用 `reinterpret_cast`s（见 Item [M2](./item-02.md)），而它在函数指针的类型转换中通常是被舍弃的：
 
 ~~~cpp
 // A bad idea...
@@ -389,7 +389,7 @@ SpaceShip::HitMap * SpaceShip::initializeCollisionMap()
 
 不只是违背了原则，这儿还有危险。编译器不喜欢被撒谎，当它们发现被欺骗后，它们经常会找出一个报复的方法。这此处，它们很可能通过产生错误的代码来报复你，当你通过\*phm 调用函数，而相应的 GameObject 的派生类是多重继承的或有虚基类时。如果 SpaceStation。SpaceShip 或 Asteroid 除了 GameObject 外还有其它基类，你可能会发现当你调用你在这儿搜索到的碰撞处理函数时，其行为非常的粗暴。
 
-再看一下 Item M24 中描述的 A－B－C－D 的继承体系以及 D 的对象的内存布局。
+再看一下 Item [M24](./item-24.md) 中描述的 A－B－C－D 的继承体系以及 D 的对象的内存布局。
 
 <div id="fig-zh-item-31-fig-457" class="book-figure">
 
@@ -397,7 +397,7 @@ SpaceShip::HitMap * SpaceShip::initializeCollisionMap()
 
 </div>
 
-D 中的四个类的部分，其地址都不同。这很重要，因为虽然指针和引用的行为并不相同（见 Item M1），编译器产生的代码中通常是通过指针来实现引用的。于是，传引用通常是通过传指针来实现的。当一个有多个基类的对象（如 D 的对象）传引用时，最重要的就是编译器要传递正确的地址－－匹配于被调函数申明的形参类型的那个。
+D 中的四个类的部分，其地址都不同。这很重要，因为虽然指针和引用的行为并不相同（见 Item [M1](./item-01.md)），编译器产生的代码中通常是通过指针来实现引用的。于是，传引用通常是通过传指针来实现的。当一个有多个基类的对象（如 D 的对象）传引用时，最重要的就是编译器要传递正确的地址－－匹配于被调函数申明的形参类型的那个。
 
 但如果你对你的编译器撒谎说你的函数期望一个 GameObject 而实际上要的是一个 SpaceShip 或一个 SpaceStation 时，发生什么？编译器将传给你错误的地址，导致运行期错误。而且将非常难以定位错误的原因。有很多很好的理由说明为什么不建议使用类型转换，这是其中之一。
 
@@ -435,7 +435,7 @@ SpaceShip::HitMap * SpaceShip::initializeCollisionMap()
 }
 ~~~
 
-很遗憾，我们的碰撞函数现在得到的是一个更基本的 CameObject 参数而不是期望中的派生类类型。要想得到我们所期望的东西，必须在每个碰撞函数开始处采用 `dynamic_cast`（见 Item M2）：
+很遗憾，我们的碰撞函数现在得到的是一个更基本的 CameObject 参数而不是期望中的派生类类型。要想得到我们所期望的东西，必须在每个碰撞函数开始处采用 `dynamic_cast`（见 Item [M2](./item-02.md)）：
 
 ~~~cpp
 void SpaceShip::hitSpaceShip(GameObject& spaceShip)
@@ -568,7 +568,7 @@ HitMap::iterator mapEntry=
   collisionMap->find(make_pair(class1, class2));
 ~~~
 
-make\_pair 只是标准运行库中的一个转换函数（模板）（见 Item E49 和 Item M35），它使得我们避免了在构造 pair 对象时需要申明类型的麻烦。我们本来要这样写的：
+make\_pair 只是标准运行库中的一个转换函数（模板）（见 Item E49 和 Item [M35](./item-35.md)），它使得我们避免了在构造 pair 对象时需要申明类型的麻烦。我们本来要这样写的：
 
 ~~~cpp
 HitMap::iterator mapEntry=
@@ -585,7 +585,7 @@ HitMap::iterator mapEntry=
 
 ## 继承与模拟虚函数表
 
-我们还有最后一个问题需要处理。（如果，此时你奇怪老有最后一个问题要处理，你将认识到设计一个虚函数体系的难度。）我们所做的一切将工作得很好，只要我们不需要在调用碰撞处理函数时进行向基类映射的类型转换。假设我们开发的这个游戏某些时刻必须区分贸易飞船和军事飞船，我们将对继承体系作如下修改，根据 Item M33 的原则，将实体类 CommercialShip 和 MilitaryShip 从抽象类 SpaceShip 继承。
+我们还有最后一个问题需要处理。（如果，此时你奇怪老有最后一个问题要处理，你将认识到设计一个虚函数体系的难度。）我们所做的一切将工作得很好，只要我们不需要在调用碰撞处理函数时进行向基类映射的类型转换。假设我们开发的这个游戏某些时刻必须区分贸易飞船和军事飞船，我们将对继承体系作如下修改，根据 Item [M33](./item-33.md) 的原则，将实体类 CommercialShip 和 MilitaryShip 从抽象类 SpaceShip 继承。
 
 <div id="fig-zh-item-31-fig-471" class="book-figure">
 

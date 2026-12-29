@@ -2,6 +2,7 @@
 import { onBeforeUnmount, onMounted } from 'vue'
 
 const selector = '.vp-doc .book-table > table'
+const customLayout = '[data-book-scroll], .book-table--mixal, .book-table--cost, .book-table--comparison, .taocp-mix-table, .taocp-trace, .puzzle-grid, [contenteditable]'
 const mounted = new Map<HTMLTableElement, () => void>()
 let observer: MutationObserver
 
@@ -12,8 +13,8 @@ function columns(table: HTMLTableElement) {
   const frame = table.parentElement!
   if (!table.tHead || table.tHead.rows.length !== 1 || table.tBodies.length !== 1 ||
       !table.tBodies[0].rows.length || table.tFoot ||
-      table.closest('[data-book-scroll], .book-table--mixal, .book-table--cost, .book-table--comparison, .taocp-mix-table, .taocp-trace, .puzzle-grid, [contenteditable]') ||
-      table.matches('[role], [tabindex], [onclick]') ||
+      table.closest(customLayout) ||
+      table.matches('[role], [tabindex]:not([tabindex="0"]), [onclick]') ||
       table.querySelector('table, colgroup, [colspan], [rowspan], [headers], [hidden], [id], [aria-hidden="true"]:is(td,th,tr), [tabindex], [role], [onclick], [contenteditable], a, input, select, textarea, button, label, details, iframe, audio, video, canvas, svg, img, object')) return
 
   const spec = table.closest<HTMLElement>('[data-book-fixed], [data-book-stride]')?.dataset
@@ -24,6 +25,9 @@ function columns(table: HTMLTableElement) {
   const count = (header.length - fixed) / stride
   if (!Number.isInteger(fixed) || fixed < 0 || !Number.isInteger(stride) || stride < 1 ||
       !Number.isInteger(count) || count < 2 || header.some(c => c.tagName !== 'TH')) return
+  // VitePress gives ordinary tables tabindex="0". Only offer manual grouping
+  // for a fully labelled row or an explicit grouping supplied by the author.
+  if (!spec && header.slice(fixed).some(cell => !cell.textContent?.trim())) return
   const rows = [...table.rows]
   if (rows.some(row => row.cells.length !== header.length)) return
 
@@ -69,6 +73,26 @@ function button(label: string, className = '') {
   return el
 }
 
+// Opt in only after verifying the row key and the meaning of each data column.
+// The labels can include a group heading from a multi-row thead.
+function records(table: HTMLTableElement) {
+  const frame = table.parentElement!
+  const spec = frame.closest<HTMLElement>('[data-book-records]')?.dataset.bookRecords
+  if (!spec || !table.tHead || table.tFoot || table.tBodies.length !== 1) return
+  const labels = spec.split('|').map(label => label.trim())
+  const rows = [...table.tBodies[0].rows]
+  if (!rows.length || labels.length < 2 || labels.some(s => !s) ||
+      rows.some(row => row.cells.length !== labels.length + 1 ||
+        [...row.cells].some(cell => cell.rowSpan !== 1 || cell.colSpan !== 1 || cell.hasAttribute('data-field'))) ||
+      table.querySelector('table, input, button, select, textarea, [contenteditable]')) return
+  for (const row of rows) labels.forEach((label, i) => { row.cells[i+1].dataset.field = label })
+  frame.classList.add('book-table-records')
+  return () => {
+    frame.classList.remove('book-table-records')
+    for (const row of rows) for (const cell of row.cells) delete cell.dataset.field
+  }
+}
+
 function mount(table: HTMLTableElement) {
   const frame = table.parentElement!
   const en = /^en\b/i.test(frame.closest<HTMLElement>('[lang]')?.lang || '')
@@ -85,7 +109,21 @@ function mount(table: HTMLTableElement) {
   select.setAttribute('aria-label', en ? 'Columns' : '选择列组')
   tools.append(toggle, previous, select, next, expand)
   const originalTabIndex = frame.getAttribute('tabindex')
-  const grid = columns(table)
+  const disposeRecords = records(table)
+  const grid = disposeRecords ? undefined : columns(table)
+  // Fit the whole table before deciding whether column groups are needed.
+  // Leave authored layouts, media and the record view in control of their own sizing.
+  const flexible = !disposeRecords && !table.closest(customLayout) &&
+    !table.querySelector('table, colgroup, img, svg:not(.katex svg), canvas, input, select, textarea, button, iframe, audio, video, object, [data-book-han]')
+  const labels: HTMLTableCellElement[] = []
+  if (flexible) {
+    for (const cell of table.querySelectorAll<HTMLTableCellElement>('th, td')) {
+      const text = (cell.textContent || '').trim()
+      if (!/[\u3400-\u9fff]{2}|[\u3400-\u9fff] +[0-9]/.test(text)) continue
+      cell.dataset.bookHan = text.length > 6 ? 'long' : 'short'
+      labels.push(cell)
+    }
+  }
   let grouped = grid?.auto
   let groups: number[][] = []
   let anchor = 0
@@ -117,13 +155,22 @@ function mount(table: HTMLTableElement) {
   function refresh() {
     if (close || !frame.clientWidth || !table.isConnected) return
     if (groups.length && !select.hidden) grid?.show()
+    if (flexible) {
+      // Measure the natural width with all columns shown, including after a
+      // font change, pane resize or return from the full-table dialog.
+      frame.classList.remove('book-table-tight')
+      if (table.offsetWidth >= frame.clientWidth - 1 || table.scrollWidth > frame.clientWidth) {
+        frame.classList.add('book-table-tight')
+      }
+    }
     const wide = table.getBoundingClientRect().width > frame.clientWidth + 1 ||
       table.scrollWidth > frame.clientWidth + 1
     const long = table.rows.length > 8 && table.offsetHeight > window.innerHeight * 0.75
     groups = wide && grid ? grid.ranges() : []
-    if (!wide && !long) return reset()
+    const cards = disposeRecords && getComputedStyle(table).display === 'block'
+    if (!wide && !long && !cards) return reset()
     if (!tools.isConnected) frame.prepend(tools)
-    frame.classList.toggle('book-table-long', long)
+    frame.classList.toggle('book-table-long', long && !cards)
     frame.tabIndex = 0
     toggle.hidden = groups.length < 2
     const active = !!grouped && !toggle.hidden
@@ -160,7 +207,7 @@ function mount(table: HTMLTableElement) {
     viewport.tabIndex = 0
     const sheet = document.createElement('div')
     sheet.className = frame.className
-    sheet.classList.remove('book-table-long')
+    sheet.classList.remove('book-table-long', 'book-table-tight', 'book-table-records')
     viewport.append(sheet)
     dialog.append(bar, viewport)
     const { scrollLeft, scrollTop, offsetHeight } = frame
@@ -222,6 +269,9 @@ function mount(table: HTMLTableElement) {
     close?.()
     grid?.show()
     reset()
+    disposeRecords?.()
+    frame.classList.remove('book-table-tight')
+    for (const cell of labels) delete cell.dataset.bookHan
   }
 }
 
@@ -256,6 +306,59 @@ onBeforeUnmount(() => {
 <template><span hidden aria-hidden="true" /></template>
 
 <style>
+.vp-doc .book-table-records { container: book-records / inline-size; }
+.vp-doc .book-table-records > table :is(td,th) code { white-space: normal; overflow-wrap: normal; word-break: normal; }
+@media screen {
+  /* Compact only tables that fill their current reading pane. No font scaling,
+     no broken identifiers, no wrapping inside mathematical expressions. */
+  .vp-doc .book-table.book-table-tight:not(.book-table--grid) > table :is(td, th) {
+    min-width: 1.65em;
+    padding-inline: .2em;
+    word-break: normal;
+    overflow-wrap: normal;
+  }
+  .vp-doc .book-table.book-table-tight:not(.book-table--grid) > table :is(td, th):empty::after {
+    min-width: .75em;
+  }
+  .vp-doc .book-table.book-table-tight > table tr > [data-book-han] {
+    min-width: 2.55em;
+    text-wrap: balance;
+  }
+  .vp-doc .book-table.book-table-tight > table tr > [data-book-han="long"] {
+    min-width: 3.55em;
+  }
+  .vp-doc .book-table-tight.book-table--grid > table tr > :is(th, td) {
+    min-width: 1.2em;
+    padding-inline: .12em;
+  }
+
+  @container book-records (max-width: 39rem) {
+    .vp-doc .book-table-records > table,
+    .vp-doc .book-table-records > table > tbody {
+      display: block; width: 100%; min-width: 0; max-width: none;
+    }
+    .vp-doc .book-table-records > table > thead {
+      position: absolute; clip-path: inset(50%); width: 1px; height: 1px; overflow: hidden;
+    }
+    .vp-doc .book-table-records > table > tbody > tr {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, max(41%, 9em)), 1fr));
+      margin-bottom: 1rem; border: 1px solid var(--vp-c-divider); background: var(--vp-c-bg);
+    }
+    .vp-doc .book-table-records > table > tbody > tr > :is(td,th) {
+      display: block; width: auto; min-width: 0; border: none; margin: 0;
+      padding: .6em; text-align: left; line-height: 1.55; word-break: normal; overflow-wrap: normal;
+    }
+    .vp-doc .book-table-records > table > tbody > tr > :first-child {
+      grid-column: 1 / -1; background: var(--vp-c-bg-soft); font-weight: 600;
+    }
+    .vp-doc .book-table-records > table > tbody > tr > [data-field]::before {
+      display: block; content: attr(data-field); font-size: .84em; color: var(--vp-c-text-2);
+      margin-bottom: .15em;
+    }
+    .vp-doc .book-table-records > table td code { font-size: .93em; }
+  }
+}
 .vp-doc .book-table-tools {
   position: sticky;
   inset: 0 auto auto 0;

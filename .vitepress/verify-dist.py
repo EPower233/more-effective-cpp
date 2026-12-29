@@ -7,8 +7,12 @@ from __future__ import annotations
 
 import argparse
 import csv
+import hashlib
 import json
+import math
+import os
 import re
+import stat
 import sys
 from collections import Counter
 from functools import lru_cache
@@ -21,6 +25,12 @@ RASTER_EXTS = {".jpg", ".jpeg", ".png", ".webp", ".gif", ".bmp", ".tif", ".tiff"
 RASTER_DATA = re.compile(r"data:image/(?:png|jpe?g|webp|gif|bmp|tiff?|avif)(?:[;,])", re.I)
 VECTOR_CONTENT = {"circle", "ellipse", "line", "path", "polygon", "polyline", "rect", "text", "use"}
 VECTOR_DEFINITIONS = {"defs", "clipPath", "mask", "pattern", "symbol", "marker"}
+CONTENT_KINDS = {
+    "diagram": {"svg", "inline-svg"},
+    "text": {"native-text"}, "math": {"native-math"}, "table": {"native-table"}, "code": {"native-code"},
+    "photo": {"raster"}, "original": {"raster", "svg", "inline-svg"}, "cover": {"raster", "svg", "inline-svg"},
+    "map": {"raster", "svg", "inline-svg"}, "measurement": {"raster", "svg", "inline-svg"},
+}
 HEADING = re.compile(r"h([1-6])$")
 DRIVE = re.compile(r"^[A-Za-z]:")
 EMPTY_APP = re.compile(r"""<div\s+id=["']app["']\s*>\s*</div>""", re.I)
@@ -89,7 +99,9 @@ class Page(HTMLParser):
         self.svg_images: list[str] = []
         self.document_base = ""
         self.template_depth = 0
-        source = file.read_text(encoding="utf-8-sig")
+        raw = file.read_bytes()
+        self.sha256 = hashlib.sha256(raw).hexdigest()
+        source = raw.decode("utf-8-sig")
         self.empty = not source.strip()
         # VitePress also emits a client-only 404 shell by design.
         self.deferred = file.name != "404.html" and bool(EMPTY_APP.search(source))
@@ -216,7 +228,166 @@ def figure_nodes(article, fragment: str):
             yield from sibling.iter()
 
 
-def verify_figure_manifest(manifest_path, files, base, pages, rasters, svg_with_bitmap, issues) -> set[str]:
+def article_for(page: Path):
+    from lxml import html
+    try:
+        doc = html.document_fromstring(page.read_bytes(), parser=html.HTMLParser(encoding="utf-8", no_network=True))
+    except html.etree.ParserError as exc:
+        raise ValueError(f"Cannot inspect HTML in {page.name}: {exc}") from exc
+    for inert in doc.xpath("//template | //noscript"):
+        inert.drop_tree()
+    articles = doc.xpath('//*[contains(concat(" ", normalize-space(@class), " "), " vp-doc ")]')
+    if len(articles) == 1:
+        return articles[0]
+    # Avoid silently retaining only the first column in an already paired page.
+    mains = doc.xpath("//main")
+    return mains[0] if not articles and len(mains) == 1 else doc.body
+
+
+def picture_sources(node):
+    # Alternatives are real candidates even when the desktop viewport never selects them.
+    # Coalesce duplicate URLs only within the same element.
+    if node.tag == "svg":
+        yield "inline", ""
+    seen = set()
+    for attr in ("src", "srcset", "data-src", "data-srcset"):
+        value = (node.get(attr) or "").strip()
+        for url in srcset_urls(value) if attr.endswith("srcset") else (value,):
+            if url and url not in seen:
+                seen.add(url)
+                yield attr, url
+
+
+def figure_inventory(files, pages, base):
+    """Collect independent evidence from static article markup, before looking at the ledger."""
+    from lxml import html
+
+    @lru_cache(maxsize=None)
+    def snapshot(asset):
+        path = files.get(asset)
+        if path is None:
+            return "missing", None
+        data = path.read_bytes()
+        ext = path.suffix.lower()
+        # A format signature is a preflight, not a decode. The source gate also uses Pillow.
+        magic = {".png": b"\x89PNG\r\n\x1a\n", ".jpg": b"\xff\xd8\xff", ".jpeg": b"\xff\xd8\xff",
+                 ".bmp": b"BM", ".gif": (b"GIF87a", b"GIF89a"), ".tiff": (b"II*\0", b"MM\0*")}
+        magic[".tif"] = magic[".tiff"]
+        raster = ((ext in magic and data.startswith(magic[ext])) or
+                  (ext == ".webp" and data.startswith(b"RIFF") and data[8:12] == b"WEBP") or
+                  (ext == ".avif" and data[4:8] == b"ftyp" and b"avi" in data[8:40]))
+        kind = "svg" if ext == ".svg" else "raster" if raster else "unknown"
+        return kind, hashlib.sha256(data).hexdigest()
+
+    uses = []
+    for page in sorted(pages):
+        if pages[page].empty:
+            continue
+        article = article_for(files[page])
+        if article is None:
+            continue
+        for node in article.xpath(".//img | .//picture/source | .//svg[not(ancestor::svg)]"):
+            parents = [node, *node.iterancestors()]
+            if node.tag == "svg" and any(p.tag in {"math", "mjx-container"} or
+                                         "katex" in (p.get("class") or "").split() for p in parents):
+                continue
+            owner = node.getparent().find("img") if node.tag == "source" else node
+            caption = next((p.find("figcaption") for p in parents if p.tag == "figure"), None)
+            label = ((owner.get("alt") or owner.get("aria-label") or "").strip() if owner is not None else "")
+            if not label and caption is not None:
+                label = caption.text_content().strip()
+            if not label and node.tag == "svg":
+                label = (node.findtext("title") or "").strip()
+            for attr, url in picture_sources(node):
+                use = dict(page=page, line=node.sourceline, targets=[p.get("id") for p in parents if p.get("id")],
+                           attr=attr, label=label, kind="unresolved", asset=None, view="", ids=[])
+                if attr == "inline":
+                    raw = html.tostring(node, encoding="unicode", with_tail=False)
+                    use.update(kind="inline-svg", inline=raw, sha256=hashlib.sha256(raw.encode()).hexdigest())
+                else:
+                    try:
+                        target = local_target(base, page, url, pages[page].document_base)
+                    except ValueError:
+                        target = None
+                    if target:
+                        kind, digest = snapshot(target[0])
+                        use.update(kind=kind, asset=target[0], view=target[1], sha256=digest)
+                uses.append(use)
+    return dict(version=1, pages=len(pages), documents={p: page.sha256 for p, page in pages.items()},
+                deferred=[p for p in pages if pages[p].deferred],
+                uses=uses, language_pairs=[])
+
+
+def strict_vector(svg, *, inline=False):
+    """Standalone deploy script, so this small gate must also work outside the skill."""
+    box = (svg.get("viewbox" if inline else "viewBox") or "").replace(",", " ").split()
+    if len(box) != 4 or not all(math.isfinite(float(v)) for v in box) or min(map(float, box[2:])) <= 0:
+        raise ValueError("Missing or invalid SVG viewBox.")
+    ids, references = set(), set()
+    for node in svg.iter():
+        if not isinstance(node.tag, str):
+            continue
+        if node.tag.rsplit("}", 1)[-1].lower() in {"image", "feimage", "img", "foreignobject", "script"}:
+            raise ValueError("Non-vector or active SVG element.")
+        if identifier := node.get("id"):
+            if identifier in ids:
+                raise ValueError(f"Duplicate SVG ID {identifier!r}.")
+            ids.add(identifier)
+        for key, value in node.attrib.items():
+            local = key.rsplit("}", 1)[-1].lower()
+            if local.startswith("on") or (local in {"href", "xlink:href", "src"} and not value.strip().startswith("#")):
+                raise ValueError("Active or external SVG reference.")
+            if local in {"href", "xlink:href", "src"}:
+                references.add(unquote(value.strip()[1:]))
+        css = " ".join(node.attrib.values())
+        if node.tag.endswith("style"):
+            css += " " + (node.text or "")
+        if re.search(r"@import\b|data:image|url\(\s*['\"]?(?!#)[^'\"\s]", css, re.I):
+            raise ValueError("External or embedded SVG dependency.")
+        references.update(unquote(target) for target in re.findall(r"""url\(\s*['"]?#([^\s)'"]+)""", css, re.I))
+    if references - ids:
+        raise ValueError(f"Missing SVG reference #{sorted(references - ids)[0]}.")
+
+
+def check_picture(use, key, kind):
+    if use["kind"] != kind:
+        raise ValueError("Unexpected image format or missing file. Check the file signature.")
+    if not use["label"]:
+        raise ValueError("Supply meaningful alt text, aria-label, title or a figure caption.")
+    use["ids"].append(key)
+
+
+def close_inventory(inventory, manifest, issues):
+    by_id = {}
+    for use in inventory["uses"]:
+        if len(use["ids"]) != 1:
+            issue = "unclassified" if not use["ids"] else "multiply-classified"
+            place = next(iter(use["targets"]), "line " + str(use["line"]))
+            issues[(issue + "-figure-use", use["page"], f"{place}: {use['asset'] or use['kind']}")] += 1
+        else:
+            by_id[use["ids"][0]] = use
+
+    pairs = manifest.get("language_pairs", [])
+    if not isinstance(pairs, list):
+        raise ValueError("language_pairs must be a list.")
+    seen = set()
+    for pair in pairs:
+        left, right, mode = (required_text(pair, field) for field in ("left", "right", "mode"))
+        sides = frozenset((left, right))
+        if len(sides) != 2 or sides in seen or mode not in {"switch", "shared"}:
+            raise ValueError("Use two distinct IDs once per pair, with mode switch or shared.")
+        seen.add(sides)
+        if not all(k in by_id and by_id[k]["kind"] in {"svg", "inline-svg"} for k in sides):
+            issues[("invalid-figure-pair", left, right)] += 1
+            continue
+        a, b = by_id[left], by_id[right]
+        if mode == "switch" and (a["sha256"], a["view"]) == (b["sha256"], b["view"]):
+            issues[("identical-switch-assets", left, right)] += 1
+        inventory["language_pairs"].append(dict(left=left, right=right, mode=mode))
+
+
+def verify_figure_manifest(manifest_path, files, base, pages, rasters, svg_with_bitmap, issues,
+                           inventory=None) -> set[str]:
     """Validate declared source coverage and the actual representation near each target."""
     try:
         from lxml import html
@@ -225,8 +396,17 @@ def verify_figure_manifest(manifest_path, files, base, pages, rasters, svg_with_
 
     manifest = json.loads(manifest_path.read_text(encoding="utf-8-sig"), object_pairs_hook=unique_fields)
     policy = manifest.get("policy")
-    if type(manifest.get("version")) is not int or manifest["version"] != 1 or policy not in {"svg-only", "explicit-raster"}:
-        raise ValueError("Expected a version 1 figure manifest with policy svg-only or explicit-raster.")
+    if type(manifest.get("version")) is not int or manifest["version"] not in (1, 2) or policy not in {"svg-only", "explicit-raster"}:
+        raise ValueError("Expected a version 1 or 2 figure manifest with policy svg-only or explicit-raster.")
+    strict = manifest["version"] == 2
+    if not strict and "language_pairs" in manifest:
+        raise ValueError("language_pairs requires version 2.")
+    by_page = {}
+    if strict:
+        if inventory is None:
+            inventory = figure_inventory(files, pages, base)
+        for use in inventory["uses"]:
+            by_page.setdefault(use["page"], []).append(use)
     required_text(manifest, "source_inventory_evidence")
     source = records_by_id(manifest["source_figures"])
     dispositions = records_by_id(manifest["dispositions"])
@@ -238,6 +418,11 @@ def verify_figure_manifest(manifest_path, files, base, pages, rasters, svg_with_
 
     @lru_cache(maxsize=16)
     def primary_article(page):
+        if strict:
+            article = article_for(files[page])
+            if article is None:
+                raise ValueError("Missing article body.")
+            return article
         doc = html.fromstring(files[page].read_bytes(), parser=html.HTMLParser(encoding="utf-8", no_network=True))
         for inert in doc.xpath("//template"):
             inert.drop_tree()
@@ -281,6 +466,18 @@ def verify_figure_manifest(manifest_path, files, base, pages, rasters, svg_with_
                 continue
             nodes = list(figure_nodes(primary_article(page), fragment))
             kind = row.get("kind")
+            if strict:
+                nodes = list(nodes[0].iter())  # Require the actual target, never an adjacent heading's whole section.
+                content = required_text(src, "content")
+                if kind not in CONTENT_KINDS.get(content, set()):
+                    raise ValueError(f"Content {content!r} cannot be classified as {kind!r}.")
+                if kind in {"svg", "raster", "inline-svg"}:
+                    expected = None if kind == "inline-svg" else local_asset(row)
+                    uses = [u for u in by_page.get(page, []) if fragment in u["targets"]
+                            and u["asset"] == expected and u["view"] == row.get("view", "")]
+                    if len(uses) != 1:
+                        raise ValueError("Need one matching image at this exact ID. Check view, variants and repeated uses.")
+                    use = uses[0]
             if kind == "native-table":
                 if not any(node.tag == "table" and node.xpath(".//tr[th or td]") for node in nodes):
                     raise ValueError("Missing native table with cells at the target.")
@@ -321,7 +518,7 @@ def verify_figure_manifest(manifest_path, files, base, pages, rasters, svg_with_
                     for node in nodes if node.tag == "img" and node.get("src")
                     and (target := local_target(base, page, node.get("src").strip(), pages[page].document_base)) is not None
                 }
-                if asset not in sources or asset not in files:
+                if (not strict and asset not in sources) or asset not in files:
                     raise ValueError(f"Declared asset {asset!r} is missing or not displayed at the target.")
                 if kind == "svg":
                     if PurePosixPath(asset).suffix.lower() != ".svg" or asset in bitmap_svgs:
@@ -329,32 +526,48 @@ def verify_figure_manifest(manifest_path, files, base, pages, rasters, svg_with_
                     svg = ElementTree.parse(files[asset]).getroot()
                     if svg.tag.rsplit("}", 1)[-1] != "svg" or not has_vector_content(svg):
                         raise ValueError("SVG file has no drawing structure.")
+                    if strict:
+                        strict_vector(svg)
                     if "view" in row:
                         view = required_text(row, "view")
                         if len([el for el in svg.iter() if el.get("id") == view and el.tag.rsplit("}", 1)[-1] == "view"]) != 1:
                             raise ValueError("Missing or ambiguous named SVG view.")
-                        if not any(node.tag == "img" and node.get("src")
+                        if not strict and not any(node.tag == "img" and node.get("src")
                                    and unquote(urlsplit(node.get("src")).fragment) == view
                                    and (target := local_target(base, page, node.get("src").strip(), pages[page].document_base))
                                    and target[0] == asset for node in nodes):
                             raise ValueError("Wrong SVG view displayed at the target.")
                 else:
-                    required_text(row, "reason")
+                    reason = required_text(row, "reason")
+                    if strict and reason.strip().lower() in {"keep", "required", "保留", "必须", "需保留", "必需"}:
+                        raise ValueError("Explain which original information would be lost by redrawing.")
                     if policy != "explicit-raster" or asset not in raster_paths:
                         raise ValueError("Raster requires explicit-raster policy and this exact built image path.")
                     allowed_rasters.add(asset)
             elif kind == "inline-svg":
+                if strict:
+                    drawing = html.fragment_fromstring(use["inline"])
+                    if not has_vector_content(drawing):
+                        raise ValueError("Inline SVG has no drawing structure.")
+                    strict_vector(drawing, inline=True)
                 if not any(node.tag == "svg" and not node.xpath(
                     'ancestor::mjx-container | ancestor::math | ancestor::*[contains(concat(" ", normalize-space(@class), " "), " katex ")] | .//image')
                            and has_vector_content(node) for node in nodes):
                     raise ValueError("Missing bitmap-free inline SVG drawing at the target.")
             else:
                 raise ValueError("Use native-text, native-math, native-table, native-code, svg, inline-svg or raster.")
+            if strict and kind in {"svg", "raster", "inline-svg"}:
+                check_picture(use, key, kind)
         except (ValueError, OSError, ElementTree.ParseError, html.etree.ParserError) as error:
             issues[("invalid-figure-disposition", str(route), f"{key}: {error}")] += 1
         else:
             valid += 1
     print(f"Verified figure dispositions: {valid}/{len(source)} (policy: {policy})")
+    if strict:
+        close_inventory(inventory, manifest, issues)
+        print(f"Static article image uses: {len(inventory['uses'])}, language pairs: {len(inventory['language_pairs'])}")
+    else:
+        print("Version 1 checks declared targets only. Reverse coverage and content class not checked.")
     return allowed_rasters
 
 
@@ -470,6 +683,21 @@ def paired_routes(path: Path, pages: dict[str, Page], issues: Counter) -> set[st
     return routes
 
 
+def dist_files(dist):
+    """Never follow a symlink or junction to read assets outside the chosen build."""
+    def fail(error):
+        raise error
+
+    for folder, dirs, files in os.walk(dist, onerror=fail):
+        for names, check in ((dirs, stat.S_ISDIR), (files, stat.S_ISREG)):
+            for name in names:
+                file = Path(folder) / name
+                info = file.lstat()
+                if not check(info.st_mode) or getattr(info, "st_file_attributes", 0) & stat.FILE_ATTRIBUTE_REPARSE_POINT:
+                    raise ValueError(f"Linked or special entry in dist: {file.relative_to(dist)}")
+        yield from (Path(folder) / name for name in files)
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("dist", type=Path, help="Path to .vitepress/dist")
@@ -478,6 +706,8 @@ def main() -> int:
     parser.add_argument("--report", type=Path, help="Optional TSV report output path")
     parser.add_argument("--allow-raster", action="store_true", help="Legacy projects where unrestricted raster was approved")
     parser.add_argument("--figure-manifest", type=Path, help="Verify source-figure coverage and exact rendered representations")
+    parser.add_argument("--figures-out", type=Path,
+                        help="New JSON outside dist listing each static article image candidate (requires lxml)")
     parser.add_argument(
         "--bilingual-map",
         type=Path,
@@ -493,6 +723,11 @@ def main() -> int:
         report = args.report.resolve()
         if report.is_relative_to(dist) or any(p and report == p.resolve() for p in (args.figure_manifest, args.bilingual_map)):
             parser.error("Write --report outside dist and separately from input manifests.")
+    if args.figures_out:
+        out = args.figures_out.resolve()
+        if (out.is_relative_to(dist) or out.exists()
+                or any(p and out == p.resolve() for p in (args.report, args.figure_manifest, args.bilingual_map))):
+            parser.error("Use a new --figures-out file outside dist, separate from other inputs and outputs.")
     try:
         if not args.base.strip() or any(c in args.base for c in ":?#"):
             raise ValueError("Use a path such as / or /my-book/.")
@@ -507,7 +742,10 @@ def main() -> int:
         return 1
 
     issues: Counter[tuple[str, str, str]] = Counter()
-    files = {f.relative_to(dist).as_posix(): f for f in sorted(dist.rglob("*")) if f.is_file()}
+    try:
+        files = {f.relative_to(dist).as_posix(): f for f in sorted(dist_files(dist))}
+    except (OSError, ValueError) as error:
+        parser.exit(2, f"ERROR: Cannot inspect build: {error}\n")
     pages = {}
     for name, file in files.items():
         if file.suffix.lower() in RASTER_EXTS | {".svg"} and not file.stat().st_size:
@@ -527,7 +765,7 @@ def main() -> int:
     svg_no_dark = []
     for svg in svg_files:
         text = svg.read_text(encoding="utf-8", errors="ignore")
-        if re.search(r"<(?:\w+:)?image\b", text, re.I) or RASTER_DATA.search(text):
+        if re.search(r"<(?:\w+:)?(?:fe)?image\b", text, re.I) or RASTER_DATA.search(text):
             svg_with_bitmap.append(svg.relative_to(dist).as_posix())
         if "prefers-color-scheme" not in text:
             svg_no_dark.append(svg.relative_to(dist).as_posix())
@@ -543,10 +781,17 @@ def main() -> int:
     if rasters and not args.allow_raster:
         print("  Raster files in dist (first 5):", rasters[:5])
 
+    inventory = None
+    if args.figures_out:
+        try:
+            inventory = figure_inventory(files, pages, base)
+        except (ImportError, OSError, ValueError) as error:
+            parser.exit(2, f"ERROR: Cannot inventory figures: {error}\n")
     allowed = set()
     if args.figure_manifest:
         try:
-            allowed = verify_figure_manifest(args.figure_manifest, files, base, pages, rasters, svg_with_bitmap, issues)
+            allowed = verify_figure_manifest(args.figure_manifest, files, base, pages, rasters, svg_with_bitmap, issues,
+                                             inventory)
         except (ValueError, OSError, KeyError, TypeError, AttributeError) as error:
             parser.exit(2, f"ERROR: Invalid figure manifest: {error}\n")
     if not args.allow_raster:
@@ -582,6 +827,12 @@ def main() -> int:
             writer = csv.writer(out, delimiter="\t")
             writer.writerow(("类别", "HTML 页面", "链接", "次数"))
             writer.writerows((*issue, count) for issue, count in sorted(issues.items()))
+    if args.figures_out:
+        inventory["findings"] = dict(by_kind)
+        print("Static article image candidates:", dict(Counter(u["kind"] for u in inventory["uses"])))
+        args.figures_out.parent.mkdir(parents=True, exist_ok=True)
+        with args.figures_out.open("x", encoding="utf-8") as out:
+            json.dump(inventory, out, ensure_ascii=False, indent=2)
 
     return 1 if issues else 0
 

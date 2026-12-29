@@ -65,7 +65,7 @@ void passAndThrowWidget()
 }
 ~~~
 
-这里抛出的异常对象是 Widget，即使 rw 引用的是一个 SpecialWidget。因为 rw 的静态类型（static type）是 Widget，而不是 SpecialWidget。你的编译器根本没有注意到 rw 引用的是一个 SpecialWidget。编译器所注意的是 rw 的静态类型（static type）。这种行为可能与你所期待的不一样，但是这与在其他情况下 `C++` 中拷贝构造函数的行为是一致的。（不过有一种技术可以让你根据对象的动态类型 dynamic type 进行拷贝，参见条款 M25）
+这里抛出的异常对象是 Widget，即使 rw 引用的是一个 SpecialWidget。因为 rw 的静态类型（static type）是 Widget，而不是 SpecialWidget。你的编译器根本没有注意到 rw 引用的是一个 SpecialWidget。编译器所注意的是 rw 的静态类型（static type）。这种行为可能与你所期待的不一样，但是这与在其他情况下 `C++` 中拷贝构造函数的行为是一致的。（不过有一种技术可以让你根据对象的动态类型 dynamic type 进行拷贝，参见条款 [M25](./item-25.md)）
 
 异常是其它对象的拷贝，这个事实影响到你如何在 catch 块中再抛出一个异常。比如下面这两个 catch 块，乍一看好像一样：
 
@@ -86,7 +86,7 @@ catch (Widget& w)                 // 捕获Widget异常
 
 当然有。第一个块中重新抛出的是当前异常（current exception）,无论它是什么类型。特别是如果这个异常开始就是做为 SpecialWidget 类型抛出的，那么第一个块中传递出去的还是 SpecialWidget 异常，即使 w 的静态类型（static type）是 Widget。这是因为重新抛出异常时没有进行拷贝操作。第二个 catch 块重新抛出的是新异常，类型总是 Widget，因为 w 的静态类型（static type）是 Widget。一般来说，你应该用 throw 来重新抛出当前的异常，因为这样不会改变被传递出去的异常类型，而且更有效率，因为不用生成一个新拷贝。（顺便说一句，异常生成的拷贝是一个临时对象。正如条款 19 解释的，临时对象能让编译器优化它的生存期（optimize it out of existence），不过我想你的编译器很难这么做，因为程序中很少发生异常，所以编译器厂商不会在这方面花大量的精力。）
 
-让我们测试一下下面这三种用来捕获 Widget 异常的 catch 子句，异常是做为 passAndThrowWidgetp 抛出的：
+让我们测试一下下面这三种用来捕获 Widget 异常的 catch 子句，异常是做为 `passAndThrowWidget` 抛出的：
 
 ~~~cpp
 catch (Widget w) ...                // 通过传值捕获异常
@@ -96,7 +96,7 @@ catch (const Widget& w) ...         //通过传递指向const的引用
                                //捕获异常
 ~~~
 
-我们立刻注意到了传递参数与传递异常的另一个差异。一个被异常抛出的对象（刚才解释过，总是一个临时对象）可以通过普通的引用捕获；它不需要通过指向 const 对象的引用（reference-to-const）捕获。在函数调用中不允许转递一个临时对象到一个非 const 引用类型的参数里（参见条款 M19），但是在异常中却被允许。
+我们立刻注意到了传递参数与传递异常的另一个差异。一个被异常抛出的对象（刚才解释过，总是一个临时对象）可以通过普通的引用捕获；它不需要通过指向 const 对象的引用（reference-to-const）捕获。在函数调用中不允许转递一个临时对象到一个非 const 引用类型的参数里（参见条款 [M19](./item-19.md)），但是在异常中却被允许。
 
 让我们先不管这个差异，回到异常对象拷贝的测试上来。我们知道当用传值的方式传递函数的参数，我们制造了被传递对象的一个拷贝（参见 Effective `C++` 条款 22），并把这个拷贝存储到函数的参数里。同样我们通过传值的方式传递一个异常时，也是这么做的。当我们这样声明一个 catch 子句时：
 
@@ -128,7 +128,7 @@ int i;
 double sqrtOfi = sqrt(i);
 ~~~
 
-毫无疑问，`C++` 允许进行从 int 到 double 的隐式类型转换，所以在 sqrt 的调用中，i 被悄悄地转变为 double 类型，并且其返回值也是 double。（有关隐式类型转换的详细讨论参见条款 M5）一般来说，catch 子句匹配异常类型时不会进行这样的转换。见下面的代码：
+毫无疑问，`C++` 允许进行从 int 到 double 的隐式类型转换，所以在 sqrt 的调用中，i 被悄悄地转变为 double 类型，并且其返回值也是 double。（有关隐式类型转换的详细讨论参见条款 [M5](./item-05.md)）一般来说，catch 子句匹配异常类型时不会进行这样的转换。见下面的代码：
 
 ~~~cpp
 void f(int value)

@@ -7,6 +7,7 @@ type Language = 'zh' | 'en'
 type AnchorPair = { yL: number; yR: number }
 const HEADINGS = 'h1,h2,h3,h4,h5,h6'
 const READING_INSET = 12
+const PRIORITY = ['fragment:', 'pair:', 'named:', 'id:', 'literal:']
 
 export function hashFor(id: string) {
   return '#' + encodeURIComponent(id).replace(/\*/g, '%2A')
@@ -70,12 +71,18 @@ export function articleAnchors(root: HTMLElement, lang: Language, alignment: Ali
     unique(names, labelKey(item[lang]), item.id ? 'named:' + item.id : null)
   }
   const anchors = new Map<string, HTMLElement | null>()
-  const elements = root.querySelectorAll<HTMLElement>(HEADINGS + ',li,.github-alert,[id]')
+  const elements = root.querySelectorAll<HTMLElement>(HEADINGS + ',li,.github-alert,[id],[data-pair]')
   for (const el of elements) {
+    if (el.closest('.bilingual-row-peer')) continue
     const id = el.dataset.bilingualId ?? el.id
     if (fragments.has(id)) {
       const key = fragments.get(id)
       if (key) unique(anchors, key, el)
+      continue
+    }
+    if (el.hasAttribute('data-pair')) {
+      const key = el.dataset.pair?.trim()
+      if (key) unique(anchors, 'pair:' + key, el)
       continue
     }
     if (names.size && el.matches(HEADINGS + ',li,.github-alert')) {
@@ -86,12 +93,90 @@ export function articleAnchors(root: HTMLElement, lang: Language, alignment: Ali
         continue
       }
     }
-    if (id && !el.closest('svg') && !/^_?\d+(?:[-.]\d+)*$/.test(id)) unique(anchors, 'id:' + id, el)
+    // Footnote counters restart on every page and often differ by edition.
+    if (id && !el.closest('svg,.footnotes,.footnote-ref') && !/^(?:fn(?:ref)?-?)?_?\d+(?:[-.:]\d+)*$/i.test(id)) {
+      unique(anchors, 'id:' + id, el)
+    }
   }
   return anchors
 }
 
-function findFragment(root: HTMLElement, hash: string) {
+// An identical long code sample or display formula can refine scrolling. Keep
+// these out of passageRows: identical notation says nothing about nearby prose.
+function scrollMarks(root: HTMLElement, lang: Language, alignment: Alignment) {
+  const anchors = articleAnchors(root, lang, alignment)
+  for (const el of root.querySelectorAll<HTMLElement>('pre, .katex-display')) {
+    if (el.closest('.bilingual-row-peer,.footnotes,.book-margin-note,[data-pair]')) continue
+    const code = el.matches('pre')
+    const text = (code ? el.querySelector('code')?.textContent :
+      el.dataset.tex ?? el.querySelector('annotation[encoding="application/x-tex"]')?.textContent)?.trim()
+    if (!text || text.length < (code ? 40 : 20)) continue
+    unique(anchors, 'literal:' + el.localName + ':' + text, el)
+  }
+  return anchors
+}
+
+// VitePress wraps rendered Markdown in a single anonymous div. Validate the
+// entire sequence before changing the layout. Free text, duplicate keys,
+// unmarked or missing blocks and a different order all keep the old reader.
+export function passageRows(root: HTMLElement, lang: Language, alignment: Alignment) {
+  if (root.querySelector('.book-margin-note,.footnotes,.footnote-ref')) return
+  const anchors = articleAnchors(root, lang, alignment)
+  const keys = new Map<HTMLElement, string>()
+  for (const [key, el] of anchors) if (el) keys.set(el, key)
+  let parent = root
+  while (parent.children.length === 1 && parent.firstElementChild?.matches('div:not([id]):not([data-pair])')) {
+    if ([...parent.childNodes].some(n => n.nodeType === Node.TEXT_NODE && n.textContent?.trim())) return
+    parent = parent.firstElementChild as HTMLElement
+  }
+  const rows: { key: string; el: HTMLElement }[] = []
+  for (const node of parent.childNodes) {
+    if (node.nodeType === Node.COMMENT_NODE || (node.nodeType === Node.TEXT_NODE && !node.textContent?.trim())) continue
+    if (!(node instanceof HTMLElement)) return
+    const key = keys.get(node)
+    if (!key || (!node.hasAttribute('data-pair') && !node.matches(HEADINGS) && !key.startsWith('fragment:'))) return
+    rows.push({ key, el: node })
+  }
+  if (rows.some(row => !row.el.matches(HEADINGS))) return { parent, rows }
+}
+
+// Keep the primary nodes, IDs and Vue bindings intact. Insert only the already
+// isolated static peer blocks. CSS grid shares row height on desktop and uses
+// the same DOM order for small screens, text scaling and delayed image loads.
+export function pairPassages(primary: HTMLElement, peer: HTMLElement, english: boolean, alignment: Alignment, peerUrl: string) {
+  const main = passageRows(primary, english ? 'en' : 'zh', alignment)
+  const other = passageRows(peer, english ? 'zh' : 'en', alignment)
+  if (!main || !other || main.rows.length !== other.rows.length ||
+      main.rows.some(({ key }, i) => key !== other.rows[i].key)) return
+  const page = new URL(peerUrl, location.origin)
+  for (const link of peer.querySelectorAll<HTMLAnchorElement>('a[href]:not([download]):not([target])')) {
+    const url = new URL(link.href, page)
+    if (url.origin !== page.origin || pathKey(url.pathname) !== pathKey(page.pathname)) continue
+    const dest = findFragment(peer, url.hash)
+    if (!dest) continue
+    const row = other.rows.findIndex(row => row.el === dest)
+    // Prefer a shareable primary hash. A peer-only footnote still needs its
+    // own (isolated) target in the current view.
+    link.href = hashFor(main.rows[row]?.el.id || dest.id)
+  }
+  const copies = other.rows.map(({ el }, i) => {
+    const wrapper = document.createElement('div')
+    wrapper.className = 'bilingual-row-peer bilingual-peer-pane'
+    wrapper.lang = peer.lang
+    wrapper.append(el)
+    main.rows[i].el.after(wrapper)
+    return wrapper
+  })
+  main.parent.classList.add('bilingual-rows')
+  document.documentElement.classList.add('bilingual-paired')
+  return () => {
+    for (const wrapper of copies) wrapper.remove()
+    main.parent.classList.remove('bilingual-rows')
+    document.documentElement.classList.remove('bilingual-paired')
+  }
+}
+
+export function findFragment(root: HTMLElement, hash: string) {
   if (hash.length < 2) return null
   try {
     const id = CSS.escape(decodeURIComponent(hash.slice(1)))
@@ -103,26 +188,96 @@ function findFragment(root: HTMLElement, hash: string) {
   }
 }
 
-export function readingTarget(root: HTMLElement, split: boolean, offset: number) {
+export function readingTarget(root: HTMLElement, split: boolean, offset: number, includeProse = false) {
   const top = split ? root.getBoundingClientRect().top + READING_INSET : offset
   const bottom = split ? root.getBoundingClientRect().bottom : window.innerHeight
-  const hashTarget = findFragment(root, location.hash)
+  // A primary hash is never an instruction to jump an independently read peer.
+  const hashTarget = !root.classList.contains('bilingual-peer-pane') && findFragment(root, location.hash)
   const scroll = split ? root.scrollTop : window.scrollY
   if (hashTarget) {
     const rect = hashTarget.getBoundingClientRect()
-    if (!scroll || (rect.bottom >= top - 3 && rect.top < bottom)) return hashTarget
+    if (rect.bottom >= top - 3 && rect.top < bottom) return hashTarget
   }
   if (!scroll) return null
   let current: HTMLElement | null = null
-  for (const heading of root.querySelectorAll<HTMLElement>(HEADINGS)) {
-    if (heading.getBoundingClientRect().top > top + 32) break
-    current = heading
+  // Local view changes can retain an unmarked paragraph in the same document.
+  // Such paragraphs never enter the cross-language landmark map.
+  const prose = includeProse ? ',p,figure,blockquote,li,pre,table' : ''
+  for (const el of root.querySelectorAll<HTMLElement>(HEADINGS + ',[data-pair],p[id],div[id],section[id],figure[id],blockquote[id],li[id],pre[id],table[id]' + prose)) {
+    if (el.closest('.bilingual-row-peer,svg,.katex,.book-margin-note') || !el.getClientRects().length) continue
+    if (!el.id && el.matches('p:only-child') && el.parentElement?.matches('div[id],div[data-pair]')) continue
+    if (el.getBoundingClientRect().top > top + 24) break
+    current = el
   }
   return current
 }
 
 export function position(pane: HTMLElement, el: HTMLElement) {
   return pane.scrollTop + el.getBoundingClientRect().top - pane.getBoundingClientRect().top - READING_INSET
+}
+
+// In the same passage, retain the position inside a long block when a column
+// changes width. Never project this fraction onto unrelated prose.
+export function withinBlock(pane: HTMLElement, el: HTMLElement, split: boolean, offset: number) {
+  // VitePress scrolls past a heading's top padding. A linked heading still
+  // denotes its start, not a partially read block of text.
+  if (el.matches(HEADINGS)) return 0
+  const rect = el.getBoundingClientRect()
+  const top = split ? pane.getBoundingClientRect().top + READING_INSET : offset
+  return rect.top < top && rect.bottom > top ? (top - rect.top) / rect.height : 0
+}
+
+function insertPair(pairs: AnchorPair[], yL: number, yR: number) {
+  const i = pairs.findIndex(pair => pair.yL >= yL)
+  if (i > 0 && yL > pairs[i - 1].yL + 1 && yL < pairs[i].yL - 1 &&
+      yR > pairs[i - 1].yR + 1 && yR < pairs[i].yR - 1) {
+    pairs.splice(i, 0, { yL, yR })
+  }
+}
+
+// Snapshot while both the old route and its layout still exist. Use only a
+// verified target for a new hash. Between landmarks preserve relative progress
+// without inventing a correspondence between unmarked paragraphs.
+export function editionPosition(source: HTMLElement, lang: Language, alignment: Alignment, offset: number,
+  split: boolean, peer: HTMLElement | null, linked: boolean) {
+  const target = lang === 'zh' ? 'en' : 'zh'
+  const origin = peer ?? source
+  const at = (el: HTMLElement) => split ? position(origin, el) : window.scrollY + el.getBoundingClientRect().top - offset
+  const progress = split ? origin.scrollTop : window.scrollY
+  const length = split ? origin.scrollHeight : Math.max(1, at(origin) + origin.scrollHeight)
+  const active = readingTarget(source, split, offset, true)
+  const anchors = scrollMarks(source, lang, alignment)
+  const activeKey = linked && active && [...anchors].find(([, el]) => el === active)?.[0]
+  const visible = peer && readingTarget(peer, true, 0, true)
+  const progressInBlock = peer && visible ? withinBlock(peer, visible, true, 0) : 0
+  const text = visible?.textContent?.trim()
+  const marks = peer ? scrollMarks(peer, target, alignment) : anchors
+  const points = new Map<string, number>()
+  for (const [key, el] of marks) if (el && el.getClientRects().length) points.set(key, at(el))
+  const peerKey = visible && [...marks].find(([, el]) => el === visible)?.[0]
+  return (article: HTMLElement, inset: number) => {
+    const dest = scrollMarks(article, target, alignment)
+    const y = (el: HTMLElement) => window.scrollY + el.getBoundingClientRect().top - inset
+    let match = (activeKey && dest.get(activeKey)) || (peerKey && dest.get(peerKey)) || null
+    // Only compare text within the *same* edition, when expanding that pane.
+    if (!match && visible && text) {
+      const candidates = [...article.querySelectorAll<HTMLElement>(visible.localName)]
+        .filter(el => el.textContent?.trim() === text)
+      if (candidates.length === 1) match = candidates[0]
+    }
+    if (match) {
+      const samePassage = visible && (match.textContent?.trim() === text || (peerKey && dest.get(peerKey) === match))
+      return { match, top: y(match) + (samePassage ? progressInBlock * match.getBoundingClientRect().height : 0) }
+    }
+    const pairs = [{ yL: 0, yR: 0 }, { yL: length, yR: y(article) + article.scrollHeight }]
+    for (const prefix of PRIORITY) {
+      for (const [key, pos] of points) {
+        const other = dest.get(key)
+        if (other && key.startsWith(prefix)) insertPair(pairs, pos, y(other))
+      }
+    }
+    return { match: null, top: interpolate(progress, pairs, true) }
+  }
 }
 
 function buildAnchorPairs(left: HTMLElement, right: HTMLElement, matches: Map<HTMLElement, HTMLElement>): AnchorPair[] {
@@ -132,13 +287,7 @@ function buildAnchorPairs(left: HTMLElement, right: HTMLElement, matches: Map<HT
   // Explicit pairs were inserted first. A shared ID can only subdivide an
   // existing interval, never displace a reviewed landmark or reverse scrolling.
   for (const [zh, en] of matches) {
-    const yL = position(left, zh)
-    const yR = position(right, en)
-    const i = pairs.findIndex(pair => pair.yL >= yL)
-    if (i > 0 && yL > pairs[i - 1].yL + 1 && yL < pairs[i].yL - 1 &&
-        yR > pairs[i - 1].yR + 1 && yR < pairs[i].yR - 1) {
-      pairs.splice(i, 0, { yL, yR })
-    }
+    if (zh.getClientRects().length && en.getClientRects().length) insertPair(pairs, position(left, zh), position(right, en))
   }
   return pairs
 }
@@ -168,10 +317,10 @@ export function initBilingualSync(
   primary: HTMLElement,
   initialTarget: HTMLElement | null,
 ) {
-  const zh = articleAnchors(left, 'zh', alignment)
-  const en = articleAnchors(right, 'en', alignment)
+  const zh = scrollMarks(left, 'zh', alignment)
+  const en = scrollMarks(right, 'en', alignment)
   const matches = new Map<HTMLElement, HTMLElement>()
-  for (const prefix of ['fragment:', 'named:', 'id:']) {
+  for (const prefix of PRIORITY) {
     for (const [key, source] of zh) {
       const dest = en.get(key)
       if (source && dest && key.startsWith(prefix)) matches.set(source, dest)
@@ -181,11 +330,13 @@ export function initBilingualSync(
   const peerOf = (pane: HTMLElement, source: HTMLElement) => (pane === left ? matches : reverse).get(source)
   let pairs = buildAnchorPairs(left, right, matches)
   let active: HTMLElement | null = null
+  let linked = true
   let pinned: { pane: HTMLElement; target: HTMLElement } | null = null
   let jumpFrame = 0
   let scrollFrame = 0
 
   function align(pane: HTMLElement, target?: HTMLElement) {
+    if (!linked) return
     const other = pane === left ? right : left
     const peer = target && peerOf(pane, target)
     other.scrollTop = peer ? position(other, peer) : interpolate(pane.scrollTop, pairs, pane === left)
@@ -214,6 +365,10 @@ export function initBilingualSync(
   // Repeating the same search result or outline link emits no hashchange.
   function repeatLink(event: MouseEvent) {
     if (event.button !== 0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return
+    if (event.target instanceof Element && event.target.closest('.reader-top')) {
+      moveTo(primary, null)
+      return
+    }
     const link = event.target instanceof Element && event.target.closest('a[href]')
     if (!link || link.closest('.vp-raw, [download], [target]') || !(link instanceof HTMLAnchorElement)) return
     if (link.hash && link.href === location.href) followHash()
@@ -239,7 +394,7 @@ export function initBilingualSync(
       if (!target) return
       event.preventDefault()
       const mainTarget = pane === primary ? target : peerOf(pane, target)
-      if (mainTarget?.id) {
+      if (mainTarget?.id && (pane === primary || linked)) {
         const hash = hashFor(mainTarget.id)
         if (location.hash !== hash) history.pushState({}, '', hash)
       }
@@ -284,6 +439,11 @@ export function initBilingualSync(
 
   return {
     followHash,
+    setLinked(value: boolean) {
+      linked = value
+      pinned = null
+      if (linked) align(active ?? primary)
+    },
     dispose() {
       cancelAnimationFrame(scrollFrame)
       cancelAnimationFrame(jumpFrame)

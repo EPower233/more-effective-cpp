@@ -1,0 +1,47 @@
+/* Long quotations set as plain text should flow without losing literal
+   whitespace or their copy action. Wrap source code only by reader choice. */
+.vp-doc .reader-transcript div[class*="language-"] pre,
+.vp-doc .reader-transcript div[class*="language-"] pre code,
+html[data-book-wrap-code] .vp-doc div[class*="language-"]:is(:not(.line-numbers-mode),[data-code-lines]) pre.shiki,
+html[data-book-wrap-code] .vp-doc div[class*="language-"]:is(:not(.line-numbers-mode),[data-code-lines]) pre.shiki > code {
+  min-width: 0; max-width: 100%; white-space: pre-wrap; overflow-wrap: anywhere;
+  word-break: normal; hyphens: none;
+}
+.vp-doc .reader-transcript div[class*="language-"] pre code {
+  padding: .5em 1em; font-family: var(--reader-face);
+  line-height: var(--reader-leading); font-size: 1em;
+}
+html[data-book-wrap-code] .vp-doc div[class*="language-"]:is(:not(.line-numbers-mode),[data-code-lines]) pre.shiki .line {
+  white-space: inherit; position: relative;
+}
+html[data-book-wrap-code] .vp-doc div[data-code-lines] .line-numbers-wrapper {
+  visibility: hidden;
+}
+html[data-book-wrap-code] .vp-doc div[data-code-lines] .line[data-reader-n]::before {
+  position: absolute;
+  left: -3.65em;
+  top: 0;
+  width: 2.9em;
+  text-align: right;
+  font-size: .93em;
+  line-height: 1.15;
+  color: var(--vp-code-line-number-color, var(--vp-c-text-2));
+  content: attr(data-reader-n);
+  user-select: none;
+}
+
+/* Treat historical letters as text. The surrounding note must not crop
+   the reflowed lines to the theme's usual code-preview height. */
+.vp-doc .reader-transcript [class*="language-"],
+.vp-doc .reader-transcript [class*="language-"] pre {
+  max-height: none !important; height: auto !important;
+}
+.vp-doc .reader-transcript .lang,
+.vp-doc .reader-transcript .code-block-fold { display: none; }
+/* Teek takes one height measurement at mount. Font changes, zoom and
+   soft wrapping must resize an expanded listing without clipping its end. */
+.vp-doc div[class*="language-"]:has(> .code-arrow:not(.fold)) { height: auto !important; }
+.vp-doc .reader-transcript .code-arrow { display: none; }
+.vp-doc div[class*="language-"] .code-arrow:focus-visible {
+  outline: 2px solid var(--vp-c-brand-1); outline-offset: -2px;
+}

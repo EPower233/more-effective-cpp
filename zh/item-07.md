@@ -90,6 +90,6 @@ operator   new[]    operator delete[]
 ()  []
 ~~~
 
-（有关 new 和 delete 还有 operator new, operator delete, operator new\[\], and operator delete\[\]的信息参见条款 M8）
+（有关 new 和 delete 还有 operator new, operator delete, operator new\[\], and operator delete\[\]的信息参见条款 [M8](./item-08.md)）
 
 当然能重载这些操作符不是去重载的理由。操作符重载的目的是使程序更容易阅读，书写和理解，而不是用你的知识去迷惑其他人。如果你没有一个好理由重载操作符，就不要重载。在遇到&amp;&amp;, ||, 和 ,时，找到一个好理由是困难的，因为无论你怎么努力，也不能让它们的行为特性与所期望的一样。

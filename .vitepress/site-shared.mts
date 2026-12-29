@@ -1,3 +1,6 @@
+import { normalizeFloorPaths } from './math-svg.mjs'
+import { reservePictures } from './picture-size.mjs'
+import { readerKit, readerTitle } from './reader-kit.mts'
 import { fileURLToPath } from 'node:url'
 import { mkdir, readFile, realpath, writeFile } from 'node:fs/promises'
 import { dirname, resolve } from 'node:path'
@@ -13,11 +16,12 @@ import { tokenizeBook } from './search-tokenizer'
 
 const base = process.env.PAGES_BASE_PATH || '/'
 const root = fileURLToPath(new URL('..', import.meta.url))
+const kit = readerKit(root, base, settings.title)
 const leanMath = process.env.BOOK_MATH_HTML === '1'
 
 const zhSearch = {
   translations: {
-    button: { buttonText: '搜索', buttonAriaLabel: '搜索本书' },
+    button: { buttonText: '搜索全书', buttonAriaLabel: '搜索本书' },
     modal: {
       displayDetails: '显示详情', resetButtonTitle: '清空', backButtonTitle: '关闭搜索',
       noResultsText: '没有找到',
@@ -28,6 +32,9 @@ const zhSearch = {
 
 export const common: UserConfig = {
   base,
+  srcExclude: ['README.md'],
+  appearance: kit.appearance,
+  transformHtml: kit.transformHtml,
   head: [['link', { rel: 'icon', href: 'data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><rect width="32" height="32" rx="7" fill="#4058b4"/><path fill="#fff" d="M5 8q5-1 10 2v15q-5-3-10-2zm22 0q-5-1-10 2v15q5-3 10-2z"/><path fill="#7acfd0" d="M20 6h4v10l-2-2-2 2z"/></svg>') }]],
   async buildEnd(config) {
     // Deliberately keep all unapproved sources (including hidden comments)
@@ -67,7 +74,7 @@ export const common: UserConfig = {
       md.use(katex, {
         output: leanMath ? 'html' : 'htmlAndMathml',
         throwOnError: true,
-        transformer: (content) => content.replace(/^<([a-z]+)/i, '<$1 v-pre'),
+        transformer: (content) => normalizeFloorPaths(content).replace(/^<([a-z]+)/i, '<$1 v-pre'),
         macros: {
           '\\lcm': '\\operatorname{lcm}',
         },
@@ -91,6 +98,7 @@ export const common: UserConfig = {
       md.use(alertTitleInline)
       if (settings.readerTitleLinks) md.use(headingLinks, root)
       // Prevent Vue SFC interpolation errors on inline code containing `{{` or `}}` (e.g. Verilog `{4{a}}`, Go/Jinja templates).
+      md.use(reservePictures, root, base)
       const origCodeInline = md.renderer.rules.code_inline
       md.renderer.rules.code_inline = (tokens, idx, options, env, self) => {
         if (tokens[idx].content.includes('{{') || tokens[idx].content.includes('}}')) {
@@ -111,7 +119,7 @@ export const common: UserConfig = {
   vite: {
     // Keep Teek's switch, style preferences and touch policy. Only replace
     // the hover calculation at the verified 1.6.3 import, in dev and build.
-    optimizeDeps: { exclude: ['vitepress-theme-teek'] },
+    optimizeDeps: { exclude: ['vitepress-theme-teek', 'katex'] },
     plugins: [{
       // VitePress 1.6.4 exposes a loader per locale but its dialog only uses
       // the current one. Leave its keyboard, highlighting and navigation intact.
@@ -134,24 +142,7 @@ export const common: UserConfig = {
           .replace(load, "createBookSearch(searchIndexData.value, localeIndex.value, vitePressData.page.value.relativePath === 'index.md', MiniSearch,")
           .replace(query, 'const hits = await index.search(filterTextValue)\n    if (canceled) return\n    results.value = hits.slice(0, 16)')
       },
-    }, {
-      name: 'book-spotlight',
-      enforce: 'pre',
-      async resolveId(id, importer) {
-        if (id !== './components/spotlight-hover.vue2.mjs' || !importer) return
-        const file = importer.split(/[?#]/, 1)[0].replaceAll('\\', '/')
-        const entry = 'es/components/theme/theme-enhance/src/spotlight.vue2.mjs'
-        if (!file.endsWith('/vitepress-theme-teek/' + entry)) return
-        try {
-          const pkg = JSON.parse(await readFile(file.slice(0, -entry.length) + 'package.json', 'utf8'))
-          if (pkg.name === 'vitepress-theme-teek' && pkg.version === '1.6.3') {
-            return fileURLToPath(new URL('./theme/BookSpotlight.vue', import.meta.url))
-          }
-        } catch {
-          // A different package layout should continue using Teek's own component.
-        }
-      },
-    }],
+    }, kit.plugin],
     ssr: { noExternal: ['vitepress-theme-teek'] },
     build: {
       assetsInlineLimit: 0,
@@ -159,14 +150,17 @@ export const common: UserConfig = {
     },
   },
   themeConfig: {
+    nav: (settings as { series?: { text: string, link: string }[] }).series ?? [],
     teekHome: false,
+    logoLink: base,
     articleAnalyze: { enabled: false, showInfo: false, showCreateDate: false, imageViewer: { enabled: false } },
     articleUpdate: { enabled: false },
     breadcrumb: { enabled: false },
+    toComment: { enabled: false },
     image: { enabled: false },
     // Keep Teek's top-right ThemeEnhance reading panel (layout, max-width, color palette, spotlight) enabled.
     themeEnhance: { enabled: true, themeColor: { disabledInMobile: true } },
-    codeBlock: { enabled: true, collapseHeight: 700 },
+    codeBlock: { enabled: true, collapseHeight: false },
     anchorScroll: false,
     i18nRouting: false,
     socialLinks: settings.github ? [{ icon: 'github', link: settings.github }] : [],
@@ -194,11 +188,13 @@ export const common: UserConfig = {
 export function readingTheme(sidebar: DefaultTheme.Sidebar, zh: boolean) {
   return {
     sidebar,
+    siteTitle: readerTitle(zh ? settings.title : (settings.enTitle || settings.title),
+      zh ? (settings as { shortTitle?:string }).shortTitle : (settings as { shortEnTitle?:string }).shortEnTitle),
     ...(zh ? {
       sidebarMenuLabel: '目录', returnToTopLabel: '回到顶部', langMenuLabel: '切换语言',
       lightModeSwitchTitle: '切换到浅色', darkModeSwitchTitle: '切换到深色',
     } : {}),
-    outline: { level: [2, 3] as [number, number], label: zh ? '页面导航' : 'On this page' },
+    outline: { level: [2, 3] as [number, number], label: zh ? '本节目录' : 'On this page' },
     docFooter: zh ? { prev: '上一页', next: '下一页' } : { prev: 'Previous page', next: 'Next page' },
   }
 }

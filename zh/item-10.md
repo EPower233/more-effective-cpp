@@ -38,7 +38,7 @@ private:
 };
 ~~~
 
-通讯录的每个条目都有姓名数据，所以你需要带有参数的构造函数（参见条款 M3），不过其它内容（地址、图像和声音的文件名）都是可选的。注意应该使用链表类（list）存储电话号码，这个类是标准 `C++` 类库（STL）中的一个容器类（container classes）。（参见 Effective `C++` 条款 49 和本书条款 M35）
+通讯录的每个条目都有姓名数据，所以你需要带有参数的构造函数（参见条款 [M3](./item-03.md)），不过其它内容（地址、图像和声音的文件名）都是可选的。注意应该使用链表类（list）存储电话号码，这个类是标准 `C++` 类库（STL）中的一个容器类（container classes）。（参见 Effective `C++` 条款 49 和本书条款 [M35](./item-35.md)）
 
 编写 BookEntry 构造函数和析构函数，有一个简单的方法是：
 
@@ -46,7 +46,7 @@ private:
 BookEntry::BookEntry(const string& name,
                      const string& address,
                      const string& imageFileName,
-                     Const string& audioClipFileName)
+                     const string& audioClipFileName)
 : theName(name), theAddress(address),
   theImage(0), theAudioClip(0)
 {
@@ -76,7 +76,7 @@ if (audioClipFileName != "") {
 }
 ~~~
 
-一个异常被抛出，可以是因为 operator new（参见条款 M8）不能给 AudioClip 分配足够的内存，也可以因为 AudioClip 的构造函数自己抛出一个异常。不论什么原因，如果在 BookEntry 构造函数内抛出异常，这个异常将传递到建立 BookEntry 对象的地方（在构造函数体的外面。 译者注）。
+一个异常被抛出，可以是因为 operator new（参见条款 [M8](./item-08.md)）不能给 AudioClip 分配足够的内存，也可以因为 AudioClip 的构造函数自己抛出一个异常。不论什么原因，如果在 BookEntry 构造函数内抛出异常，这个异常将传递到建立 BookEntry 对象的地方（在构造函数体的外面。 译者注）。
 
 现在假设建立 theAudioClip 对象建立时，一个异常被抛出（而且传递程序控制权到 BookEntry 构造函数的外面），那么谁来负责删除 theImage 已经指向的对象呢？答案显然应该是由 BookEntry 来做，但是这个想当然的答案是错的。\~`BookEntry()`根本不会被调用，永远不会。
 
@@ -110,7 +110,7 @@ void testBookEntryClass()
 }
 ~~~
 
-你会发现在 BookEntry 构造函数里为 Image 分配的内存仍旧被丢失了，这是因为如果 new 操作没有成功完成，程序不会对 pb 进行赋值操作。如果 BookEntry 的构造函数抛出一个异常，pb 将是一个空值，所以在 catch 块中删除它除了让你自己感觉良好以外没有任何作用。用灵巧指针（smart pointer）类 `auto_ptr<BookEntry>`（参见条款 M9）代替 raw BookEntry\*也不会也什么作用，因为 new 操作成功完成前，也没有对 pb 进行赋值操作。
+你会发现在 BookEntry 构造函数里为 Image 分配的内存仍旧被丢失了，这是因为如果 new 操作没有成功完成，程序不会对 pb 进行赋值操作。如果 BookEntry 的构造函数抛出一个异常，pb 将是一个空值，所以在 catch 块中删除它除了让你自己感觉良好以外没有任何作用。用灵巧指针（smart pointer）类 `auto_ptr<BookEntry>`（参见条款 [M9](./item-09.md)）代替 raw BookEntry\*也不会也什么作用，因为 new 操作成功完成前，也没有对 pb 进行赋值操作。
 
 `C++` 拒绝为没有完成构造操作的对象调用析构函数是有一些原因的，而不是故意为你制造困难。原因是：在很多情况下这么做是没有意义的，甚至是有害的。如果为没有完成构造操作的对象调用析构函数，析构函数如何去做呢？仅有的办法是在每个对象里加入一些字节来指示构造函数执行了多少步？然后让析构函数检测这些字节并判断该执行哪些操作。这样的记录会减慢析构函数的运行速度，并使得对象的尺寸变大。`C++` 避免了这种开销，但是代价是不能自动地删除被部分构造的对象。（类似这种在程序行为与效率这间进行折衷处理的例子还可以参见 Effective `C++` 条款 13）
 
@@ -259,7 +259,7 @@ AudioClip * BookEntry::initAudioClip(const string&
 
 上面的程序的确不错，也解决了令我们头疼不已的问题。不过也有缺点，在原则上应该属于构造函数的代码却分散在几个函数里，这令我们很难维护。
 
-更好的解决方法是采用条款 M9 的建议，把 theImage 和 theAudioClip 指向的对象做为一个资源，被一些局部对象管理。这个解决方法建立在这样一个事实基础上：theImage 和 theAudioClip 是两个指针，指向动态分配的对象，因此当指针消失的时候，这些对象应该被删除。auto\_ptr 类就是基于这个目的而设计的。（参见条款 M9）因此我们把 theImage 和 theAudioClip raw 指针类型改成对应的 auto\_ptr 类型。
+更好的解决方法是采用条款 [M9](./item-09.md) 的建议，把 theImage 和 theAudioClip 指向的对象做为一个资源，被一些局部对象管理。这个解决方法建立在这样一个事实基础上：theImage 和 theAudioClip 是两个指针，指向动态分配的对象，因此当指针消失的时候，这些对象应该被删除。auto\_ptr 类就是基于这个目的而设计的。（参见条款 [M9](./item-09.md)）因此我们把 theImage 和 theAudioClip raw 指针类型改成对应的 auto\_ptr 类型。
 
 ~~~cpp
 class BookEntry {

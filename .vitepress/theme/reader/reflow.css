@@ -1,0 +1,45 @@
+/* The original KaTeX visual layer is always used by the full-size viewer,
+   and print. MathML is never hidden by the reflow layer. */
+.reader-math-flow { display: none; }
+@media screen {
+  .katex-display > .katex > .reader-math-measure {
+    display: block;
+    position: fixed;
+    top: 0;
+    left: -100000px;
+    width: max-content;
+    visibility: hidden;
+    pointer-events: none;
+    white-space: nowrap;
+  }
+
+  .katex-display[data-reader-reflow]:not(.book-viewer *) > .katex > .katex-html {
+    display: none;
+  }
+  .katex-display[data-reader-reflow]:not(.book-viewer *) > .katex > .reader-math-flow {
+    display: block;
+    text-align: start;
+    white-space: nowrap;
+  }
+
+  .reader-math-flow .reader-math-piece,
+  .reader-math-flow .reader-math-gap {
+    display: inline-block;
+    white-space: nowrap;
+  }
+  .reader-math-line {
+    display: flex;
+    align-items: baseline;
+    text-align: start;
+    box-sizing: border-box;
+  }
+  .reader-math-line > .reader-math-piece { flex: none; }
+  .reader-math-line > .reader-math-piece:first-child > .reader-math-gap { display: none; }
+  .reader-math-number { display: inline-block; white-space: nowrap; }
+  .reader-math-line > .reader-math-number { margin-inline-start: auto; flex: none; }
+  .reader-math-flow:not(.reader-math-measure) > .reader-math-number {
+    display: block;
+    text-align: end;
+    padding-top: .18em;
+  }
+}

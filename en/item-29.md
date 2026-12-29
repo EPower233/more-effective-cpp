@@ -714,6 +714,7 @@ RCPtr<T>& RCPtr<T>::operator=(const RCPtr& rhs)
     if (oldPointee) {
       oldPointee->removeReference();  // remove reference to
     }                                 // current value
+  }
 
   return *this;
 }

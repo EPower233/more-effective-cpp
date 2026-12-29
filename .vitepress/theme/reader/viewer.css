@@ -8,6 +8,18 @@ html:has(.book-viewer[open]) { overflow: hidden; }
   vertical-align: middle;
   white-space: nowrap;
 }
+/* Without enhancement there is no size observer or zoom dialog. Confine
+   an indivisible atom to its paragraph while allowing line breaks between
+   ordinary bases. The print layout and the enhanced reader keep their rules. */
+@media screen and (scripting: none) {
+  .vp-doc .katex:not(.katex-display *, table *) > .katex-html > :is(.katex-base,.base) {
+    max-width:100%;
+    overflow-x:auto;
+    vertical-align:middle;
+    padding-block:.25em;
+    margin-block:-.25em;
+  }
+}
 .book-viewer[open] {
   display: grid;
   grid-template: auto minmax(0, 1fr) auto / minmax(0, 1fr);

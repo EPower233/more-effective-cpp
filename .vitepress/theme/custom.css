@@ -23,7 +23,9 @@ html.dark {
   margin: 1rem auto;
   max-width: 100%;
   max-height: 70vh;
+  width: auto;
   height: auto;
+  object-fit: contain;
 }
 
 /* A query or named view (#detail) does not turn an SVG into a raster. */
@@ -68,11 +70,11 @@ html.dark .vp-doc img.taocp-diagram-raster:not(.taocp-photo, [src$='.svg' i], [s
 
 /* KaTeX_Main has no Han glyphs. Prefer scalable CJK fonts at small script
    sizes, without replacing math letters, operators, digits or equation tags. */
-.katex .katex-html .cjk_fallback {
+.katex :is(.katex-html, .reader-math-flow) .cjk_fallback {
   font-family: "Noto Sans SC", "Source Han Sans SC", "PingFang SC", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;
   font-size: .90em;
 }
-html.reader-serif .katex .katex-html .cjk_fallback {
+html.reader-serif .katex :is(.katex-html, .reader-math-flow) .cjk_fallback {
   font-family: "Noto Serif SC", "Source Han Serif SC", "Songti SC", "Noto Serif CJK SC", "Noto Sans SC", "Microsoft YaHei", sans-serif;
 }
 .katex .msupsub .katex-sizing .cjk_fallback {

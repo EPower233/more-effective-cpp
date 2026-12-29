@@ -4,6 +4,8 @@ export interface StudyMark {
   index: number
   quote: string
   memo: string
+  kind?: 'figure' | 'table' | 'code' | 'formula'
+  offset?: number
 }
 
 export const MAX_BYTES = 2 * 1024 * 1024
@@ -19,7 +21,7 @@ export function pagePath(page: string) {
 }
 
 export function markKey(mark: StudyMark) {
-  return JSON.stringify([mark.page, mark.index, mark.quote])
+  return JSON.stringify([mark.page, mark.index, mark.quote, mark.kind])
 }
 
 // Local records win. A second import of the same file is a no-op.
@@ -34,13 +36,16 @@ export function mergeMarks(local: StudyMark[], incoming: StudyMark[]) {
 
 function checkedMark(value: unknown): StudyMark {
   if (!value || typeof value !== 'object') throw new Error('Invalid record')
-  const { page, title, index, quote, memo } = value as StudyMark
+  const { page, title, index, quote, memo, kind, offset } = value as StudyMark
   pagePath(page)
   if (typeof title !== 'string' || title.length > 512 ||
     !Number.isSafeInteger(index) || index < 0 || index > 1000000 ||
     typeof quote !== 'string' || !quote.trim() || quote.length > 180 ||
     typeof memo !== 'string' || memo.length > 4000) throw new Error('Invalid record')
-  return { page, title, index, quote, memo }
+  if (kind !== undefined && !['figure','table','code','formula'].includes(kind)) throw new Error('Invalid kind')
+  if (offset !== undefined && !(Number.isFinite(offset) && offset >= 0 && offset <= 1))
+    throw new Error('Invalid position')
+  return { page, title, index, quote, memo, ...(kind ? { kind } : {}), ...(offset !== undefined ? { offset } : {}) }
 }
 
 export function pack(book: string, marks: StudyMark[]) {

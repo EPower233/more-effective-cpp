@@ -20,18 +20,51 @@ const blocked = ref(false)
 const source = ref('')
 let snapshot: string | null = null
 
+type Entry = Pick<StudyMark,'quote' | 'index' | 'kind' | 'offset'>
+const entries = ref<Entry[]>([])
+function label(kind: StudyMark['kind']) {
+  if (kind === 'figure') return t('图', 'Figure')
+  if (kind === 'table') return t('表', 'Table')
+  if (kind === 'formula') return t('公式', 'Formula')
+  if (kind === 'code') return t('代码', 'Code')
+  return '¶'
+}
 function paragraphs() {
   const root = document.querySelector<HTMLElement>('.VPDoc .content-container .main .vp-doc')
-  if (!root) return []
-  return Array.from(root.querySelectorAll('p'))
-    .filter(p => !p.closest('.bilingual-peer-pane,.footnotes,.book-margin-note,.custom-block-title'))
-    .map(el => ({ el, quote: (el.textContent || '').replace(/\s+/g, ' ').trim().slice(0, 180) }))
-    .filter(row => row.quote)
+  if (!root || root.closest('.book-frontispiece') || root.querySelector('.book-folio')) return []
+  const rows: (Entry & { el: HTMLElement })[] = []
+  // Keep the original paragraph index and quote format. Extra kinds have
+  // independent indices so inserting a plate does not invalidate v1 notes.
+  const counts = { text:0, figure:0, table:0, code:0, formula:0 }
+  for (const el of root.querySelectorAll<HTMLElement>('p,figure,pre,table,.katex-display')) {
+    if (el.closest('.bilingual-peer-pane,.footnotes,.book-margin-note,.custom-block-title')) continue
+    const trim = (text?: string | null) => (text || '').replace(/\s+/g, ' ').trim().slice(0,180)
+    let quote = trim(el.textContent)
+    let kind: StudyMark['kind']
+    const media = el.querySelector('img')
+    if (el.tagName === 'FIGURE' || media && !quote && el.tagName === 'P' && !el.closest('figure')) {
+      kind = 'figure'
+      const caption = trim(el.querySelector('figcaption')?.textContent)
+      const next = trim(el.nextElementSibling?.textContent)
+      const named = /^(?:图|Figure|Fig\.)\s*[\dA-Za-z]/i.test(next) ? next : ''
+      quote = caption || trim(media?.alt) || named || trim(el.id || media?.getAttribute('src')?.split('/').pop()) || label(kind)
+    } else if (el.tagName === 'PRE') {
+      kind = 'code'
+    } else if (el.tagName === 'TABLE') {
+      kind = 'table'
+      quote = trim(el.querySelector('caption')?.textContent) || quote
+    } else if (el.matches('.katex-display') && !el.closest('p,table,figure')) {
+      kind = 'formula'
+      quote = trim(el.querySelector('annotation')?.textContent) || quote
+    } else if (el.tagName !== 'P') continue
+    if (quote) rows.push({ el, quote, index:counts[kind || 'text']++, ...(kind ? { kind } : {}) })
+  }
+  return rows
 }
 
 const draft = computed<StudyMark>(() => ({
   page: source.value, title: (page.value.title || source.value).slice(0, 512),
-  index: selected.value, quote: quotes.value[selected.value], memo: memo.value.trim(),
+  ...entries.value[selected.value], memo: memo.value.trim(),
 }))
 const previous = computed(() => marks.value.find(item => markKey(item) === markKey(draft.value)))
 
@@ -50,6 +83,12 @@ function open() {
   const highlight = anchor && !anchor.isCollapsed ? anchor.anchorNode : null
   const picked = rows.findIndex(({ el }) => el.contains(highlight))
   const visible = rows.findIndex(({ el }) => el.getClientRects().length && el.getBoundingClientRect().bottom > top + 8)
+  entries.value = rows.map(({ el, ...row }, i) => {
+    if (i !== visible) return row
+    const b = el.getBoundingClientRect()
+    const at = Math.max(0, Math.min(1,(top + (split ? 24 : 12) - b.top) / Math.max(1,b.height)))
+    return at > 0 ? { ...row, offset:at } : row
+  })
   quotes.value = rows.map(row => row.quote)
   selected.value = picked >= 0 ? picked : visible >= 0 ? visible : Math.max(0, rows.length - 1)
   blocked.value = false
@@ -131,20 +170,25 @@ async function restore() {
 async function jump(item: StudyMark) {
   box.value?.close()
   try {
-    if (page.value.relativePath !== item.page) await router.go(withBase(pagePath(item.page)))
+    if (page.value.relativePath !== item.page) {
+      const path = pagePath(item.page)
+      await router.go(withBase(path + (path.endsWith('/') || site.value.cleanUrls ? '' : '.html')))
+    }
     await nextTick()
+    await document.fonts?.ready
     await new Promise<void>(resolve => requestAnimationFrame(() => resolve()))
     if (page.value.relativePath !== item.page) throw new Error()
     const rows = paragraphs()
-    const matches = rows.filter(r => r.quote === item.quote)
-    const target = rows[item.index]?.quote === item.quote ? rows[item.index].el :
-      matches.length === 1 ? matches[0].el : null
+    const matches = rows.filter(r => r.kind === item.kind && r.quote === item.quote)
+    const target = matches.find(r => r.index === item.index)?.el ||
+      (matches.length === 1 ? matches[0].el : null)
     if (!target) throw new Error()
     for (let parent = target.parentElement; parent; parent = parent.parentElement) {
       if (parent instanceof HTMLDetailsElement) parent.open = true
     }
     const pane = target.closest<HTMLElement>('.vp-doc')
-    const y = target.getBoundingClientRect().top
+    const rect = target.getBoundingClientRect()
+    const y = rect.top + (item.offset || 0) * rect.height
     if (pane && document.documentElement.classList.contains('bilingual-split')) {
       pane.scrollTop += y - pane.getBoundingClientRect().top - 24
     } else {
@@ -171,9 +215,9 @@ async function jump(item: StudyMark) {
     <p v-if="blocked" role="alert">{{ t('本地数据已更改或无法读取。请检查存储权限并重新打开。',
       'Storage changed or is unavailable. Check permissions and reopen.') }}</p>
     <form v-if="quotes.length" @submit.prevent="save">
-      <label for="study-paragraph">{{ t('主栏段落', 'Main column paragraph') }}</label>
+      <label for="study-paragraph">{{ t('主栏位置', 'Main column location') }}</label>
       <select id="study-paragraph" v-model="selected" @change="choose">
-        <option v-for="(quote, i) in quotes" :key="i" :value="i">{{ i + 1 }} · {{ quote.slice(0, 60) }}</option>
+        <option v-for="(quote, i) in quotes" :key="i" :value="i" :data-kind="entries[i]?.kind || 'text'" :data-index="entries[i]?.index">{{ label(entries[i]?.kind) }} {{ entries[i]?.index + 1 }} · {{ quote.slice(0, 60) }}</option>
       </select>
       <p>{{ quotes[selected] }}</p>
       <label for="study-memo">{{ t('笔记（留空只存书签）', 'Note (leave blank for a bookmark)') }}</label>
@@ -193,7 +237,7 @@ async function jump(item: StudyMark) {
     <ul>
       <li v-for="item in marks" :key="markKey(item)">
         <button data-study="jump" @click="jump(item)">
-          <strong>{{ item.title }} · ¶ {{ item.index + 1 }}</strong>
+          <strong>{{ item.title }} · {{ label(item.kind) }} {{ item.index + 1 }}</strong>
           <span>{{ item.quote }}</span>
           <span v-if="item.memo" class="study-text">{{ item.memo }}</span>
         </button>

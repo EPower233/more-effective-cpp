@@ -25,9 +25,8 @@ static_cast<type>(expression)
 ~~~cpp
 int firstNumber, secondNumber;
 ...
+double result = ((double)firstNumber)/secondNumber;
 ~~~
-
-double result = ((double)firstNumber)/secondNumber；
 
 如果用上述新的类型转换方法，你应该这样写：
 
@@ -86,7 +85,7 @@ updateViaRef(dynamic_cast<SpecialWidget&>(*pw));
                          // 否则将抛出异常
 ~~~
 
-`dynamic_cast`s 在帮助你浏览继承层次上是有限制的。它不能被用于缺乏虚函数的类型上（参见条款 M24），也不能用它来转换掉 constness：
+`dynamic_cast`s 在帮助你浏览继承层次上是有限制的。它不能被用于缺乏虚函数的类型上（参见条款 [M24](./item-24.md)），也不能用它来转换掉 constness：
 
 ~~~cpp
 int firstNumber, secondNumber;
@@ -133,7 +132,7 @@ funcPtrArray[0] =                   // this compiles
   reinterpret_cast<FuncPtr>(&doSomething);
 ~~~
 
-转换函数指针的代码是不可移植的（`C++` 不保证所有的函数指针都被用一样的方法表示），在一些情况下这样的转换会产生不正确的结果（参见条款 M31），所以你应该避免转换函数指针类型，除非你处于着背水一战和尖刀架喉的危急时刻。一把锋利的刀。一把非常锋利的刀。
+转换函数指针的代码是不可移植的（`C++` 不保证所有的函数指针都被用一样的方法表示），在一些情况下这样的转换会产生不正确的结果（参见条款 [M31](./item-31.md)），所以你应该避免转换函数指针类型，除非你处于着背水一战和尖刀架喉的危急时刻。一把锋利的刀。一把非常锋利的刀。
 
 如果你使用的编译器缺乏对新的类型转换方式的支持，你可以用传统的类型转换方法代替 `static_cast`, `const_cast`, 以及 `reinterpret_cast`。也可以用下面的宏替换来模拟新的类型转换语法：
 

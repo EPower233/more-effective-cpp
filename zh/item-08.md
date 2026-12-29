@@ -67,7 +67,7 @@ Widget * constructWidgetInBuffer(void *buffer,
 }
 ~~~
 
-这个函数返回一个指针，指向一个 Widget 对象，对象在转递给函数的 buffer 里分配。当程序使用共享内存或 memory-mapped I/O 时这个函数可能有用，因为在这样程序里对象必须被放置在一个确定地址上或一块被例程分配的内存里。（参见条款 M4,一个如何使用 placement new 的一个不同例子。）
+这个函数返回一个指针，指向一个 Widget 对象，对象在转递给函数的 buffer 里分配。当程序使用共享内存或 memory-mapped I/O 时这个函数可能有用，因为在这样程序里对象必须被放置在一个确定地址上或一块被例程分配的内存里。（参见条款 [M4](./item-04.md),一个如何使用 placement new 的一个不同例子。）
 
 在 constructWidgetInBuffer 里面，返回的表达式是：
 
@@ -84,7 +84,7 @@ void * operator new(size_t, void *location)
 }
 ~~~
 
-这可能比你期望的要简单，但是这就是 placement new 需要做的事情。毕竟 operator new 的目的是为对象分配内存然后返回指向该内存的指针。在使用 placement new 的情况下，调用者已经获得了指向内存的指针，因为调用者知道对象应该放在哪里。placement new 必须做的就是返回转递给它的指针。（没有用的（但是强制的）参数 size\_t 没有名字，以防止编译器发出警告说它没有被使用；见条款 M6。）placement new 是标准 `C++` 库的一部分（见 Effective `C++` 条款 49）。为了使用 placement new，你必须使用语句#include &lt;new&gt;（或者如果你的编译器还不支持这新风格的头文件名(再参见 Effective `C++` 条款 49)，&lt;new.h&gt;）。
+这可能比你期望的要简单，但是这就是 placement new 需要做的事情。毕竟 operator new 的目的是为对象分配内存然后返回指向该内存的指针。在使用 placement new 的情况下，调用者已经获得了指向内存的指针，因为调用者知道对象应该放在哪里。placement new 必须做的就是返回转递给它的指针。（没有用的（但是强制的）参数 size\_t 没有名字，以防止编译器发出警告说它没有被使用；见条款 [M6](./item-06.md)。）placement new 是标准 `C++` 库的一部分（见 Effective `C++` 条款 49）。为了使用 placement new，你必须使用语句#include &lt;new&gt;（或者如果你的编译器还不支持这新风格的头文件名(再参见 Effective `C++` 条款 49)，&lt;new.h&gt;）。
 
 让我们从 placement new 回来片刻，看看 new 操作符（new operator）与 operator new 的关系，你想在堆上建立一个对象，应该用 new 操作符。它既分配内存又为对象调用构造函数。如果你仅仅想分配内存，就应该调用 operator new 函数；它不会调用构造函数。如果你想定制自己的在堆对象被建立时的内存分配过程，你应该写你自己的 operator new 函数，然后使用 new 操作符，new 操作符会调用你定制的 operator new。如果你想在一块已经获得指针的内存里建立一个对象，应该用 placement new。
 
@@ -168,7 +168,7 @@ string *ps = new string[10];          // allocate an array of
 
 被使用的 new 仍然是 new 操作符，但是建立数组时 new 操作符的行为与单个对象建立有少许不同。第一是内存不再用 operator new 分配，代替以等同的数组分配函数，叫做 operator new\[\]（经常被称为 array new）。它与 operator new 一样能被重载。这就允许你控制数组的内存分配，就象你能控制单个对象内存分配一样（但是有一些限制性说明，参见 Effective `C++` 条款 8）。
 
-（operator new\[\]对于 `C++` 来说是一个比较新的东西，所以你的编译器可能不支持它。如果它不支持，无论在数组中的对象类型是什么，全局 operator new 将被用来给每个数组分配内存。在这样的编译器下定制数组内存分配是困难的，因为它需要重写全局 operator new。这可不是一个能轻易接受的任务。缺省情况下，全局 operator new 处理程序中所有的动态内存分配，所以它行为的任何改变都将有深入和普遍的影响。而且全局 operator new 有一个正常的签名（normal signature）(也就单一的参数 size\_t，参见 Effective `C++` 条款 9)，所以如果你决定用自己的方法声明它，你立刻使你的程序与其它库不兼容（参见条款 M27）基于这些考虑，在缺乏 operator new\[\]支持的编译器里为数组定制内存管理不是一个合理的设计。）
+（operator new\[\]对于 `C++` 来说是一个比较新的东西，所以你的编译器可能不支持它。如果它不支持，无论在数组中的对象类型是什么，全局 operator new 将被用来给每个数组分配内存。在这样的编译器下定制数组内存分配是困难的，因为它需要重写全局 operator new。这可不是一个能轻易接受的任务。缺省情况下，全局 operator new 处理程序中所有的动态内存分配，所以它行为的任何改变都将有深入和普遍的影响。而且全局 operator new 有一个正常的签名（normal signature）(也就单一的参数 size\_t，参见 Effective `C++` 条款 9)，所以如果你决定用自己的方法声明它，你立刻使你的程序与其它库不兼容（参见条款 [M27](./item-27.md)）基于这些考虑，在缺乏 operator new\[\]支持的编译器里为数组定制内存管理不是一个合理的设计。）
 
 第二个不同是 new 操作符调用构造函数的数量。对于数组，在数组里的每一个对象的构造函数都必须被调用：
 

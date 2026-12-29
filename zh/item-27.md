@@ -98,7 +98,7 @@ NonNegativeUPNumber *n1 =
 NonNegativeUPNumber n2;               //不再堆中
 ~~~
 
-不过你可能不相信我。也许你想你能够在 new 操作符、operator new 和 new 操作符调用的构造函数的相互作用中玩些小把戏（参见条款 M8）。可能你认为你比他们都聪明，可以这样修改 UPNumber，如下所示：
+不过你可能不相信我。也许你想你能够在 new 操作符、operator new 和 new 操作符调用的构造函数的相互作用中玩些小把戏（参见条款 [M8](./item-08.md)）。可能你认为你比他们都聪明，可以这样修改 UPNumber，如下所示：
 
 ~~~cpp
 class UPNumber {
@@ -154,23 +154,23 @@ new UPNumber(*new UPNumber)
 
 它包含 new 操作符的两次调用，因此要调用两次 operator new 和调用两次 UPNumber 构造函数（参见条款 8）。程序员一般期望这些函数以如下顺序执行：
 
-调用第一个对象的 operator new
+1. 调用第一个对象的 `operator new`
 
-调用第一个对象的构造函数
+2. 调用第一个对象的构造函数
 
-调用第二个对象的 operator new
+3. 调用第二个对象的 `operator new`
 
-调用第二个对象的构造函数
+4. 调用第二个对象的构造函数
 
 但是 `C++` 语言没有保证这就是它调用的顺序。一些编译器以如下这种顺序生成函数调用：
 
-调用第一个对象的 operator new
+1. 调用第一个对象的 `operator new`
 
-调用第二个对象的 operator new
+2. 调用第二个对象的 `operator new`
 
-调用第一个对象的构造函数
+3. 调用第一个对象的构造函数
 
-调用第二个对象的构造函数
+4. 调用第二个对象的构造函数
 
 编译器生成这种代码丝毫没有错，但是在 operator new 中 set-a-bit 的技巧无法与这种编译器一起使用。因为在第一步和第二步设置的 bit，第三步中被清除，那么在第四步调用对象的构造函数时，就会认为对象不再堆中，即使它确实在。
 
@@ -267,7 +267,7 @@ bool isSafeToDelete(const void *address)
 
 我们考虑的第二个因素是效率：如果我们不需要这些，为什么还要为跟踪返回的地址而负担额外的开销呢？
 
-最后一点可能有些平常，但是很重要。实现 isSafeToDelete 让它总能够正常工作是不可能的。难点是多继承下来的类或继承自虚基类的类有多个地址，所以无法保证传给 isSafeToDelete 的地址与 operator new 返回的地址相同，即使对象在堆中建立。有关细节参见条款 M24 和条款 M31。
+最后一点可能有些平常，但是很重要。实现 isSafeToDelete 让它总能够正常工作是不可能的。难点是多继承下来的类或继承自虚基类的类有多个地址，所以无法保证传给 isSafeToDelete 的地址与 operator new 返回的地址相同，即使对象在堆中建立。有关细节参见条款 [M24](./item-24.md) 和条款 [M31](./item-31.md)。
 
 我们希望这些函数提供这些功能时能够不污染全局命名空间，没有额外的开销，没有正确性问题。幸运的是 `C++` 使用一种抽象 mixin 基类满足了我们的需要。
 
@@ -329,7 +329,7 @@ bool HeapTracked::isOnHeap() const
 }
 ~~~
 
-尽管你可能对 list 类和标准 `C++` 库的其它部分不很熟悉，代码还是很一目了然。条款 M35 将解释这里的每件东西，不过代码里的注释已经能够解释这个例子是如何运行的。
+尽管你可能对 list 类和标准 `C++` 库的其它部分不很熟悉，代码还是很一目了然。条款 [M35](./item-35.md) 将解释这里的每件东西，不过代码里的注释已经能够解释这个例子是如何运行的。
 
 只有一个地方可能让你感到困惑，就是这个语句（在 isOnHeap 函数中）
 
@@ -337,7 +337,7 @@ bool HeapTracked::isOnHeap() const
 const void *rawAddress = dynamic_cast<const void*>(this);
 ~~~
 
-我前面说过带有多继承或虚基类的对象会有几个地址，这导致编写全局函数 isSafeToDelete 会很复杂。这个问题在 isOnHeap 中仍然会遇到，但是因为 isOnHeap 仅仅用于 HeapTracked 对象中，我们能使用 `dynamic_cast` 操作符（参见条款 M2）的一种特殊的特性来消除这个问题。只需简单地放入 `dynamic_cast`，把一个指针 `dynamic_cast` 成 void\*类型（或 const void\*或 volatile void\* 。。。。。），生成的指针将指向“原指针指向对象内存”的开始处。但是 `dynamic_cast` 只能用于“指向至少具有一个虚拟函数的对象”的指针上。我们该死的 isSafeToDelete 函数可以用于指向任何类型的指针，所以 `dynamic_cast` 也不能帮助它。isOnHeap 更具有选择性（它只能测试指向 HeapTracked 对象的指针），所以能把 this 指针 `dynamic_cast` 成 const void\*，变成一个指向当前对象起始地址的指针。如果 `HeapTracked::operator` new 为当前对象分配内存 ， 这个指针就是 `HeapTracked::operator` new 返回的指针。如果你的编译器支持 `dynamic_cast` 操作符，这个技巧是完全可移植的。
+我前面说过带有多继承或虚基类的对象会有几个地址，这导致编写全局函数 isSafeToDelete 会很复杂。这个问题在 isOnHeap 中仍然会遇到，但是因为 isOnHeap 仅仅用于 HeapTracked 对象中，我们能使用 `dynamic_cast` 操作符（参见条款 [M2](./item-02.md)）的一种特殊的特性来消除这个问题。只需简单地放入 `dynamic_cast`，把一个指针 `dynamic_cast` 成 void\*类型（或 const void\*或 volatile void\* 。。。。。），生成的指针将指向“原指针指向对象内存”的开始处。但是 `dynamic_cast` 只能用于“指向至少具有一个虚拟函数的对象”的指针上。我们该死的 isSafeToDelete 函数可以用于指向任何类型的指针，所以 `dynamic_cast` 也不能帮助它。isOnHeap 更具有选择性（它只能测试指向 HeapTracked 对象的指针），所以能把 this 指针 `dynamic_cast` 成 const void\*，变成一个指向当前对象起始地址的指针。如果 `HeapTracked::operator` new 为当前对象分配内存 ， 这个指针就是 `HeapTracked::operator` new 返回的指针。如果你的编译器支持 `dynamic_cast` 操作符，这个技巧是完全可移植的。
 
 使用这个类，即使是最初级的程序员也可以在类中加入跟踪堆中指针的功能。他们所需要做的就是让他们的类从 HeapTracked 继承下来。例如我们想判断 Assert 对象指针指向的是否是堆对象：
 
@@ -369,7 +369,7 @@ void inventoryAsset(const Asset *ap)
 
 判断对象是否在堆中的测试到现在就结束了。与此相反的领域是“禁止在堆中建立对象”。通常对象的建立这样三种情况：对象被直接实例化；对象做为派生类的基类被实例化；对象被嵌入到其它对象内。我们将按顺序地讨论它们。
 
-禁止用户直接实例化对象很简单，因为总是调用 new 来建立这种对象，你能够禁止用户调用 new。你不能影响 new 操作符的可用性（这是内嵌于语言的），但是你能够利用 new 操作符总是调用 operator new 函数这点（参见条款 M8），来达到目的。你可以自己声明这个函数，而且你可以把它声明为 private。例如，如果你想不想让用户在堆中建立 UPNumber 对象，你可以这样编写：
+禁止用户直接实例化对象很简单，因为总是调用 new 来建立这种对象，你能够禁止用户调用 new。你不能影响 new 操作符的可用性（这是内嵌于语言的），但是你能够利用 new 操作符总是调用 operator new 函数这点（参见条款 [M8](./item-08.md)），来达到目的。你可以自己声明这个函数，而且你可以把它声明为 private。例如，如果你想不想让用户在堆中建立 UPNumber 对象，你可以这样编写：
 
 ~~~cpp
 class UPNumber {
@@ -389,7 +389,7 @@ UPNumber *p = new UPNumber;          // error! attempt to call
                                      // private operator new
 ~~~
 
-把 operator new 声明为 private 就足够了，但是把 operator new 声明为 private，而把 iperator delete 声明为 public，这样做有些怪异，所以除非有绝对需要的原因，否则不要把它们分开声明，最好在类的一个部分里声明它们。如果你也想禁止 UPNumber 堆对象数组，可以把 operator new\[\]和 operator delete\[\]（参见条款 M8）也声明为 private。（operator new 和 operator delete 之间的联系比大多数人所想象的要强得多。有关它们之间关系的鲜为人知的一面，可以参见我的文章 counting objects 里的 sidebar 部分。）
+把 operator new 声明为 private 就足够了，但是把 operator new 声明为 private，而把 iperator delete 声明为 public，这样做有些怪异，所以除非有绝对需要的原因，否则不要把它们分开声明，最好在类的一个部分里声明它们。如果你也想禁止 UPNumber 堆对象数组，可以把 operator new\[\]和 operator delete\[\]（参见条款 [M8](./item-08.md)）也声明为 private。（operator new 和 operator delete 之间的联系比大多数人所想象的要强得多。有关它们之间关系的鲜为人知的一面，可以参见我的文章 counting objects 里的 sidebar 部分。）
 
 有趣的是，把 operator new 声明为 private 经常会阻碍 UPNumber 对象做为一个位于堆中的派生类对象的基类被实例化。因为 operator new 和 operator delete 是自动继承的，如果 operator new 和 operator delete 没有在派生类中被声明为 public（进行改写，overwrite），它们就会继承基类中 private 的版本，如下所示：
 
