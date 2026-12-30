@@ -35,7 +35,7 @@ void    passAndThrowWidget() {
 }
 ~~~
 
-当传递 localWidget 到函数 `operator>>` 里，不用进行拷贝操作，而是把 `operator>>` 内的引用类型变量 w 指向 localWidget，任何对 w 的操作实际上都施加到 localWidget 上。这与抛出 localWidget 异常有很大不同。不论通过传值捕获异常还是通过引用捕获（不能通过指针捕获这个异常，因为类型不匹配）都将进行 lcalWidget 的拷贝操作，也就说传递到 catch 子句中的是 localWidget 的拷贝。必须这么做，因为当 localWidget 离开了生存空间后，其析构函数将被调用。如果把 localWidget 本身（而不是它的拷贝）传递给 catch 子句，这个子句接收到的只是一个被析构了的 Widget，一个 Widget 的“尸体”。这是无法使用的。因此 `C++` 规范要求被做为异常抛出的对象必须被复制。
+当传递 localWidget 到函数 `operator>>` 里，不用进行拷贝操作，而是把 `operator>>` 内的引用类型变量 w 指向 localWidget，任何对 w 的操作实际上都施加到 localWidget 上。这与抛出 localWidget 异常有很大不同。不论通过传值捕获异常还是通过引用捕获（不能通过指针捕获这个异常，因为类型不匹配）都将进行 localWidget 的拷贝操作，也就说传递到 catch 子句中的是 localWidget 的拷贝。必须这么做，因为当 localWidget 离开了生存空间后，其析构函数将被调用。如果把 localWidget 本身（而不是它的拷贝）传递给 catch 子句，这个子句接收到的只是一个被析构了的 Widget，一个 Widget 的“尸体”。这是无法使用的。因此 `C++` 规范要求被做为异常抛出的对象必须被复制。
 
 即使被抛出的对象不会被释放，也会进行拷贝操作。例如如果 passAndThrowWidget 函数声明 localWidget 为静态变量（static），
 
@@ -121,7 +121,7 @@ catch (Widget& w)...            // 通过引用捕获
 对象从函数的调用处传递到函数参数里与从异常抛出点传递到 catch 子句里所采用的方法不同，这只是参数传递与异常传递的区别的一个方面；第二个差异是在函数调用者或抛出异常者与被调用者或异常捕获者之间的类型匹配的过程不同。比如在标准数学库（the standard math library）中 sqrt 函数：
 
 ~~~cpp
-double sqrt(double);  // from <cmath> or <math.h>
+double sqrt(double);  // 来自 <cmath> 或 <math.h>
 ~~~
 
 我们能这样计算一个整数的平方根，如下所示：
@@ -156,13 +156,13 @@ void f(int value) {
 这种派生类与基类（inheritance\_based）间的异常类型转换可以作用于数值、引用以及指针上：
 
 ~~~cpp
-catch (runtime_error)...             // can catch errors of type
-    catch (runtime_error&)...        // runtime_error,
-    catch (const runtime_error&)...  // range_error, or
+catch (runtime_error)...             // 可以捕获以下类型的异常
+    catch (runtime_error&)...        // runtime_error、
+    catch (const runtime_error&)...  // range_error 或
                                      // overflow_error
-    catch (runtime_error*)...        // can catch errors of type
-    catch (const runtime_error*)...  // runtime_error*,
-                                     // range_error*, or
+    catch (runtime_error*)...        // 可以捕获以下指针类型的异常
+    catch (const runtime_error*)...  // runtime_error*、
+                                     // range_error* 或
                                      // overflow_error*
 ~~~
 

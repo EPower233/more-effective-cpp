@@ -264,7 +264,7 @@ BookEntry::BookEntry(const string& name,
 在这里，如果在初始化 theAudioClip 时抛出异常，theImage 已经是一个被完全构造的对象，所以它能被自动删除掉，就象 theName, theAddress 和 thePhones 一样。而且因为 theImage 和 theAudioClip 现在是包含在 BookEntry 中的对象，当 BookEntry 被删除时它们能被自动地删除。因此不需要手工删除它们所指向的对象。可以这样简化 BookEntry 的析构函数：
 
 ~~~cpp
-BookEntry::~BookEntry() {}  // nothing to do!
+BookEntry::~BookEntry() {}  // 什么也不用做！
 ~~~
 
 这表示你能完全去掉 BookEntry 的析构函数。

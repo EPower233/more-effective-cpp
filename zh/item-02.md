@@ -6,7 +6,7 @@
 
 一来它们过于粗鲁，能允许你在任何类型之间进行转换。不过如果要进行更精确的类型转换，这会是一个优点。在这些类型转换中存在着巨大的不同，例如把一个指向 const 对象的指针（pointer-to-const-object）转换成指向非 const 对象的指针（pointer-to-non-const-object）(即一个仅仅去除 const 的类型转换)，把一个指向基类的指针转换成指向子类的指针（即完全改变对象类型）。传统的 C 风格的类型转换不对上述两种转换进行区分。（这一点也不令人惊讶，因为 C 风格的类型转换是为 C 语言设计的，而不是为 `C++` 语言设计的）。
 
-二来 C 风格的类型转换在程序语句中难以识别。在语法上，类型转换由圆括号和标识符组成，而这些可以用在 C＋＋中的任何地方。这使得回答象这样一个最基本的有关类型转换的问题变得很困难：“在这个程序中是否使用了类型转换？”。这是因为人工阅读很可能忽略了类型转换的语句，而利用象 grep 的工具程序也不能从语句构成上区分出它们来。
+二来 C 风格的类型转换在程序语句中难以识别。在语法上，类型转换由圆括号和标识符组成，而这些可以用在 C++中的任何地方。这使得回答象这样一个最基本的有关类型转换的问题变得很困难：“在这个程序中是否使用了类型转换？”。这是因为人工阅读很可能忽略了类型转换的语句，而利用象 grep 的工具程序也不能从语句构成上区分出它们来。
 
 `C++` 通过引进四个新的类型转换操作符克服了 C 风格类型转换的缺点，这四个操作符是, `static_cast`, `const_cast`, `dynamic_cast`, 和 `reinterpret_cast`。在大多数情况下，对于这些操作符你只需要知道原来你习惯于这样写，
 
@@ -65,7 +65,7 @@ update(pw);  // 错误！pw的类型是Widget*，但是
              // update函数处理的是SpecialWidget*类型
 update(const_cast<SpecialWidget*>(pw));
 // 错误！const_cast仅能被用在影响
-// constness or volatileness的地方上。,
+// const 或 volatile 属性的地方。
 // 不能用在向继承子类进行类型转换。
 ~~~
 
@@ -123,7 +123,7 @@ FuncPtr funcPtrArray[10];   // funcPtrArray 是一个能容纳
 int doSomething();
 ~~~
 
-你不能不经过类型转换而直接去做，因为 doSomething 函数对于 funcPtrArray 数组来说有一个错误的类型。在 FuncPtrArray 数组里的函数返回值是 void 类型，而 doSomething 函数返回值是 int 类型。
+你不能不经过类型转换而直接去做，因为 doSomething 函数对于 funcPtrArray 数组来说有一个错误的类型。在 funcPtrArray 数组里的函数返回值是 void 类型，而 doSomething 函数返回值是 int 类型。
 
 ~~~cpp
 funcPtrArray[0] = &doSomething;  // 错误！类型不匹配
@@ -132,7 +132,7 @@ funcPtrArray[0] = &doSomething;  // 错误！类型不匹配
 `reinterpret_cast` 可以让你迫使编译器以你的方法去看待它们：
 
 ~~~cpp
-funcPtrArray[0] =  // this compiles
+funcPtrArray[0] =  // 可以通过编译
     reinterpret_cast<FuncPtr>(&doSomething);
 ~~~
 
@@ -154,7 +154,7 @@ update(const_cast(SpecialWidget*, &sw));
 funcPtrArray[0] = reinterpret_cast(FuncPtr, &doSomething);
 ~~~
 
-这些模拟不会象真实的操作符一样安全，但是当你的编译器可以支持新的的类型转换时，它们可以简化你把代码升级的过程。
+这些模拟不会象真实的操作符一样安全，但是当你的编译器可以支持新的类型转换时，它们可以简化你把代码升级的过程。
 
 没有一个容易的方法来模拟 `dynamic_cast` 的操作，但是很多函数库提供了函数，安全地在派生类与基类之间进行类型转换。如果你没有这些函数而你有必须进行这样的类型转换，你也可以回到 C 风格的类型转换方法上，但是这样的话你将不能获知类型转换是否失败。当然，你也可以定义一个宏来模拟 `dynamic_cast` 的功能，就象模拟其它的类型转换一样：
 

@@ -73,8 +73,8 @@ Chicken chick;
 Animal* pAnimal1 = &liz;
 Animal* pAnimal2 = &chick;
 ...
-*pAnimal1 = *pAnimal2;  // assign a chicken to
-                        // a lizard!
+*pAnimal1 = *pAnimal2;  // 把一只鸡赋给
+                        // 一只蜥蜴！
 ~~~
 
 这是一个混合类型赋值：左边是一个 Lizard，右边是一个 Chicken。混合类型赋值在 `C++` 中通常不是问题，因为 `C++` 的强类型原则将评定它们非法。然而，通过将 Animal 的赋值操作设为虚函数，我们打开了混合类型操作的门。
@@ -85,7 +85,7 @@ Animal* pAnimal2 = &chick;
 Animal* pAnimal1 = &liz1;
 Animal* pAnimal2 = &liz2;
 ...
-*pAnimal1 = *pAnimal2;  // assign a lizard to a lizard
+*pAnimal1 = *pAnimal2;  // 把一只蜥蜴赋给另一只蜥蜴
 ~~~
 
 而想禁止这样：
@@ -94,7 +94,7 @@ Animal* pAnimal2 = &liz2;
 Animal* pAnimal1 = &liz;
 Animal* pAnimal2 = &chick;
 ...
-*pAnimal1 = *pAnimal2;  // assign a chicken to a lizard
+*pAnimal1 = *pAnimal2;  // 把一只鸡赋给一只蜥蜴
 ~~~
 
 只能在运行期区分它们，因为将\*pAnimal2 赋给\*pAnimal1 有时是正确的，有时不是。我们于是陷入了基类型运行期错误的黑暗世界中。尤其是，我们需要在混合类型赋值时指出在 `operator=`内部发生了错误，而类型相同时，我们期望按通常的方式完成赋值。
@@ -104,7 +104,7 @@ Animal* pAnimal2 = &chick;
 ~~~cpp
 Lizard& Lizard::operator=(const Animal& rhs)
 {
-  // make sure rhs is really a lizard
+  // 确保 rhs 真的是一只蜥蜴
   const Lizard& rhs_liz = dynamic_cast<const Lizard&>(rhs);
   proceed with a normal assignment of rhs_liz to *this;
 }
@@ -117,9 +117,9 @@ Lizard& Lizard::operator=(const Animal& rhs)
 ~~~cpp
 Lizard liz1, liz2;
 ...
-liz1 = liz2;  // no need to perform a
-              // dynamic_cast: this
-              // assignment must be valid
+liz1 = liz2;  // 无须进行
+              // dynamic_cast，
+              // 这次赋值一定有效
 ~~~
 
 我们可以处理这种情况而无需增加复杂度或花费 `dynamic_cast`，只要在 Lizard 中增加一个通常形式的赋值操作：
@@ -128,18 +128,18 @@ liz1 = liz2;  // no need to perform a
 class Lizard : public Animal {
 public:
   virtual Lizard& operator=(const Animal& rhs);
-  Lizard&         operator=(const Lizard& rhs);  // add this
+  Lizard&         operator=(const Lizard& rhs);  // 新增这一行
   ...
 };
 Lizard liz1, liz2;
 ...
-liz1 = liz2;  // calls operator= taking
-              // a const Lizard&
+liz1 = liz2;  // 调用参数类型为
+              // const Lizard& 的 operator=
 Animal* pAnimal1 = &liz1;
 Animal* pAnimal2 = &liz2;
 ...
-*pAnimal1 = *pAnimal2;  // calls operator= taking
-                        // a const Animal&
+*pAnimal1 = *pAnimal2;  // 调用参数类型为
+                        // const Animal& 的 operator=
 ~~~
 
 实际上，给出了后面那个的 `operator=`，也就简化了前者的实现：
@@ -161,8 +161,8 @@ Lizard& Lizard::operator=(const Animal& rhs) {
 ~~~cpp
 class Animal {
 private:
-  Animal& operator=(const Animal& rhs);  // this is now
-  ...                                    // private
+  Animal& operator=(const Animal& rhs);  // 现在这个函数
+  ...                                    // 是私有的
 };
 class Lizard : public Animal {
 public:
@@ -176,15 +176,15 @@ public:
 };
 Lizard liz1, liz2;
 ...
-liz1 = liz2;  // fine
+liz1 = liz2;  // 正确
 Chicken chick1, chick2;
 ...
-chick1           = chick2;  // also fine
+chick1           = chick2;  // 也正确
 Animal* pAnimal1 = &liz1;
 Animal* pAnimal2 = &chick1;
 ...
-*pAnimal1 = *pAnimal2;  // error! attempt to call
-                        // private Animal::operator=
+*pAnimal1 = *pAnimal2;  // 错误！试图调用
+                        // 私有的 Animal::operator=
 ~~~
 
 不幸的是，Animal 也是实体类，这个方法同时将 Animal 对象间的赋值评定为非法了：
@@ -192,8 +192,8 @@ Animal* pAnimal2 = &chick1;
 ~~~cpp
 Animal animal1, animal2;
 ...
-animal1 = animal2;  // error! attempt to call
-                    // private Animal::operator=
+animal1 = animal2;  // 错误！试图调用
+                    // 私有的 Animal::operator=
 ~~~
 
 而且，它也使得不可能正确实现 Lizard 和 Chicken 类的赋值操作，因为派生类的赋值操作函数有责任调用其基类的赋值操作函数：
@@ -201,12 +201,12 @@ animal1 = animal2;  // error! attempt to call
 ~~~cpp
 Lizard& Lizard::operator=(const Lizard& rhs) {
   if (this == &rhs) return *this;
-  Animal::operator=(rhs);  // error! attempt to call
-                           // private function. But
-                           // Lizard::operator= must
-                           // call this function to
-  ...                      // assign the Animal parts
-}  // of *this!
+  Animal::operator=(rhs);  // 错误！试图调用
+                           // 私有函数。可是
+                           // Lizard::operator= 必须
+                           // 调用这个函数，才能
+  ...                      // 给 *this 中的 Animal
+}  // 基类部分赋值！
 ~~~
 
 后面这个问题可以通过将 `Animal::operator=` 声明为 protected 来解决，但“允许 Animal 对象间的赋值而阻止 Lizard 和 Chicken 对象通过 Animal 的指针进行部分赋值”的两难问题仍然存在。程序该怎么办？
@@ -227,7 +227,7 @@ protected:
   AbstractAnimal& operator=(const AbstractAnimal& rhs);
 
 public:
-  virtual ~AbstractAnimal() = 0;  // see below
+  virtual ~AbstractAnimal() = 0;  // 见下文
   ...
 };
 class Animal : public AbstractAnimal {
@@ -247,7 +247,7 @@ public:
 };
 ~~~
 
-这个设计给你所以你需要的东西。同类型间的赋值被允许，部分赋值或不同类型间的赋值被禁止；派生类的赋值操作函数可以调用基类的赋值操作函数。此外，所有涉及 Aniaml、Lizard 或 Chicken 类的代码都不需要修改，因为这些类仍然操作，其行为与引入 AbstractAnimal 前保持了一致。肯定，这些代码需要重新编译，但这是为获得“确保了编译通过的赋值语句的行为是正确的而行为可能不正确的赋值语句不能编译通过”所付出的很小的代价。
+这个设计给你所以你需要的东西。同类型间的赋值被允许，部分赋值或不同类型间的赋值被禁止；派生类的赋值操作函数可以调用基类的赋值操作函数。此外，所有涉及 Animal、Lizard 或 Chicken 类的代码都不需要修改，因为这些类仍然操作，其行为与引入 AbstractAnimal 前保持了一致。肯定，这些代码需要重新编译，但这是为获得“确保了编译通过的赋值语句的行为是正确的而行为可能不正确的赋值语句不能编译通过”所付出的很小的代价。
 
 要使得这一切工作，AbstractAnimal 类必须是抽象类－－它必须至少有一个纯虚函数。大部分情况下，带一个这样的函数是没问题的，但在极少见的情况下，你会发现需要创一个如 AbstractAnimal 这样的类，没有哪个成员函数是自然的纯虚函数。此时，传统方法是将析构函数申明为纯虚函数；这也是上面所采用的。为了支持多态，基类总需要虚析构函数（见 Item 14），将它再多设为纯虚的唯一麻烦就是必须在类的定义之外实现它（例子见 P195，Item [M29](./item-29.md)）。
 
@@ -304,20 +304,20 @@ public:
 - 用包容你试图继承的类的方法来实现你的新类（见 Item E40 和 Item E42）。例下例，你将一个类库中的类的对象为数据成员，并在你的类中重实现它的接口：
 
 ~~~cpp
-class Window {  // this is the library class
+class Window {  // 这是程序库中的类
 public:
   virtual void resize(int newWidth, int newHeight);
   virtual void repaint() const;
   int          width() const;
   int          height() const;
 };
-class SpecialWindow {  // this is the class you
-public:                // wanted to have inherit
-  ...                  // from Window
-  // pass-through implementations of nonvirtual functions
+class SpecialWindow {  // 这就是你本来
+public:                // 想让它继承
+  ...                  // Window 的类
+  // 非虚函数直接转调用原有实现
   int width() const { return w.width(); }
   int height() const { return w.height(); }
-  // new implementations of "inherited" virtual functions
+  // 为“继承”来的虚函数提供新实现
   virtual void resize(int newWidth, int newHeight);
   virtual void repaint() const;
 

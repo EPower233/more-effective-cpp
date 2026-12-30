@@ -17,7 +17,7 @@ public:
 
 隐藏在 over-eager evaluation 后面的思想是如果你认为一个计算需要频繁进行，你就可以设计一个数据结构高效地处理这些计算需求，这样可以降低每次计算需求时的开销。
 
-采用 over-eager 最简单的方法就是 caching(缓存)那些已经被计算出来而以后还有可能需要的值。例如你编写了一个程序，用来提供有关雇员的信息，这些信息中的经常被需要的部分是雇员的办公隔间号码。而假设雇员信息存储在数据库里，但是对于大多数应用程序来说，雇员隔间号都是不相关的，所以数据库不对查抄它们进行优化。为了避免你的程序给数据库造成沉重的负担，可以编写一个函数 findCubicleNumber，用来缓存查找到的数据。以后需要已经被获取的隔间号时，可以在 cache 里找到，而不用向数据库查询。
+采用 over-eager 最简单的方法就是 caching(缓存)那些已经被计算出来而以后还有可能需要的值。例如你编写了一个程序，用来提供有关雇员的信息，这些信息中的经常被需要的部分是雇员的办公隔间号码。而假设雇员信息存储在数据库里，但是对于大多数应用程序来说，雇员隔间号都是不相关的，所以数据库不对查询它们的操作进行优化。为了避免你的程序给数据库造成沉重的负担，可以编写一个函数 findCubicleNumber，用来缓存查找到的数据。以后需要已经被获取的隔间号时，可以在 cache 里找到，而不用向数据库查询。
 
 以下是实现 findCubicleNumber 的一种方法：它使用了标准模板库（STL）里的 map 对象（有关 STL 参见条款 [M35](./item-35.md)）。
 
@@ -28,28 +28,28 @@ int findCubicleNumber(const string& employeeName)
   // pairs. 这个 map 是local cache。
   typedef map<string, int> CubicleMap;
   static CubicleMap cubes;
-  // try to find an entry for employeeName in the cache;
-  // the STL iterator "it" will then point to the found
-  // entry, if there is one (see Item 35 for details)
+  // 在缓存中查找 employeeName 的记录。
+  // 如果找到了，STL 迭代器 it 就指向
+  // 该记录（详见条款 M35）。
   CubicleMap::iterator it = cubes.find(employeeName);
-  // "it"'s value will be cubes.end() if no entry was
-  // found (this is standard STL behavior). If this is
-  // the case, consult the database for the cubicle
-  // number, then add it to the cache
+  // 如果找不到记录，it 就等于 cubes.end()。
+  // 这是 STL 的标准行为。此时，
+  // 从数据库中查出该员工的隔间号，
+  // 再把结果加入缓存。
   if (it == cubes.end()) {
     int cubicle =
       the result of looking up employeeName's cubicle
       number in the database;
-    cubes[employeeName] = cubicle;           // add the pair
-                                             // (employeeName, cubicle)
-                                             // to the cache
+    cubes[employeeName] = cubicle;           // 将这对数据
+                                             // （employeeName，cubicle）
+                                             // 加入缓存
     return cubicle;
   }
   else {
-    // "it" points to the correct cache entry, which is a
-    // (employee name, cubicle number) pair. We want only
-    // the second component of this pair, and the member
-    // "second" will give it to us
+    // it 指向缓存中的相应记录，
+    // 即一对数据（员工姓名，隔间号）。
+    // 我们只需要其中的第二项，
+    // 通过成员 second 就能取得它。
     return (*it).second;
   }
 }

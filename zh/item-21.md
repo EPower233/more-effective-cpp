@@ -3,8 +3,8 @@
 以下是一段代码，如果没有什么不寻常的原因，实在看不出什么东西：
 
 ~~~cpp
-class UPInt {  // unlimited precision
-public:        // integers 类
+class UPInt {  // 任意精度
+public:        // 整数类
   UPInt();
   UPInt(int value);
   ...
@@ -29,22 +29,22 @@ upi3 = 10 + upi2;
 
 让编译器完成这种类型转换是确实是很方便，但是建立临时对象进行类型转换工作是有开销的，而我们不想承担这种开销。就象大多数人只想从政府那里受益而不想为此付出一样，大多数 `C++` 程序员希望进行没有临时对象开销的隐式类型转换。但是在计算领域里发生不了赤字现象，我们如何能这么做呢？
 
-让我们回退一步，认识到我们的目的不是真的要进行类型转换，而是用 UPint 和 int 做为参数调用 `operator+`。隐式类型转换只是用来达到目的的手段，但是我们不要混淆手段与目的。还有一种方法可以成功进行 `operator+` 的混合类型调用，它将消除隐式类型转换的需要。如果我们想要把 UPInt 和 int 对象相加，通过声明如下几个函数达到这个目的，每一个函数有不同的参数类型集。
+让我们回退一步，认识到我们的目的不是真的要进行类型转换，而是用 UPInt 和 int 做为参数调用 `operator+`。隐式类型转换只是用来达到目的的手段，但是我们不要混淆手段与目的。还有一种方法可以成功进行 `operator+` 的混合类型调用，它将消除隐式类型转换的需要。如果我们想要把 UPInt 和 int 对象相加，通过声明如下几个函数达到这个目的，每一个函数有不同的参数类型集。
 
 ~~~cpp
-const UPInt operator+(const UPInt& lhs,   // add UPInt
-                      const UPInt& rhs);  // and UPInt
-const UPInt operator+(const UPInt& lhs,   // add UPInt
-                      int          rhs);  // and int
-const UPInt operator+(int          lhs,   // add int and
-                      const UPInt& rhs);  // UPInt
+const UPInt operator+(const UPInt& lhs,   // 将 UPInt
+                      const UPInt& rhs);  // 与 UPInt 相加
+const UPInt operator+(const UPInt& lhs,   // 将 UPInt
+                      int          rhs);  // 与 int 相加
+const UPInt operator+(int          lhs,   // 将 int
+                      const UPInt& rhs);  // 与 UPInt 相加
 UPInt       upi1, upi2;
 ...
-UPInt upi3 = upi1 + upi2;  // 正确,没有由upi1 或 upi2
+UPInt upi3 = upi1 + upi2;  // 正确，没有由 upi1 或 upi2
                            // 生成的临时对象
-upi3 = upi1 + 10;          // 正确, 没有由upi1 or 10
+upi3 = upi1 + 10;          // 正确，没有由 upi1 或 10
                            // 生成的临时对象
-upi3 = 10 + upi2;          //正确, 没有由10 or upi2
+upi3 = 10 + upi2;          //正确，没有由 10 或 upi2
                            //生成的临时对象。
 ~~~
 

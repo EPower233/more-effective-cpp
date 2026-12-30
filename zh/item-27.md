@@ -120,7 +120,7 @@ private:
                                          // 对象是否被构造在
   ...                                    // 堆上
 };
-// obligatory definition of class static
+// 必须给出类静态数据成员的定义
 bool UPNumber::onTheHeap = false;
 void *UPNumber::operator new(size_t size)
 {
@@ -201,7 +201,7 @@ bool onHeap(const void* address) {
 }
 ~~~
 
-这个函数背后的思想很有趣。在 onHeap 函数中 onTheSatck 是一个局部变量。因此它在堆栈上。当调用 onHeap 时，它的栈框架（stack frame）(也就是它的 activation record)被放在程序栈的顶端，因为栈在结构上是向下扩展的（趋向低地址），onTheStack 的地址肯定比任何栈中的变量或对象的地址小。如果参数 address 的地址小于 onTheStack 的地址，它就不会在栈上，而是肯定在堆上。
+这个函数背后的思想很有趣。在 onHeap 函数中 onTheStack 是一个局部变量。因此它在堆栈上。当调用 onHeap 时，它的栈框架（stack frame）(也就是它的 activation record)被放在程序栈的顶端，因为栈在结构上是向下扩展的（趋向低地址），onTheStack 的地址肯定比任何栈中的变量或对象的地址小。如果参数 address 的地址小于 onTheStack 的地址，它就不会在栈上，而是肯定在堆上。
 
 到目前为止，这种逻辑很正确，但是不够深入。最根本的问题是对象可以被分配在三个地方，而不是两个。是的，栈和堆能够容纳对象，但是我们忘了静态对象。静态对象是那些在程序运行时仅能初始化一次的对象。静态对象不仅仅包括显示地声明为 static 的对象，也包括在全局和命名空间里的对象（参见条款 47）。这些对象肯定位于某些地方，而这些地方既不是栈也不是堆。
 
@@ -256,8 +256,8 @@ void *operator new(size_t size)
 }
 void operator delete(void *ptr)
 {
-  releaseMemory(ptr);                // return memory to
-                                     // free store
+  releaseMemory(ptr);                // 把内存归还给
+                                     // 自由存储区
   从被分配地址的集合中移去ptr;
 }
 bool isSafeToDelete(const void *address)
@@ -298,7 +298,7 @@ private:
 HeapTracked 类的实现很简单，调用全局的 operator new 和 operator delete 函数来完成内存的分配与释放，list 类里的函数进行插入操作和删除操作，并进行单语句的查找操作。以下是 HeapTracked 的全部实现：
 
 ~~~cpp
-// mandatory definition of static class member
+// 必须给出类静态数据成员的定义
 list<RawAddress> HeapTracked::addresses;
 // HeapTracked的析构函数是纯虚函数，使得该类变为抽象类。
 // (参见Effective C++条款14). 然而析构函数必须被定义，
@@ -341,7 +341,7 @@ const void* rawAddress = dynamic_cast<const void*>(this);
 
 我前面说过带有多继承或虚基类的对象会有几个地址，这导致编写全局函数 isSafeToDelete 会很复杂。这个问题在 isOnHeap 中仍然会遇到，但是因为 isOnHeap 仅仅用于 HeapTracked 对象中，我们能使用 `dynamic_cast` 操作符（参见条款 [M2](./item-02.md)）的一种特殊的特性来消除这个问题。只需简单地放入 `dynamic_cast`，把一个指针 `dynamic_cast` 成 void\*类型（或 const void\*或 volatile void\* 。。。。。），生成的指针将指向“原指针指向对象内存”的开始处。但是 `dynamic_cast` 只能用于“指向至少具有一个虚拟函数的对象”的指针上。我们该死的 isSafeToDelete 函数可以用于指向任何类型的指针，所以 `dynamic_cast` 也不能帮助它。isOnHeap 更具有选择性（它只能测试指向 HeapTracked 对象的指针），所以能把 this 指针 `dynamic_cast` 成 const void\*，变成一个指向当前对象起始地址的指针。如果 `HeapTracked::operator` new 为当前对象分配内存 ， 这个指针就是 `HeapTracked::operator` new 返回的指针。如果你的编译器支持 `dynamic_cast` 操作符，这个技巧是完全可移植的。
 
-使用这个类，即使是最初级的程序员也可以在类中加入跟踪堆中指针的功能。他们所需要做的就是让他们的类从 HeapTracked 继承下来。例如我们想判断 Assert 对象指针指向的是否是堆对象：
+使用这个类，即使是最初级的程序员也可以在类中加入跟踪堆中指针的功能。他们所需要做的就是让他们的类从 HeapTracked 继承下来。例如我们想判断 Asset 对象指针指向的是否是堆对象：
 
 ~~~cpp
 class Asset : public HeapTracked {
@@ -351,7 +351,7 @@ private:
 };
 ~~~
 
-我们能够这样查询 Assert\*指针，如下所示：
+我们能够这样查询 Asset\*指针，如下所示：
 
 ~~~cpp
 void inventoryAsset(const Asset *ap)
@@ -385,13 +385,13 @@ private:
 现在用户仅仅可以做允许它们做的事情：
 
 ~~~cpp
-UPNumber        n1;                // okay
-static UPNumber n2;                // also okay
-UPNumber*       p = new UPNumber;  // error! attempt to call
-                                   // private operator new
+UPNumber        n1;                // 正确
+static UPNumber n2;                // 也正确
+UPNumber*       p = new UPNumber;  // 错误！试图调用
+                                   // 私有的 operator new
 ~~~
 
-把 operator new 声明为 private 就足够了，但是把 operator new 声明为 private，而把 iperator delete 声明为 public，这样做有些怪异，所以除非有绝对需要的原因，否则不要把它们分开声明，最好在类的一个部分里声明它们。如果你也想禁止 UPNumber 堆对象数组，可以把 operator new\[\]和 operator delete\[\]（参见条款 [M8](./item-08.md)）也声明为 private。（operator new 和 operator delete 之间的联系比大多数人所想象的要强得多。有关它们之间关系的鲜为人知的一面，可以参见我的文章 counting objects 里的 sidebar 部分。）
+把 operator new 声明为 private 就足够了，但是把 operator new 声明为 private，而把 operator delete 声明为 public，这样做有些怪异，所以除非有绝对需要的原因，否则不要把它们分开声明，最好在类的一个部分里声明它们。如果你也想禁止 UPNumber 堆对象数组，可以把 operator new\[\]和 operator delete\[\]（参见条款 [M8](./item-08.md)）也声明为 private。（operator new 和 operator delete 之间的联系比大多数人所想象的要强得多。有关它们之间关系的鲜为人知的一面，可以参见我的文章 counting objects 里的 sidebar 部分。）
 
 有趣的是，把 operator new 声明为 private 经常会阻碍 UPNumber 对象做为一个位于堆中的派生类对象的基类被实例化。因为 operator new 和 operator delete 是自动继承的，如果 operator new 和 operator delete 没有在派生类中被声明为 public（进行改写，overwrite），它们就会继承基类中 private 的版本，如下所示：
 
@@ -406,7 +406,7 @@ class NonNegativeUPNumber :                     //假设这个类
 NonNegativeUPNumber        n1;  // 正确
 static NonNegativeUPNumber n2;  // 也正确
 NonNegativeUPNumber*       p =  // 错误! 试图调用
-    new NonNegativeUPNumber;    // private operator new
+    new NonNegativeUPNumber;    // 私有的 operator new
 ~~~
 
 如果派生类声明它自己的 operator new，当在堆中分配派生对象时，就会调用这个函数，于是得另找一种不同的方法来防止 UPNumber 基类的分配问题。UPNumber 的 operator new 是 private 这一点，不会对包含 UPNumber 成员对象的对象的分配产生任何影响：

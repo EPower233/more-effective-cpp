@@ -114,9 +114,9 @@ delete ps;
 导致编译器生成类似于这样的代码：
 
 ~~~cpp
-ps->~string();        // call the object's dtor
-operator delete(ps);  // deallocate the memory
-                      // the object occupied
+ps->~string();        // 调用对象的析构函数
+operator delete(ps);  // 释放这个对象
+                      // 占用的内存
 ~~~
 
 这有一个隐含的意思是如果你只想处理未被初始化的内存，你应该绕过 new 和 delete 操作符，而调用 operator new 获得内存和 operator delete 释放内存给系统：
@@ -141,7 +141,7 @@ void    freeShared(void* memory);
 void*   sharedMemory = mallocShared(sizeof(Widget));
 Widget* pw           =                          // 如上所示,
     constructWidgetInBuffer(sharedMemory, 10);  // 使用
-                                                // placement new
+                                                // 定位 new（placement new）
 ...
 delete pw;       // 结果不确定! 共享内存来自
                  // mallocShared, 而不是operator new
@@ -159,8 +159,8 @@ freeShared(pw);  // 正确。 释放pw指向的共享内存
 到目前为止一切顺利，但是还得接着走。到目前为止我们所测试的都是一次建立一个对象。怎样分配数组？会发生什么？
 
 ~~~cpp
-string* ps = new string[10];  // allocate an array of
-                              // objects
+string* ps = new string[10];  // 分配一个由 string
+                              // 对象组成的数组
 ~~~
 
 被使用的 new 仍然是 new 操作符，但是建立数组时 new 操作符的行为与单个对象建立有少许不同。第一是内存不再用 operator new 分配，代替以等同的数组分配函数，叫做 operator new\[\]（经常被称为 array new）。它与 operator new 一样能被重载。这就允许你控制数组的内存分配，就象你能控制单个对象内存分配一样（但是有一些限制性说明，参见 Effective `C++` 条款 8）。
@@ -176,7 +176,7 @@ string* ps =         // 调用operator new[]为10个
                      // string对象的缺省构造函数。
 ~~~
 
-同样当 delete 操作符用于数组时，它为每个数组元素调用析构函数，然后调用 operator delete 来释放内存。
+同样，删除上例中的数组时，`delete[] ps;` 先为每个数组元素调用 `string` 的析构函数，再调用 `operator delete[]` 释放数组占用的内存。
 
 就象你能替换或重载 operator delete 一样，你也替换或重载 operator delete\[\]。在它们重载的方法上有一些限制。请参考优秀的 `C++` 教材。（有关优秀的 `C++` 教材的信息，参见本书 285 页的推荐）
 

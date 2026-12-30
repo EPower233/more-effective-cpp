@@ -65,10 +65,10 @@ for (int i = 0; i < 10; ++i) bestPieces[i] = new EquipmentPiece(ID Number);
 // EquipmentPiece 对象; 详细情况请参见条款M8
 // operator new[] 函数
 void* rawMemory = operator new[](10 * sizeof(EquipmentPiece));
-// make bestPieces point to it so it can be treated as an
-// EquipmentPiece array
+// 让 bestPieces 指向这块内存，
+// 以便将其当作 EquipmentPiece 数组使用
 EquipmentPiece* bestPieces = static_cast<EquipmentPiece*>(rawMemory);
-// construct the EquipmentPiece objects in the memory
+// 在这块内存中构造 EquipmentPiece 对象
 // 使用"placement new" (参见条款M8)
 for (int i = 0; i < 10; ++i) new (&bestPieces[i]) EquipmentPiece(ID Number);
 ~~~
@@ -81,7 +81,7 @@ for (int i = 0; i < 10; ++i) new (&bestPieces[i]) EquipmentPiece(ID Number);
 // 以与构造bestPieces对象相反的顺序
 // 解构它。
 for (int i = 9; i >= 0; --i) bestPieces[i].~EquipmentPiece();
-// deallocate the raw memory
+// 释放原始内存
 operator delete[](rawMemory);
 ~~~
 
@@ -126,7 +126,7 @@ public:
   ...
 
 private:
-  static const int UNSPECIFIED;  // 其值代表ID值不确定。
+  static const int UNSPECIFIED;  // 用这个特殊的 ID 值表示没有指定 ID。
 };
 ~~~
 

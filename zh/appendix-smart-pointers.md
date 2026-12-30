@@ -12,9 +12,9 @@ instantiated：具现化。「针对一个 template，具体实现出一份实�
 
 instance： 实体。「案例」是错误的译法。
 
-parameter： 叁数。或称型式叁数，形叁。
+parameter： 参数。或称型式参数，形参。
 
-argument： 引数。或称实质叁数，实叁。
+argument： 引数。或称实质参数，实参。
 
 user-defined：使用者自定
 
@@ -28,13 +28,13 @@ template 等术语，皆保留不译。
 
 如果你和绝大多数程式员一样，你大概不曾用过 `operator->*`。因此，在我解释如何针对智能指标实作这个 operator 之前，我得先带你检阅一下它的内建行为。
 
-假设有一个 class C，一个指标 pmf ，用以指向 C 的无叁数 member function，以及一个指标 pc，用以指向 C object。以下运算式：
+假设有一个 class C，一个指标 pmf ，用以指向 C 的无参数 member function，以及一个指标 pc，用以指向 C object。以下运算式：
 
 ~~~cpp
 (pc->*pmf)();  // 在 *pc 身上唤起 member function *pmf。
 ~~~
 
-会在「pc 所指的那个 object」身上唤起 pmf 所指的那个 member function。一如程式列表一所示，一个指向 member functions 的指标，其行为类似指向一般函式的指标，只是语法稍稍复杂些而已。透过这种方式来写码，环绕 pc-&gt;\*pmf 的小括号是必要的，因为编译器会把以下式子：
+会在「pc 所指的那个 object」身上唤起 pmf 所指的那个 member function。一如程式列表一所示，一个指向 member functions 的指标，其行为类似指向一般函式的指标，只是语法稍稍复杂些而已。透过这种方式来写码，环绕 `pc->*pmf` 的小括号是必要的，因为编译器会把以下式子：
 
 ~~~cpp
 pc->*pmf();  // 错误！
@@ -51,8 +51,8 @@ pc->*(pmf());  // 错误！
 ~~~cpp
 class Wombat {  // wombats 是澳洲特产的一种有袋动物，
 public:         // 看起来有点像狗。
-  int dig();    // 传回 depth dug
-  int sleep();  // 传回 time slept
+  int dig();    // 传回挖掘的深度
+  int sleep();  // 传回睡眠时长
 };
 typedef int (
     Wombat::*PWMF)();  // PWMF：一个指向 Wombat member function 的指标。
@@ -65,12 +65,12 @@ pmf = &Wombat::sleep;        // 令 pmf 指向 Wombat::sleep
 
 ## 为支援 `operator->*` 而做的设计
 
-就像许多运算子一样，`operator->*` 也是二元的：它接受两个引数。当我们针对智能指标实作 `operator->*`时，其左引数是个智能指标，指向一个型别为 T 的物件。其右引数是个指标，指向 class T 的一个 member function。呼叫 `operator->*`之後，我们对其回传值唯一能做的事情就是给它一个叁数列，使它成为一个「函式呼叫」。所以，`operator-` &gt;\*的回传型别必须是某种「`operator()`（所谓 function call operator）得以施行於上」的东西。`operator->*` 的回传值代表一个审理中的、未完成的函式呼叫，所以我把 `operator->*`传回的物件型别称为 PMFC，意思是一个 "Pending Member Function Call."把这些整合在一起，於是我们获得程式列表二的虚拟码（pseudocode）：
+就像许多运算子一样，`operator->*` 也是二元的：它接受两个引数。当我们针对智能指标实作 `operator->*`时，其左引数是个智能指标，指向一个型别为 T 的物件。其右引数是个指标，指向 class T 的一个 member function。呼叫 `operator->*`之後，我们对其回传值唯一能做的事情就是给它一个参数列，使它成为一个「函式呼叫」。所以，`operator->*` 的回传型别必须是某种「`operator()`（所谓 function call operator）得以施行於上」的东西。`operator->*` 的回传值代表一个审理中的、未完成的函式呼叫，所以我把 `operator->*`传回的物件型别称为 PMFC，意思是一个 "Pending Member Function Call."把这些整合在一起，於是我们获得程式列表二的虚拟码（pseudocode）：
 
 ## 程式列表二（pseudocode）
 
 ~~~cpp
-class PMFC {               // "Pending Member Function Call"
+class PMFC {               // 待执行的成员函数调用（Pending Member Function Call）
 public:
     ...
     return type operator()( parameters ) const;     // 译注(1)
@@ -87,7 +87,7 @@ public:
 // 译注：上述(1)的 return type 和 parameters 必须和 (2) 中的对应物完全一样。
 ~~~
 
-由於每一个 PMFC object 都代表着一个未完成的呼叫：呼叫 `operator->*` 所接收到的 member function，因此 member function 和 `PMFC::operator()` 所期待的叁数列完全相同。为了简化事情，我假设 T 的 member functions 不接受任何引数（稍後我会移除这项限制），这意味你可以将程式列表二重新定义为程式列表三。
+由於每一个 PMFC object 都代表着一个未完成的呼叫：呼叫 `operator->*` 所接收到的 member function，因此 member function 和 `PMFC::operator()` 所期待的参数列完全相同。为了简化事情，我假设 T 的 member functions 不接受任何引数（稍後我会移除这项限制），这意味你可以将程式列表二重新定义为程式列表三。
 
 ## 程式列表三
 
@@ -132,7 +132,7 @@ public:
 };
 ~~~
 
-## 无任何叁数的 Member Functions
+## 无任何参数的 Member Functions
 
 身为一个未完成的 member function call，PMFC 需要知道两样东西，才能实作其 `operator()`：(1) 它究竟要呼叫哪个 member function，(2) 在哪个 object 身上唤起该 member function。PMFC constructor 应该是索取这些引数的一个合适地点。此外，将上述两样东西放在一个标准的 pair object 内似乎也是个好主意。於是我们获得程式列表五。
 
@@ -234,7 +234,7 @@ int main() {                      // 一如以往，PWMF 是个指标，
 
 ## 加上对 const Member Functions 的支援
 
-请仔细看看 `SP<T>` 的 `operator->*` 函式的正式叁数：ReturnType (T::\*pmf)()。让我更明确地提示你，它不是 ReturnType (T::\*pmf)() const。这意味，没有任何一个「指向 const member function」的指标可以被传递给 `operator->*`，这也就意味 `operator->*` 不支援 const member functions。如此露骨的不公平待遇在一个具有良好设计的软体系统中是毫无地位的。幸运的是，我们很容易破除这项限制。只要为 SP 加上第二个 `operator->*`template，整份设计就可适用於「指向 const member functions」的指标；见程式列表八。有趣的是，PMFC 的内容不需有任何改变，因为其型别叁数 MemFuncPtrType 会系结到任何一个 member function pointer 型别身上，不论那个 member function 是否为 const。
+请仔细看看 `SP<T>` 的 `operator->*` 函式的正式参数：ReturnType (T::\*pmf)()。让我更明确地提示你，它不是 ReturnType (T::\*pmf)() const。这意味，没有任何一个「指向 const member function」的指标可以被传递给 `operator->*`，这也就意味 `operator->*` 不支援 const member functions。如此露骨的不公平待遇在一个具有良好设计的软体系统中是毫无地位的。幸运的是，我们很容易破除这项限制。只要为 SP 加上第二个 `operator->*`template，整份设计就可适用於「指向 const member functions」的指标；见程式列表八。有趣的是，PMFC 的内容不需有任何改变，因为其型别参数 MemFuncPtrType 会系结到任何一个 member function pointer 型别身上，不论那个 member function 是否为 const。
 
 ## 程式列表八
 
@@ -253,9 +253,9 @@ public:
 };
 ~~~
 
-## 支援「拥有叁数的 Member Functions」
+## 支援「拥有参数的 Member Functions」
 
-有了零叁数的经验在手，我们接下来设法支援「一个指标，指向 member function，该 member function 拥有一个叁数」。整个过程出乎意料地简单，因为你唯一需要做的就是修改 `operator->*` 所接受的叁数型别，然後透过 PMFC 传播这项改变。事实上，你唯一需要做的就是为 `operator->*` 增加一个新的 template 叁数，其型别应该是被指向的 member function 所能（所愿）接受的叁数型别。然後修改其他每一样需要与此保持一致性的东西。此外，由於 `SP<T>` 也应该同时支援「接受零个叁数」的 member functions 和「接受一个叁数」的 member functions，所以你应该为它添加一个新的 `operator->*` template。在程式列表九中，我只展示对於 nonconst member functions 的支援，事实上对 const member functions 的支援也应该同时完成。
+有了零参数的经验在手，我们接下来设法支援「一个指标，指向 member function，该 member function 拥有一个参数」。整个过程出乎意料地简单，因为你唯一需要做的就是修改 `operator->*` 所接受的参数型别，然後透过 PMFC 传播这项改变。事实上，你唯一需要做的就是为 `operator->*` 增加一个新的 template 参数，其型别应该是被指向的 member function 所能（所愿）接受的参数型别。然後修改其他每一样需要与此保持一致性的东西。此外，由於 `SP<T>` 也应该同时支援「接受零个参数」的 member functions 和「接受一个参数」的 member functions，所以你应该为它添加一个新的 `operator->*` template。在程式列表九中，我只展示对於 nonconst member functions 的支援，事实上对 const member functions 的支援也应该同时完成。
 
 ## 程式列表九
 
@@ -265,9 +265,9 @@ class PMFC {
 public:
   typedef pair<ObjectType*, MemFuncPtrType> CallInfo;
   PMFC(const CallInfo& info) : callInfo(info) {}
-  // 支援 0 个叁数
+  // 支援 0 个参数
   ReturnType operator()() const { return (callInfo.first->*callInfo.second)(); }
-  // 支援 1 个叁数
+  // 支援 1 个参数
   template <typename Param1Type>
   ReturnType operator()(Param1Type p1) const {
     return (callInfo.first->*callInfo.second)(p1);
@@ -280,13 +280,13 @@ template <typename T>
 class SP {
 public:
   SP(T* p) : ptr(p) {}
-  // 支援 0 个叁数
+  // 支援 0 个参数
   template <typename ReturnType>
   const PMFC<T, ReturnType, ReturnType (T::*)()> operator->*(
       ReturnType (T::*pmf)()) const {
     return std::make_pair(ptr, pmf);
   }
-  // 支援 1 个叁数
+  // 支援 1 个参数
   template <typename ReturnType, typename Param1Type>
   const PMFC<T, ReturnType, ReturnType (T::*)(Param1Type)> operator->*(
       ReturnType (T::*pmf)(Param1Type)) const {
@@ -299,7 +299,7 @@ private:
 };
 ~~~
 
-一旦你能够处理零个叁数和一个叁数，就很容易处理任意个数的叁数。让我做个整理，为了支援「具有 n 个叁数」的 member functions，请在 SP 中宣告两个 member template `operator->*`，一个用来支援 nonconst member functions，一个用来支援 const 版本。每一个 `operator->*` template 都应该获得 n+1 个型别叁数，其中 n 个做为函式叁数使用，剩馀那个用来指定函式回传型别。接下来，在 PMFC 中加上对应的 `operator()` template，就大功告成了。
+一旦你能够处理零个参数和一个参数，就很容易处理任意个数的参数。让我做个整理，为了支援「具有 n 个参数」的 member functions，请在 SP 中宣告两个 member template `operator->*`，一个用来支援 nonconst member functions，一个用来支援 const 版本。每一个 `operator->*` template 都应该获得 n+1 个型别参数，其中 n 个做为函式参数使用，剩馀那个用来指定函式回传型别。接下来，在 PMFC 中加上对应的 `operator()` template，就大功告成了。
 
 ## 将所有对 `operator->*` 的支援工作包装起来
 
@@ -312,13 +312,13 @@ template <typename T>  // 这是一个 base class，用来包装智能指标
 class SmartPtrBase {   // 对 operator->* 的支援。
 public:
   SmartPtrBase(T* initVal) : ptr(initVal) {}
-  // 支援 0 个叁数。
+  // 支援 0 个参数。
   template <typename ReturnType>
   const PMFC<T, ReturnType, ReturnType (T::*)()> operator->*(
       ReturnType (T::*pmf)()) const {
     return std::make_pair(ptr, pmf);
   }
-  // 支援 1 个叁数。
+  // 支援 1 个参数。
   template <typename ReturnType, typename Param1Type>
   const PMFC<T, ReturnType, ReturnType (T::*)(Param1Type)> operator->*(
       ReturnType (T::*pmf)(Param1Type)) const {
@@ -376,9 +376,9 @@ Scott 是一位 `C++` 顾问，也是 Effective `C++` CD-ROM, Effective `C++`, �
 
 ## sidebar : Partial Template Specialization 与 `operator->*`
 
-在我撰写本文期间，Esa Pulkkinen 和 Mark Rodgers 告诉我，模板偏特化技术（partial template specialization）可用来从一个「 pointer to member function」型别中萃取出该 member function 所属的 class 型别，以及函式回传型别。唯一需要的是施行 traits 技术，那是一种被广泛运用於 `C++` 标准程式库的技术。关於 traits 技术，请叁考 Nathan Myers 的文章："Traits: A New and Useful Template Technique," `C++` Report, June 1995，此文也出现於 http://www.cantrip .org/traits.html。
+在我撰写本文期间，Esa Pulkkinen 和 Mark Rodgers 告诉我，模板偏特化技术（partial template specialization）可用来从一个「 pointer to member function」型别中萃取出该 member function 所属的 class 型别，以及函式回传型别。唯一需要的是施行 traits 技术，那是一种被广泛运用於 `C++` 标准程式库的技术。关於 traits 技术，请参考 Nathan Myers 的文章："Traits: A New and Useful Template Technique," `C++` Report, June 1995，此文也出现於 http://www.cantrip .org/traits.html。
 
-Mark Rodgers 建议程式列表十二所列的那些 templates，它们用来接受零个叁数或一个叁数的 member functions。要将它们扩充为接受更多叁数，当然毫无问题而且作法十分直接了当。有了这些 templates，PMFC 就可以简化为「只需一个型别叁数，亦即 MemFuncPtrType」。那是因为，另两个型别叁数 ObjectType 和 ReturnTypecan 可根据 MemFuncPtrType 推导出来：
+Mark Rodgers 建议程式列表十二所列的那些 templates，它们用来接受零个参数或一个参数的 member functions。要将它们扩充为接受更多参数，当然毫无问题而且作法十分直接了当。有了这些 templates，PMFC 就可以简化为「只需一个型别参数，亦即 MemFuncPtrType」。那是因为，另两个型别参数 ObjectType 和 ReturnTypecan 可根据 MemFuncPtrType 推导出来：
 
 - ObjectType 是 `MemFuncTraits<Mem FuncPtrType>`::ObjectType.
 
@@ -387,31 +387,31 @@ Mark Rodgers 建议程式列表十二所列的那些 templates，它们用来接
 ## 程式列表十二
 
 ~~~cpp
-template <typename T>  // traits class
+template <typename T>  // 型别特性类（traits class）
 struct MemFuncTraits {};
-template <typename R, typename O>   // partial specialization
-struct MemFuncTraits<R (O::*)()> {  // for zero-parameter
-  typedef R ReturnType;             // non-const member
-  typedef O ObjectType;             // functions
+template <typename R, typename O>   // 偏特化，
+struct MemFuncTraits<R (O::*)()> {  // 用来处理
+  typedef R ReturnType;             // 无参数的非 const
+  typedef O ObjectType;             // 成员函数
 };
-template <typename R, typename O>         // partial specialization
-struct MemFuncTraits<R (O::*)() const> {  // for zero-parameter
-  typedef R ReturnType;                   // const member
-  typedef O ObjectType;                   // functions
+template <typename R, typename O>         // 偏特化，
+struct MemFuncTraits<R (O::*)() const> {  // 用来处理
+  typedef R ReturnType;                   // 无参数的 const
+  typedef O ObjectType;                   // 成员函数
 };
-template <typename R, typename O, typename P1>  // partial specialization
-struct MemFuncTraits<R (O::*)(P1)> {            // for one-parameter
-  typedef R ReturnType;                         // non-const member
-  typedef O ObjectType;                         // functions
+template <typename R, typename O, typename P1>  // 偏特化，
+struct MemFuncTraits<R (O::*)(P1)> {            // 用来处理
+  typedef R ReturnType;                         // 接受一个参数的非 const
+  typedef O ObjectType;                         // 成员函数
 };
-template <typename R, typename O, typename P1>  // partial specialization
-struct MemFuncTraits<R (O::*)(P1) const> {      // for one-parameter
-  typedef R ReturnType;                         // const member
-  typedef O ObjectType;                         // functions
+template <typename R, typename O, typename P1>  // 偏特化，
+struct MemFuncTraits<R (O::*)(P1) const> {      // 用来处理
+  typedef R ReturnType;                         // 接受一个参数的 const
+  typedef O ObjectType;                         // 成员函数
 };
 ~~~
 
-运用这些 templates，我们便可获得程式列表十三中新的 PMFC。我不打算在这里告诉你 traits 的技术细节，也不打算解释为什麽 typename 必须出现在 template 内的型别名称之前。上述这些 templates 可以大量降低 smart pointer classes「欲支援 `operator->*`」时的工作量。事实上，Mark Rodgers 提醒了我们，单单一个 `operator->*` template 就可以支援所有可能的 member function pointers，不论後者所指向的 member functions 接受多少个叁数，也不论那些 member functions 是否为 const。是的，只要将 SP（或 SmartPtrBase）中所有的 `operator->*` templates 全部取代为程式列表十四的码即可。型别叁数 MemFuncPtrType 将被系结於任何一种 pointer to member function 型别身上，不论该 member function 的叁数个数、回传型别、常数性（constness）。整个 pointer to member function 型别会被传递给 PMFC，在那里，偏特化机制（partial specialization）会起而行，将我们所在乎的各个型别抓出来。
+运用这些 templates，我们便可获得程式列表十三中新的 PMFC。我不打算在这里告诉你 traits 的技术细节，也不打算解释为什麽 typename 必须出现在 template 内的型别名称之前。上述这些 templates 可以大量降低 smart pointer classes「欲支援 `operator->*`」时的工作量。事实上，Mark Rodgers 提醒了我们，单单一个 `operator->*` template 就可以支援所有可能的 member function pointers，不论後者所指向的 member functions 接受多少个参数，也不论那些 member functions 是否为 const。是的，只要将 SP（或 SmartPtrBase）中所有的 `operator->*` templates 全部取代为程式列表十四的码即可。型别参数 MemFuncPtrType 将被系结於任何一种 pointer to member function 型别身上，不论该 member function 的参数个数、回传型别、常数性（constness）。整个 pointer to member function 型别会被传递给 PMFC，在那里，偏特化机制（partial specialization）会起而行，将我们所在乎的各个型别抓出来。
 
 ## 程式列表十三
 
@@ -439,7 +439,7 @@ const PMFC<MemFuncPtrType> operator->*(MemFuncPtrType pmf) const {
 ~~~cpp
 // vc6[x]  cb4[x]  gcc2.91.57_on_win32[o]
 #include <iostream>
-#include <utility>   // for pair and make_pair()
+#include <utility>   // 供 pair 和 make_pair() 使用
 using namespace std;
 // partial specialization 技术只有 GCC 和 BCB 支援。VC6 失败。
 template <typename T>
@@ -471,11 +471,11 @@ public:
   typedef typename MemFuncTraits<MemFuncPtrType>::ReturnType ReturnType;
   typedef std::pair<ObjectType*, MemFuncPtrType>             CallInfo;
   PMFC(const CallInfo& info) : _callinfo(info) {}
-  // support for 0 parameter
+  // 支援无参数的成员函数
   ReturnType operator()() const {
     return (_callinfo.first->*_callinfo.second)();
   }
-  // support for 1 parameter
+  // 支援接受一个参数的成员函数
   template <typename Param1Type>
   ReturnType operator()(Param1Type p1) const {
     return (_callinfo.first->*_callinfo.second)(p1);
@@ -494,14 +494,14 @@ public:
   }
 
 private:
-  T* ptr;  // dumb pointer
+  T* ptr;  // 普通指标
 };
 template <typename T>
 class SP : public SmartPtrBase<T> {  // (1) 原文采用 private 继承，GCC 失败。注
 public:
   SP(T* p) : SmartPtrBase<T>(p) {}
   using SmartPtrBase<T>::operator->*;  // (2) 在 G++ 中可编译但无作用
-  // normal smart pointer functions would go here.
+  // 这里放一般智能指标所需的函数。
 };
 /*
 ●   注：
@@ -510,7 +510,7 @@ private inheritance的限制」（可却又允许 (2) 通过编译，怪！）�
 使用 pw->* 即出现编译错误。只好在此改为 public。既然采用 public inheritance，(2)
 的有无也就无关宏旨了。但是，《C++ Primer 中文版》p.981 讲「以 using declaration 突
 破 private inheritance 的限制」，我以 981.cpp 试之，G++ 却又表现良好。为什麽？请
-叁考：well-known bug in G++: "Using declarations in classes do not work!"见
+参考：well-known bug in G++: "Using declarations in classes do not work!"见
 Frequently Reported Bugs in GCC 2.95 (http://gcc.gnu.org/bugs.html)
 */
 class Wombat {
@@ -544,10 +544,10 @@ void main() {
   PWMFC pmfc = &Wombat::eat;
   (pw->*pmfc)();  // Eatting...
   PWMF1 pmf1 = &Wombat::move;
-  (pw->*pmf1)(2);  // Eatting...
+  (pw->*pmf1)(2);  // 输出 Moving...（原注误作 Eatting...）
 }
 ~~~
 
-陈崴注 2：作者在文中提到 wombat 是一种澳洲特产的一种有袋动物，看起来有点像狗。但从像片来看并非如此。wombat 是夜行性动物，喜欢掘土，并不凶猛。下面是 wombat 的玉容：
+陈崴注 2：作者在文中提到 wombat 是一种澳洲特产的一种有袋动物，看起来有点像狗。但从像片来看并非如此。wombat 是夜行性动物，喜欢掘土，并不凶猛。下面是 wombat 的玉容：〔校注：所据中文版 PDF 第 267 页在此处未附袋熊照片，原文下一段接着谈 dingo。〕
 
-作者也许想成另一种澳洲特产 dingo，那是野生而极似狗的凶猛动作，有攻击性，曾有小孩被这种动物咬死。
+作者也许想成另一种澳洲特产 dingo，那是野生而极似狗的凶猛动物，有攻击性，曾有小孩被这种动物咬死。

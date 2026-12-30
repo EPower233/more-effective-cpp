@@ -18,16 +18,16 @@ template <class T>
 class SmartPtr {
 public:
   SmartPtr(T* realPtr = 0);       // 建立一个灵巧指针
-                                  // 指向dumb pointer所指的
+                                  // 指向普通指针所指的
                                   // 对象。未初始化的指针
                                   // 缺省值为0(null)
   SmartPtr(const SmartPtr& rhs);  // 拷贝一个灵巧指针
   ~SmartPtr();                    // 释放灵巧指针
-  // make an assignment to a smart ptr
+  // 给智能指针赋值
   SmartPtr& operator=(const SmartPtr& rhs);
-  T*        operator->() const;  // dereference一个灵巧指针
+  T*        operator->() const;  // 解引用灵巧指针
                                  // 以访问所指对象的成员
-  T& operator*() const;          // dereference 灵巧指针
+  T& operator*() const;          // 解引用灵巧指针
 private:
   T* pointee;  // 灵巧指针所指的对象
 };
@@ -53,8 +53,8 @@ class Tuple {  // 数据库元组类
 public:
   ...
   void displayEditDialog();  // 显示一个图形对话框，
-                             // 允许用户编辑元组。
-                             // user to edit the tuple
+                             // 让用户在对话框中
+                             // 编辑这个元组。
   bool isValid() const;      // 返回*this是否通过了
 };  // 合法性验证
 // 这个类模板用于在修改T对象时进行日志登记。
@@ -81,7 +81,7 @@ void editTuple(DBPtr<Tuple>& pt) {
 
 ## 灵巧指针的构造、赋值和析构
 
-灵巧指针的的构造通常很简单：找到指向的对象（一般由灵巧指针构造函数的参数给出），让灵巧指针的内部成员 dumb pointer 指向它。如果没有找到对象，把内部指针设为 0 或发出一个错误信号（可以是抛出一个异常）。
+灵巧指针的构造通常很简单：找到指向的对象（一般由灵巧指针构造函数的参数给出），让灵巧指针的内部成员 dumb pointer 指向它。如果没有找到对象，把内部指针设为 0 或发出一个错误信号（可以是抛出一个异常）。
 
 灵巧指针拷贝构造函数、赋值操作符函数和析构函数的实现由于（所指对象的）所有权的问题所以有些复杂。如果一个灵巧指针拥有它指向的对象，当它被释放时必须负责删除这个对象。这里假设灵巧指针指向的对象是动态分配的。这种假设在灵巧指针中是常见的（有关确定这种假设是真实的方法，参见条款 [M27](./item-27.md)）。
 
@@ -252,9 +252,9 @@ T* SmartPtr<T>::operator->() const {
 SmartPtr<TreeNode> ptn;
 ...
 if (ptn == 0)
-...               // error!
-    if (ptn)...   // error!
-    if (!ptn)...  // error!
+...               // 错误！
+    if (ptn)...   // 错误！
+    if (!ptn)...  // 错误！
 ~~~
 
 这是一个严重的限制。
@@ -414,9 +414,9 @@ void processTuple(DBPtr<Tuple>& pt)
 ~~~cpp
 class TupleAccessors {
 public:
-  TupleAccessors(const Tuple* pt);  // pt identifies the
-  ...                               // tuple whose accessors
-};  // we care about
+  TupleAccessors(const Tuple* pt);  // pt 指向一个元组，
+  ...                               // 我们关心哪些用户
+};  // 有权访问它
 ~~~
 
 通常，TupleAccessors 的单参数构造函数也可以作为从 Tuple\*到 TupleAccessors 的类型转换操作符（参见条款 [M5](./item-05.md)）。现在考虑一下用于合并两个 TupleAccessors 对象内信息的函数：
@@ -431,7 +431,7 @@ TupleAccessors merge(const TupleAccessors& ta1, const TupleAccessors& ta2);
 Tuple *pt1, *pt2;
 ...
 merge(pt1, pt2);  // 正确, 两个指针被转换为
-                  // TupleAccessors objects
+                  // TupleAccessors 对象
 ~~~
 
 如果用灵巧指针 `DBPtr<Tuple>` 进行调用，编译就会失败：
@@ -440,7 +440,7 @@ merge(pt1, pt2);  // 正确, 两个指针被转换为
 DBPtr<Tuple> pt1, pt2;
 ...
 merge(pt1, pt2);  // 错误!不能把 pt1 和
-                  // pt2转换称TupleAccessors对象
+                  // pt2 转换成 TupleAccessors 对象
 ~~~
 
 因为从 `DBPtr<Tuple>` 到 TupleAccessors 的转换要调用两次用户定义类型转换（一次从 `DBPtr<Tuple>` 到 Tuple\*，一次从 Tuple\*到 TupleAccessors），编译器不会进行这种序列的转换。
@@ -652,7 +652,7 @@ const SmartPtr<CD> p =  // p 是一个const 灵巧指针
     &goodCD;            // 指向 non-const CD 对象
 ~~~
 
-好像有一个简单的补救方法，就是建立一个指向 cosnt CD 的灵巧指针：
+好像有一个简单的补救方法，就是建立一个指向 const CD 的灵巧指针：
 
 ~~~cpp
 SmartPtr<const CD> p =  // p 是一个 non-const 灵巧指针
@@ -672,7 +672,7 @@ const SmartPtr<const CD> p = &goodCD;  // const 对象
                                        // const 指针
 ~~~
 
-但是美中不足的是，使用 dumb 指针我们能够用 non-const 指针初始化 const 指针，我们也能用指向 non-cosnt 对象的指针初始化指向 const 对象的指针；就像进行赋值一样。例如：
+但是美中不足的是，使用 dumb 指针我们能够用 non-const 指针初始化 const 指针，我们也能用指向 non-const 对象的指针初始化指向 const 对象的指针；就像进行赋值一样。例如：
 
 ~~~cpp
 CD*       pCD      = new CD("Famous Movie Themes");
@@ -716,7 +716,7 @@ class SmartPtr :    // 的灵巧指针
 };
 ~~~
 
-使用这种设计方法，指向 non-const-T 对象的灵巧指针包含一个指向 const-T 的 dumb 指针，指向 const-T 的灵巧指针需要包含一个指向 cosnt-T 的 dumb 指针。最方便的方法是把指向 const-T 的 dumb 指针放在基类里，把指向 non-const-T 的 dumb 指针放在派生类里，然而这样做有些浪费，因为 SmartPtr 对象包含两个 dumb 指针:一个是从 SmartPtrToConst 继承来的，一个是 SmartPtr 自己的。
+使用这种设计方法，指向 non-const-T 对象的灵巧指针包含一个指向 const-T 的 dumb 指针，指向 const-T 的灵巧指针需要包含一个指向 const-T 的 dumb 指针。最方便的方法是把指向 const-T 的 dumb 指针放在基类里，把指向 non-const-T 的 dumb 指针放在派生类里，然而这样做有些浪费，因为 SmartPtr 对象包含两个 dumb 指针:一个是从 SmartPtrToConst 继承来的，一个是 SmartPtr 自己的。
 
 一种在 C 世界里的老式武器可以解决这个问题，这就是 union，它在 `C++` 中同样有用。Union 在 protected 中，所以两个类都可以访问它，它包含两个必须的 dumb 指针类型，`SmartPtrToConst<T>` 对象使用 constPointee 指针，`SmartPtr<T>` 对象使用 pointee 指针。因此我们可以在不分配额外空间的情况下，使用两个不同的指针（参见 Effective `C++` 条款 10 中另外一个例子）这就是 union 美丽的地方。当然两个类的成员函数必须约束它们自己仅仅使用适合的指针。这是使用 union 所冒的风险。
 

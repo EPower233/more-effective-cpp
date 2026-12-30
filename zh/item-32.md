@@ -31,7 +31,7 @@
 ~~~cpp
 class B {
   ...
-};  // no virtual dtor needed
+};  // 不需要虚析构函数
 class D : public B {
   ...
 };
@@ -41,8 +41,8 @@ B* pb = new D;
 然而，当你加入这么一句时，情况就变了：
 
 ~~~cpp
-delete pb;  // NOW you need the virtual
-            // destructor in B
+delete pb;  // 现在 B 的析构函数
+            // 必须是虚函数了
 ~~~
 
 这意味着，用户代码中的一个小变化－－增加了一个 delete 语句－－实际上能导致需要修改 B 的定义。如果这发生了的话，所有 B 的用户都必须重编译。采纳了这个作者的建议的话，一条语句的增加将导致大量代码的重编译和重链接。这绝不是一个高效的设计。
@@ -54,21 +54,21 @@ delete pb;  // NOW you need the virtual
 也就是说，这是没问题的：
 
 ~~~cpp
-class string {  // from the standard C++ library
+class string {  // 来自 C++ 标准库
 public:
   ~string();
 };
 class B {
   ...
-};  // no data members with dtors,
-    // no virtual dtor needed
+};  // 没有带析构函数的数据成员，
+    // 无须使用虚析构函数
 ~~~
 
 但从 B 继承一个新类后，事情就变了：
 
 ~~~cpp
 class D : public B {
-  string name;  // NOW ~B needs to be virtual
+  string name;  // 现在 ~B 必须是虚函数了
 };
 ~~~
 
@@ -100,9 +100,9 @@ class D : public B {
 
 ~~~cpp
 auto_ptr<String> ps(String::makeString("Future tense C++"));
-...  // treat ps as a pointer to
-     // a String object, but don't
-     // worry about deleting it
+...  // 将 ps 当作指向
+     // String 对象的指针使用，
+     // 无须操心如何删除对象
 ~~~
 
 来代替这个：

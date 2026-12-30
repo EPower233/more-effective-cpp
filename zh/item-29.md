@@ -7,9 +7,9 @@
 和大部分看似简单的主意一样，这个动机也有一个曲折而有趣的细节。在其中必须有一个正确实现的引用计数体系。在开始钻研细节前，让我们掌握一些基础。一个好主意是先着眼于我们将可能如何遇到多个对象有相同的值。这儿有一个：
 
 ~~~cpp
-class String {  // the standard string type may
-public:         // employ the techniques in this
-                // Item, but that is not required
+class String {  // 标准的 string 类型
+public:         // 可以采用本条款介绍的技术，
+                // 但并非必须如此
   String(const char* value = "");
   String& operator=(const String& rhs);
   ...
@@ -25,11 +25,11 @@ a = b = c = d = e = "Hello";
 
 ~~~cpp
 String& String::operator=(const String& rhs) {
-  if (this == &rhs) return *this;  // see Item E17
+  if (this == &rhs) return *this;  // 参见条款 E17
   delete[] data;
   data = new char[strlen(rhs.data) + 1];
   strcpy(data, rhs.data);
-  return *this;  // see Item E15
+  return *this;  // 参见条款 E15
 }
 ~~~
 
@@ -72,14 +72,14 @@ String& String::operator=(const String& rhs) {
 ~~~cpp
 class String {
 public:
-  ...  // the usual String member
-       // functions go here
+  ...  // 这里放 String 类
+       // 通常具有的成员函数
 private:
   struct StringValue {
     ...
-  };                   // holds a reference count
-                       // and a string value
-  StringValue* value;  // value of this String
+  };                   // 保存引用计数
+                       // 和字符串的值
+  StringValue* value;  // 这个 String 对象的值
 };
 ~~~
 
@@ -212,22 +212,22 @@ public:
 当用户写下这样的代码：
 
 ~~~cpp
-s1 = s2;  // s1 and s2 are both String objects
+s1 = s2;  // s1 和 s2 都是 String 对象
 ~~~
 
 其结果应该是 s1 和 s2 指向相同的 StringValue 对象。对象的引用计数应该在赋值时被增加。并且，s1 原来指向的 StringValue 对象的引用计数应该减少，因为 s1 不再具有这个值了。如果 s1 是拥有原来的值的唯一对象，这个值应该被销毁。在 `C++` 中，其实现看起来是这样的：
 
 ~~~cpp
 String& String::operator=(const String& rhs) {
-  if (value == rhs.value) {  // do nothing if the values
-    return *this;            // are already the same; this
-  }  // subsumes the usual test of
-  // this against &rhs (see Item E17)
-  if (--value->refCount == 0) {  // destroy *this's value if
-    delete value;                // no one else is using it
+  if (value == rhs.value) {  // 如果已经共享同一个值，
+    return *this;            // 就什么也不做。这个判断
+  }  // 也涵盖了通常将 this 与 &rhs
+  // 相比较的自赋值检查（见条款 E17）。
+  if (--value->refCount == 0) {  // 如果没有别的对象在使用，
+    delete value;                // 就销毁 *this 原来的值
   }
-  value = rhs.value;  // have *this share rhs's
-  ++value->refCount;  // value
+  value = rhs.value;  // 让 *this 与 rhs
+  ++value->refCount;  // 共享同一个值
   return *this;
 }
 ~~~
@@ -239,8 +239,8 @@ String& String::operator=(const String& rhs) {
 ~~~cpp
 class String {
 public:
-  const char& operator[](int index) const;  // for const Strings
-  char&       operator[](int index);        // for non-const Strings
+  const char& operator[](int index) const;  // 用于 const String 对象
+  char&       operator[](int index);        // 用于非 const String 对象
   ...
 };
 ~~~
@@ -260,8 +260,8 @@ const char& String::operator[](int index) const {
 ~~~cpp
 String s;
 ...
-cout << s[3];  // this is a read
-s[5] = 'x';    // this is a write
+cout << s[3];  // 这是读操作
+s[5] = 'x';    // 这是写操作
 ~~~
 
 我们希望以不同的方式处理读和写。简单的读操作，可以用与 const 的 `operator[]`类似的方式实现，而写操作必须用完全不同的方式来实现。
@@ -272,17 +272,17 @@ s[5] = 'x';    // this is a write
 
 ~~~cpp
 char& String::operator[](int index) {
-  // if we're sharing a value with other String objects,
-  // break off a separate copy of the value for ourselves
+  // 如果还在和其他 String 对象共享同一个值，
+  // 就为自己复制一份，单独使用
   if (value->refCount > 1) {
-    --value->refCount;                 // decrement current value's
-                                       // refCount, because we won't
-                                       // be using that value any more
-    value =                            // make a copy of the
-        new StringValue(value->data);  // value for ourselves
+    --value->refCount;                 // 将当前值的引用计数
+                                       // refCount 减一，
+                                       // 因为我们不再使用这个值
+    value =                            // 为自己复制一份
+        new StringValue(value->data);  // 当前的值
   }
-  // return a reference to a character inside our
-  // unshared StringValue object
+  // 返回一个字符的引用，该字符位于
+  // 我们独占的 StringValue 对象中
   return value->data[index];
 }
 ~~~
@@ -323,7 +323,7 @@ String 的拷贝构造函数使得 s2 共享 s1 的 StringValue 对象，所以�
 下面这样的语句将有不受欢迎的结果：
 
 ~~~cpp
-*p = 'x';  // modifies both s1 and s2!
+*p = 'x';  // 同时修改了 s1 和 s2！
 ~~~
 
 String 的拷贝构造函数没有办法检测这样的问题，因为它不知道指向 s1 拥有的 StringValue 对象的指针的存在。并且，这个问题不局限于指针：它同样存在于有人保存了一个 String 的非 const `operator[]`的返回值的引用的情况下。
@@ -341,7 +341,7 @@ class String {
 private:
   struct StringValue {
     int   refCount;
-    bool  shareable;  // add this
+    bool  shareable;  // 新增这一行
     char* data;
     StringValue(const char* initValue);
     ~StringValue();
@@ -350,7 +350,7 @@ private:
 };
 String::StringValue::StringValue(const char* initValue)
     : refCount(1),
-      shareable(true)  // add this
+      shareable(true)  // 新增这一行
 {
   data = new char[strlen(initValue) + 1];
   strcpy(data, initValue);
@@ -381,7 +381,7 @@ char& String::operator[](int index) {
     --value->refCount;
     value = new StringValue(value->data);
   }
-  value->shareable = false;  // add this
+  value->shareable = false;  // 新增这一行
   return value->data[index];
 }
 ~~~
@@ -415,9 +415,9 @@ private:
 };
 ~~~
 
-RCObjcet 可以被构造（作为派生类的基类部分）和析构；可以有新的引用加在上面以及移除当前引用；其可共享性可以被查询以及被禁止；它们可以报告当前是否被共享了。这就是它所提供的功能。对于想有引用计数的类，这确实就是我们所期望它们完成的东西。注意虚析构函数，它明确表明这个类是被设计了作基类使用的（见 Item E14）。同时要注意这个析构函数是纯虚的，它明确表明这个类只能作基类使用。
+RCObject 可以被构造（作为派生类的基类部分）和析构；可以有新的引用加在上面以及移除当前引用；其可共享性可以被查询以及被禁止；它们可以报告当前是否被共享了。这就是它所提供的功能。对于想有引用计数的类，这确实就是我们所期望它们完成的东西。注意虚析构函数，它明确表明这个类是被设计了作基类使用的（见 Item E14）。同时要注意这个析构函数是纯虚的，它明确表明这个类只能作基类使用。
 
-RCOject 的实现代码：
+RCObject 的实现代码：
 
 ~~~cpp
 RCObject::RCObject() : refCount(0), shareable(true) {}
@@ -425,11 +425,11 @@ RCObject::RCObject(const RCObject&) : refCount(0), shareable(true) {}
 RCObject& RCObject::operator=(const RCObject&) {
   return *this;
 }
-RCObject::~RCObject() {}  // virtual dtors must always
-                          // be implemented, even if
-                          // they are pure virtual
-                          // and do nothing (see also
-                          // Item M33 and Item E14)
+RCObject::~RCObject() {}  // 虚析构函数总要有定义，
+                          // 即使它是纯虚函数，
+                          // 而且什么也不做，
+                          // 也不例外（另见条款
+                          // M33 和 E14）。
 void RCObject::addReference() {
   ++refCount;
 }
@@ -456,8 +456,8 @@ RCObject 的赋值运算看起来完全出乎意料：它没有做任何事情�
 不过，可以想象，一些还没有写出来的类在将来某天可能从 RCObject 派生出来，并希望允许被引用计数的值被赋值（见 Item [M23](./item-23.md) 和 Item E16）。如果这样的话，RCObject 的赋值操作应该做正确的事情，而这个正确的事情就是什么都不做。想清楚了吗？假设我们希望允许在 StringValue 对象间赋值。对于给定的 StringValue 对象 sv1 和 sv2，在赋值过程中，它们的引用计数值上发生什么？
 
 ~~~cpp
-sv1 = sv2;  // how are sv1's and sv2's reference
-            // counts affected?
+sv1 = sv2;  // sv1 和 sv2 的引用计数
+            // 会受到什么影响？
 ~~~
 
 在赋值之前，已经有一定数目的 String 对象指向 sv1。这个值在赋值过程中没有被改变，因为只是 sv1 的值被改变了。同样的，一定数目的 String 对象在赋值之前指向前 v2，在赋值后，同样数目的对象指向 sv2。sv2 的引用计数同样没有改变。当 RCObject 在赋值过程中被涉及时，指向它的对象的数目没有受影响，因此 `RCObject::operator`=不应该改变引用计数值。上面的实现是正确的。违反直觉？可能吧，但它是正确的。
@@ -503,7 +503,7 @@ private:
   struct StringValue : public RCObject {
     ...
   };
-  StringValue* value;  // value of this String
+  StringValue* value;  // 这个 String 对象的值
   ...
 };
 ~~~
@@ -515,9 +515,9 @@ private:
 这儿是供引用计数对象使用的灵巧指针模板：
 
 ~~~cpp
-// template class for smart pointers-to-T objects. T must
-// support the RCObject interface, typically by inheriting
-// from RCObject
+// 指向 T 对象的智能指针类模板。
+// T 必须支持 RCObject 的接口，
+// 通常通过继承 RCObject 来实现。
 template <class T>
 class RCPtr {
 public:
@@ -525,12 +525,12 @@ public:
   RCPtr(const RCPtr& rhs);
   ~RCPtr();
   RCPtr& operator=(const RCPtr& rhs);
-  T*     operator->() const;  // see Item 28
-  T&     operator*() const;   // see Item 28
+  T*     operator->() const;  // 见条款 M28
+  T&     operator*() const;   // 见条款 M28
 private:
-  T* pointee;   // dumb pointer this
-                // object is emulating
-  void init();  // common initialization
+  T* pointee;   // 这个对象所模拟的
+                // 普通指针
+  void init();  // 共用的初始化操作
 };
 ~~~
 
@@ -549,14 +549,14 @@ RCPtr<T>::RCPtr(const RCPtr& rhs) : pointee(rhs.pointee) {
 }
 template <class T>
 void RCPtr<T>::init() {
-  if (pointee == 0) {  // if the dumb pointer is
-    return;            // null, so is the smart one
+  if (pointee == 0) {  // 如果普通指针为空，
+    return;            // 智能指针也为空
   }
-  if (pointee->isShareable() == false) {  // if the value
-    pointee = new T(*pointee);            // isn't shareable,
-  }  // copy it
-  pointee->addReference();  // note that there is now a
-}  // new reference to the value
+  if (pointee->isShareable() == false) {  // 如果这个值
+    pointee = new T(*pointee);            // 不能共享，
+  }  // 就复制一份
+  pointee->addReference();  // 记下这个值
+}  // 又多了一个引用
 ~~~
 
 将相同的代码移入诸如 init 这样的一个独立函数是很值得效仿的，但它现在暗淡无光，因为在此处，这个函数的行为不正确。
@@ -606,9 +606,9 @@ private:
 我们可以生成一个 String，包容的 `RCPtr<StringValue>` 指向一个 SpecialStringValue 对象。这时，我们希望 init 的这句：
 
 ~~~cpp
-pointee = new T(*pointee);  // T is StringValue, but
-                            // pointee really points to
-                            // a SpecialStringValue
+pointee = new T(*pointee);  // T 是 StringValue，
+                            // 但 pointee 实际指向
+                            // 一个 SpecialStringValue 对象
 ~~~
 
 调用的是 SpecialStringValue 的拷贝构造函数，而不是 StringValue 的拷贝构造函数。我们可以提供使用虚拷贝构造函数（见 Item [M25](./item-25.md)）来实现这一点。对于我们的 String 类，我们不期望从 StringValue 派生子类，所以我们忽略这个问题。
@@ -618,15 +618,15 @@ pointee = new T(*pointee);  // T is StringValue, but
 ~~~cpp
 template <class T>
 RCPtr<T>& RCPtr<T>::operator=(const RCPtr& rhs) {
-  if (pointee != rhs.pointee) {  // skip assignments
-                                 // where the value
-                                 // doesn't change
+  if (pointee != rhs.pointee) {  // 如果赋值不会
+                                 // 改变当前的值，
+                                 // 就跳过赋值操作
     if (pointee) {
-      pointee->removeReference();  // remove reference to
-    }  // current value
-    pointee = rhs.pointee;  // point to new value
-    init();                 // if possible, share it
-  }  // else make own copy
+      pointee->removeReference();  // 解除对当前值
+    }  // 的引用
+    pointee = rhs.pointee;  // 指向新值
+    init();                 // 能共享就共享，
+  }  // 否则自己复制一份
   return *this;
 }
 ~~~
@@ -670,9 +670,9 @@ T& RCPtr<T>::operator*() const {
 类的定义是：
 
 ~~~cpp
-template <class T>  // template class for smart
-class RCPtr {       // pointers-to-T objects; T
-public:             // must inherit from RCObject
+template <class T>  // 指向 T 对象的
+class RCPtr {       // 智能指针类模板。
+public:             // T 必须继承 RCObject。
   RCPtr(T* realPtr = 0);
   RCPtr(const RCPtr& rhs);
   ~RCPtr();
@@ -684,8 +684,8 @@ private:
   T*   pointee;
   void init();
 };
-class RCObject {  // base class for reference-
-public:           // counted objects
+class RCObject {  // 采用引用计数的
+public:           // 对象的基类
   void addReference();
   void removeReference();
   void markUnshareable();
@@ -702,14 +702,14 @@ private:
   int  refCount;
   bool shareable;
 };
-class String {  // class to be used by
-public:         // application developers
+class String {  // 供应用程序
+public:         // 开发者使用的类
   String(const char* value = "");
   const char& operator[](int index) const;
   char&       operator[](int index);
 
 private:
-  // class representing string values
+  // 表示字符串值的类
   struct StringValue : public RCObject {
     char* data;
     StringValue(const char* initValue);
@@ -845,7 +845,7 @@ char& String::operator[](int index) {
 
 </div>
 
-我们现在可以应用这句格言：计算机科学中的绝大部分问题都可以通过增加一个中间层次来解决。我们增加一个新类 CountHolder 以处理引用计数，它从 RCObject 继承。我们让 CountHolder 包含一个指针指向 Widget。然后用等价的灵巧指针 RCIPter 模板替代 RCPtr 模板，它知道 CountHolder 类的存在。（名字中的“i”表示间接“indirect”。）修改后的设计为：
+我们现在可以应用这句格言：计算机科学中的绝大部分问题都可以通过增加一个中间层次来解决。我们增加一个新类 CountHolder 以处理引用计数，它从 RCObject 继承。我们让 CountHolder 包含一个指针指向 Widget。然后用等价的灵巧指针 RCIPtr 模板替代 RCPtr 模板，它知道 CountHolder 类的存在。（名字中的“i”表示间接“indirect”。）修改后的设计为：
 
 <div id="fig-zh-item-29-fig-393" class="book-figure">
 
@@ -863,10 +863,10 @@ public:
   RCIPtr(const RCIPtr& rhs);
   ~RCIPtr();
   RCIPtr&  operator=(const RCIPtr& rhs);
-  const T* operator->() const;  // see below for an
-  T*       operator->();        // explanation of why
-  const T& operator*() const;   // these functions are
-  T&       operator*();         // declared this way
+  const T* operator->() const;  // 下文将说明
+  T*       operator->();        // 为什么要
+  const T& operator*() const;   // 以这种方式
+  T&       operator*();         // 声明这些函数
 private:
   struct CountHolder : public RCObject {
     ~CountHolder() { delete pointee; }
@@ -874,7 +874,7 @@ private:
   };
   CountHolder* counter;
   void         init();
-  void         makeCopy();  // see below
+  void         makeCopy();  // 见下文
 };
 template <class T>
 void RCIPtr<T>::init() {
@@ -907,9 +907,9 @@ RCIPtr<T>& RCIPtr<T>::operator=(const RCIPtr& rhs) {
   }
   return *this;
 }
-template <class T>          // implement the copy
-void RCIPtr<T>::makeCopy()  // part of copy-on-
-{                           // write (COW)
+template <class T>          // 实现写时拷贝
+void RCIPtr<T>::makeCopy()  // （COW）中的
+{                           // 拷贝操作
   if (counter->isShared()) {
     T* oldValue = counter->pointee;
     counter->removeReference();
@@ -918,31 +918,31 @@ void RCIPtr<T>::makeCopy()  // part of copy-on-
     counter->addReference();
   }
 }
-template <class T>                      // const access;
-const T* RCIPtr<T>::operator->() const  // no COW needed
+template <class T>                      // 只读访问，
+const T* RCIPtr<T>::operator->() const  // 无须写时拷贝
 {
   return counter->pointee;
 }
-template <class T>          // non-const
-T* RCIPtr<T>::operator->()  // access; COW
+template <class T>          // 通过非 const 版本
+T* RCIPtr<T>::operator->()  // 访问，
 {
   makeCopy();
   return counter->pointee;
-}                                      // needed
-template <class T>                     // const access;
-const T& RCIPtr<T>::operator*() const  // no COW needed
+}                                      // 需要写时拷贝
+template <class T>                     // 只读访问，
+const T& RCIPtr<T>::operator*() const  // 无须写时拷贝
 {
   return *(counter->pointee);
 }
-template <class T>         // non-const
-T& RCIPtr<T>::operator*()  // access; do the
+template <class T>         // 通过非 const 版本
+T& RCIPtr<T>::operator*()  // 访问，
 {
   makeCopy();
   return *(counter->pointee);
-}  // COW thing
+}  // 执行写时拷贝
 ~~~
 
-RCIPtr 与 RCPtr 只两处不同。第一，RCPtr 对象直接指向值对象，而 RCIptr 对象通过中间层的 CountHolder 对象指向值对象。第二，RCIPtr 重载了 `operator->` 和 `operator*`，当有对被指向的对象的非 const 的操作时，写时拷贝自动被执行。
+RCIPtr 与 RCPtr 只两处不同。第一，RCPtr 对象直接指向值对象，而 RCIPtr 对象通过中间层的 CountHolder 对象指向值对象。第二，RCIPtr 重载了 `operator->` 和 `operator*`，当有对被指向的对象的非 const 的操作时，写时拷贝自动被执行。
 
 有了 RCIPtr，很容易实现 RCWidget，因为 RCWidget 的每个函数都是将调用传递给 RCIPtr 以操作 Widget 对象。举个例子，如果 Widget 是这样的：
 

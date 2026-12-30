@@ -68,7 +68,7 @@ void processAdoptions(istream& dataSource) {
 
 但是你必须用 try 和 catch 对你的代码进行小改动。更重要的是你必须写双份清除代码，一个为正常的运行准备，一个为异常发生时准备。在这种情况下，必须写两个 delete 代码。象其它重复代码一样，这种代码写起来令人心烦又难于维护，而且它看上去好像存在着问题。不论我们是让 processAdoptions 正常返回还是抛出异常，我们都需要删除 pa，所以为什么我们必须要在多个地方编写删除代码呢？
 
-（WQ 加注，VC＋＋支持 try…catch…final 结构的 SEH。）
+（WQ 加注，VC++支持 try…catch…final 结构的 SEH。）
 
 我们可以把总被执行的清除代码放入 processAdoptions 函数内的局部对象的析构函数里，这样可以避免重复书写清除代码。因为当函数返回时局部对象总是被释放，无论函数是如何退出的。（仅有一种例外就是当你调用 longjmp 时。Longjmp 的这个缺点是 `C++` 率先支持异常处理的主要原因）
 
@@ -83,7 +83,7 @@ public:
   auto_ptr(T* p = 0) : ptr(p) {}  // 保存ptr，指向对象
   ~auto_ptr() { delete ptr; }     // 删除ptr指向的对象
 private:
-  T* ptr;  // raw ptr to object
+  T* ptr;  // 指向对象的原始指针
 };
 ~~~
 
@@ -124,7 +124,7 @@ class WindowHandle {
 public:
   WindowHandle(WINDOW_HANDLE handle) : w(handle) {}
   ~WindowHandle() { destroyWindow(w); }
-  operator WINDOW_HANDLE() { return w; }  // see below
+  operator WINDOW_HANDLE() { return w; }  // 见下文
 private:
   WINDOW_HANDLE w;
   // 下面的函数被声明为私有，防止建立多个WINDOW_HANDLE拷贝

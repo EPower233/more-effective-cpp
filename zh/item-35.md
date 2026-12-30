@@ -89,27 +89,27 @@ int* find(int* begin, int* end, int value) {
 ~~~cpp
 int values[50];
 ...
-int* firstFive = find(values,       // search the range
-                      values + 50,  // values[0] - values[49]
-                      5);           // for the value 5
-if (firstFive != values + 50) {     // did the search succeed?
-  ...                               // yes
+int* firstFive = find(values,       // 在 values[0] 到
+                      values + 50,  // values[49] 范围内
+                      5);           // 查找值 5
+if (firstFive != values + 50) {     // 查找成功了吗？
+  ...                               // 是的
 } else {
-  ...  // no, the search failed
+  ...  // 没有，查找失败
 }
 ~~~
 
 你也可以只搜索数组的一部分：
 
 ~~~cpp
-int* firstFive = find(values,       // search the range
-                      values + 10,  // values[0] - values[9]
-                      5);           // for the value 5
+int* firstFive = find(values,       // 在 values[0] 到
+                      values + 10,  // values[9] 范围内
+                      5);           // 查找值 5
 int  age       = 36;
 ...
-int* firstValue = find(values + 10,  // search the range
-                       values + 20,  // values[10] - values[19]
-                       age);         // for the value in age
+int* firstValue = find(values + 10,  // 在 values[10] 到
+                       values + 20,  // values[19] 范围内
+                       age);         // 查找 age 的值
 ~~~
 
 `find()`函数内部并没有限制它只能对 int 型数组操作，所以它可以实际上是一个模板：
@@ -143,10 +143,10 @@ Iterator find(Iterator begin, Iterator end, const T& value) {
 STL 中的包容器有 bitset、vector、list、deque、queue、priority-queue、stack、set 和 map，你可以在其中任一类型上使用 `find()`，例如：
 
 ~~~cpp
-list<char> charList;  // create STL list object
-                      // for holding chars
+list<char> charList;  // 创建一个 STL list 对象，
+                      // 用来存放 char 型元素
 ...
-// find the first occurrence of 'x' in charList
+// 在 charList 中查找第一次出现的 'x'
 list<char>::iterator it = find(charList.begin(), charList.end(), 'x');
 ~~~
 
@@ -161,8 +161,8 @@ list<char>::iterator it = find(charList.begin(), charList.end(), 'x');
 ~~~cpp
 int values[50];
 ...
-int* firstFive = find(values, values + 50, 5);  // fine, calls
-                                                // STL find
+int* firstFive = find(values, values + 50, 5);  // 正确，调用的是
+                                                // STL 的 find
 ~~~
 
 STL 其实非常简单。它只是收集了遵从同样规则的类模板和函数模板。STL 的类提供如同 `begin()`和 `end()`这样的函数，这些函数返回类型定义在此类内的选择子对象。STL 的算法函数使用选择子对象操作这些类。STL 的选择子类似于指针。这就是 STL 的全部。它没有庞大的继承层次，也没有虚函数。只是影响类模板和函数模板，及它们所遵守的规则。

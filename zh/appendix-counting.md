@@ -16,9 +16,9 @@ instantiated：具现化。「针对一个 template，具体实现出一份实�
 
 instance： 实体。「案例」是绝对错误的译法。
 
-parameter： 叁数。或称型式叁数，形叁。
+parameter： 参数。或称型式参数，形参。
 
-argument： 引数。或称实质叁数，实叁。
+argument： 引数。或称实质参数，实参。
 
 至於 class, object, data member, member function, constructor, destructor,
 
@@ -64,7 +64,7 @@ size_t Widget::count = 0;
 ~~~cpp
 class ABCD {
   ...
-};                   // ABCD = "A Big Complex Datatype"
+};                   // ABCD 表示大型复杂资料型别（A Big Complex Datatype）
 ABCD* p = new ABCD;  // 这是一个 new 运算式
 ~~~
 
@@ -368,7 +368,7 @@ data member」时，继承是比较好的选择，因为它允许更紧密的物
 
 甚至在同一个应用程式或程式库的不同地点使用不同的策略。
 
-## 注解与叁考资料
+## 注解与参考资料
 
 \[1\] James O. Coplien. "The Column Without a Name: A Curiously Recurring Template Pattern," `C++` Report, February 1995.
 
@@ -400,7 +400,7 @@ Scott Meyers 是畅销书籍 Effective `C++` 第二版和 More Effective `C++` �
 
 ## sidebar : Placement new 与 placement delete
 
-malloc( ) 在 `C++` 中的对等物是 operator new，free( ) 在 `C++` 中的对等物则是 operator delete。和 malloc( ) 及 free( ) 不同的是是，operator new 和 operator delete 都可以被重载，重载後的版本可接受与母版不同个数、不同型别的叁数。这对 operator new 来说一向正确，但直到最近，才对 operator delete 也成立。
+malloc( ) 在 `C++` 中的对等物是 operator new，free( ) 在 `C++` 中的对等物则是 operator delete。和 malloc( ) 及 free( ) 不同的是是，operator new 和 operator delete 都可以被重载，重载後的版本可接受与母版不同个数、不同型别的参数。这对 operator new 来说一向正确，但直到最近，才对 operator delete 也成立。
 
 operator new 的正常标记（signature）是：
 
@@ -408,7 +408,7 @@ operator new 的正常标记（signature）是：
 void* operator new(size_t) throw(std::bad_alloc);
 ~~~
 
-（从现在起，为了简化，我将刻意忽略 exception specifications（译注：就是上述的 throw (`std::bad_alloc`)），因为它们和我目前要说的重点没有什麽密切关系。）operator new 的重载版本只能增加新叁数，所以一个 operator new 重载版本可能长这个样子：
+（从现在起，为了简化，我将刻意忽略 exception specifications（译注：就是上述的 throw (`std::bad_alloc`)），因为它们和我目前要说的重点没有什麽密切关系。）operator new 的重载版本只能增加新参数，所以一个 operator new 重载版本可能长这个样子：
 
 ~~~cpp
 void* operator new(size_t, void* whereToPutObject) {
@@ -418,9 +418,9 @@ void* operator new(size_t, void* whereToPutObject) {
 
 这个特殊版本的 operator new 接受一个额外的 void\* 引数，指出此函式应该回传什麽指标。由於这个特殊形式在 `C++` 标准程式库中是如此常见而有用（宣告於表头档 &lt;new&gt;），因而有了一个属於自己的名称："placement new"。这个名称表现出其目的：允许程序员指出「一个 object 应该诞生於记忆体何处」。
 
-随着时间过去，任何「要求额外引数」的 operator new 版本，也都渐渐采用 placement new 这个术语。事实上这个术语已经被铭记於 `C++` 标准规格中。因此，当 `C++` 程序员谈到所谓的 placement new 函式，他们所谈的可能是上述那个「需要额外一个 void\* 叁数，用以指出物件置於何处」的版本，但也可能是指那些「所需引数比单一而必要之 size\_t 引数更多」的任何 operator new 版本，包括上述函式，也包括其他「引数更多」的 operator new 函式。
+随着时间过去，任何「要求额外引数」的 operator new 版本，也都渐渐采用 placement new 这个术语。事实上这个术语已经被铭记於 `C++` 标准规格中。因此，当 `C++` 程序员谈到所谓的 placement new 函式，他们所谈的可能是上述那个「需要额外一个 void\* 参数，用以指出物件置於何处」的版本，但也可能是指那些「所需引数比单一而必要之 size\_t 引数更多」的任何 operator new 版本，包括上述函式，也包括其他「引数更多」的 operator new 函式。
 
-换句话说，当我们把焦点集中在记忆体配置时，"placement new" 意味「operator new 的某个版本，接受额外引数」。这个术语在其他场合可能有其他意义，但我们不需继续深入，所以，到此为止。如果你需要更多细节，请叁考本文最後所列的叁考读物。
+换句话说，当我们把焦点集中在记忆体配置时，"placement new" 意味「operator new 的某个版本，接受额外引数」。这个术语在其他场合可能有其他意义，但我们不需继续深入，所以，到此为止。如果你需要更多细节，请参考本文最後所列的参考读物。
 
 和 placement new 类似，术语 "placement delete" 意味「operator delete 的某个版本，接受额外引数」。operator delete 的「正常」标记如下：
 
@@ -450,11 +450,11 @@ ABCD* p = new (objectBuffer) ABCD;  // 在一个静态缓冲区中产生一个 A
 
 很显然，operator delete 所采取的行动（用以回复其对应之 operator new 的行为）必须视配置记忆体时所采用的 operator new 版本而定。
 
-为了让程式员有机会指示「如何回复某个特殊版本之 operator new 的行为」，`C++` 标准委员会扩展了 `C++`，允许 operator delete 也能够被多载化。当 heap object 的 constructor 丢出一个异常，整个游戏便改走另一条路，呼叫起特殊的 operator delete 版本，此一版本带有额外叁数型别，这些型别将对应於先前被唤起之 operator new 版本。
+为了让程式员有机会指示「如何回复某个特殊版本之 operator new 的行为」，`C++` 标准委员会扩展了 `C++`，允许 operator delete 也能够被多载化。当 heap object 的 constructor 丢出一个异常，整个游戏便改走另一条路，呼叫起特殊的 operator delete 版本，此一版本带有额外参数型别，这些型别将对应於先前被唤起之 operator new 版本。
 
-如果没有任何一个版本的 placement delete 的额外叁数能够对应於「被唤起之 placement new 的额外叁数」，那麽，就不会有任何 operator delete 被唤起。於是，operator new 的行为所带来的影响就无法被抹除。对於那些「placement 版」的 operator new，这没问题，因为它们并不真正配置记忆体。然而，一般而言，如果你产生一个自定的「placement 版」的 operator new，你也应该产生一个对应的自定的「placement 版」operator delete。啊呀，大部份编译器都还没有支援 placement delete。这种编译器所产生出来的程式码，使你几乎总得蒙受一个记忆体漏洞（memory leak）。如果在 heap object 建构期间有一个异常被丢出，因为不会有任何人企图释放 constructor 被唤起之前被配置的记忆体。
+如果没有任何一个版本的 placement delete 的额外参数能够对应於「被唤起之 placement new 的额外参数」，那麽，就不会有任何 operator delete 被唤起。於是，operator new 的行为所带来的影响就无法被抹除。对於那些「placement 版」的 operator new，这没问题，因为它们并不真正配置记忆体。然而，一般而言，如果你产生一个自定的「placement 版」的 operator new，你也应该产生一个对应的自定的「placement 版」operator delete。啊呀，大部份编译器都还没有支援 placement delete。这种编译器所产生出来的程式码，使你几乎总得蒙受一个记忆体漏洞（memory leak）。如果在 heap object 建构期间有一个异常被丢出，因为不会有任何人企图释放 constructor 被唤起之前被配置的记忆体。
 
-译注：根据我的测试，GNU `C++` 2.9, Borland `C++`Builder 40, Microsoft Visual `C++` 6.0 三家编译器都已经支援 placement 版本的 operator delete。其中以 Visual `C++` 最为体贴，当「没有任何一个版本的 placement delete 的额外叁数能够对应於被唤起之 placement new 的额外叁数」时，Visual `C++` 会给你一个警告讯息：
+译注：根据我的测试，GNU `C++` 2.9, Borland `C++`Builder 40, Microsoft Visual `C++` 6.0 三家编译器都已经支援 placement 版本的 operator delete。其中以 Visual `C++` 最为体贴，当「没有任何一个版本的 placement delete 的额外参数能够对应於被唤起之 placement new 的额外参数」时，Visual `C++` 会给你一个警告讯息：
 
 ~~~cpp
 no matching                                          operator delete found;

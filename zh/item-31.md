@@ -49,7 +49,7 @@ void checkForCollision(GameObject& object1, GameObject& object2) {
 }
 ~~~
 
-问题来了。当你调用 `processCollision()`时，你知道 object1 和 object2 正好相撞，并且你知道发生的结果将取决于 object1 和 object2 的真实类型，但你并不知道其真实类型；你所知道的就只有它们是 GameObject 对象。如果碰撞的处理过程只取决于 object1 的动态类型 ， 你可以将 `processCollision()` 设为虚函数 ， 并调用 object1.processColliion(object2)。如果只取决于 object2 的动态类型，也可以同样处理。但现在，取决于两个对象的动态类型。虚函数体系只能作用在一个对象身上，它不足以解决问题。
+问题来了。当你调用 `processCollision()`时，你知道 object1 和 object2 正好相撞，并且你知道发生的结果将取决于 object1 和 object2 的真实类型，但你并不知道其真实类型；你所知道的就只有它们是 GameObject 对象。如果碰撞的处理过程只取决于 object1 的动态类型 ， 你可以将 `processCollision()` 设为虚函数 ， 并调用 object1.processCollision(object2)。如果只取决于 object2 的动态类型，也可以同样处理。但现在，取决于两个对象的动态类型。虚函数体系只能作用在一个对象身上，它不足以解决问题。
 
 你需要的是一种作用在多个对象上的虚函数。`C++` 没有提供这样的函数。可是，你必须要实现上面的要求。现在怎么办呢？
 
@@ -79,8 +79,8 @@ public:
 实现二重调度的最常见方法就是和虚函数体系格格不入的 if...then...else 链。在这种刺眼的体系下，我们首先是发现 otherObject 的真实类型，然后测试所有的可能：
 
 ~~~cpp
-// if we collide with an object of unknown type, we
-// throw an exception of this type:
+// 如果碰撞对象的类型未知，
+// 就抛出这种类型的异常
 class CollisionWithUnknownObject {
 public:
   CollisionWithUnknownObject(GameObject& whatWeHit);
@@ -118,7 +118,7 @@ void SpaceShip::collide(GameObject& otherObject) {
 其实有一个方法可以将用 RTTI 实现二重调度固有风险降到最低的，不过在此之前让我们看一下怎么只用虚函数来解决二重调度问题。这个方法和 RTTI 方法有这同样的基本构架。collide 函数被申明为虚，并被所有派生类重定义，此外，它还被每个类重载，每个重载处理一个派生类型：
 
 ~~~cpp
-class SpaceShip;  // forward declarations
+class SpaceShip;  // 前置声明
 class SpaceStation;
 class Asteroid;
 class GameObject {
@@ -147,7 +147,7 @@ void SpaceShip::collide(GameObject& otherObject) {
 }
 ~~~
 
-粗一看，它象依据参数的顺序进行循环调用，也就是开始的 otherObject 变成了调用成员函数的对象，而\*this 成了它的参数。但再仔细看一下啦，它不是循环调用。你知道的，编译器根据参数的静态类型决定调那一组函数中的哪一个。在这儿，有四个不同的 collide 函数可以被调用，但根据\*this 的静态类型来选中其中一个。现在的静态类型是什么？因为是在 SpaceShip 的成员函数中，所以\*this 肯定是 SpaceShip 类型。调用的将是接受 SpaceShip 参数的 collide 函数，而不是带 GameOjbect 类型参数的 collide 函数。
+粗一看，它象依据参数的顺序进行循环调用，也就是开始的 otherObject 变成了调用成员函数的对象，而\*this 成了它的参数。但再仔细看一下啦，它不是循环调用。你知道的，编译器根据参数的静态类型决定调那一组函数中的哪一个。在这儿，有四个不同的 collide 函数可以被调用，但根据\*this 的静态类型来选中其中一个。现在的静态类型是什么？因为是在 SpaceShip 的成员函数中，所以\*this 肯定是 SpaceShip 类型。调用的将是接受 SpaceShip 参数的 collide 函数，而不是带 GameObject 类型参数的 collide 函数。
 
 所有的 collide 函数都是虚函数，所以在 `SpaceShip::collide` 中调用的是 otherObject 真实类型中实现的 collide 版本。在这个版本中，两个对象的真实类型都是知道的，左边的是\*this（实现这个函数的类的类型），右边对象的真实类型是 SpaceShip（申明的形参类型）。
 
@@ -167,7 +167,7 @@ void SpaceShip::collide(Asteroid& otherObject) {
 
 你看到了，一点都不混乱，也不麻烦，没有 RTTI，也不需要为意料之外的对象类型抛异常。不会有意料之外的类型的，这就是使用虚函数的好处。实际上，如果没有那个致命缺陷的话，它就是实现二重调度问题的完美解决方案。
 
-这个缺陷是，和前面看到的 RTTI 方法一样：每个类都必须知道它的同胞类。当增加新类时，所有的代码都必须更新。不过，更新方法和前面不一样。确实，没有 if...then...else 需要修改，但通常是更差：每个类都需要增加一个新的虚函数。就本例而言，如果你决定增加一个新类 Satellite（继承于 GameObjcet），你必须为每个现存类增加一个 collide 函数。
+这个缺陷是，和前面看到的 RTTI 方法一样：每个类都必须知道它的同胞类。当增加新类时，所有的代码都必须更新。不过，更新方法和前面不一样。确实，没有 if...then...else 需要修改，但通常是更差：每个类都需要增加一个新的虚函数。就本例而言，如果你决定增加一个新类 Satellite（继承于 GameObject），你必须为每个现存类增加一个 collide 函数。
 
 修改现存类经常是你做不到的。比如，你不是在写整个游戏，只是在完成程序框架下的一个支撑库，你可能无权修改 GameObject 类或从其经常的框架类。此时，增加一个新的成员函数（虚的或不虚的），都是不可能的。也就说，你理论上有操作需要被修改的类的权限，但实际上没有。打个比方，你受雇于 Nitendo，使用一个包含 GameObject 和其它需要的类的运行库进行编程。当然不是只有你一个人在使用这个库，全公司都将震动于每次你决定在你的代码中增加一个新类型时，所有的程序都需要重新编译。实际中，广被使用的库极少被修改，因为重新编译所有用了这个库的程序的代价太大了。（参见 Item [M34](./item-34.md)，以了解怎么设计将编译依赖度降到最低的运行库。）
 
@@ -179,7 +179,7 @@ void SpaceShip::collide(Asteroid& otherObject) {
 
 没理由说你不能这么做。如果这么做了，不但使得你基于 RTTI 的代码更具效率（下标索引加函数指针的反引用通常比 if...then...else 高效，产生的代码也少），同样也将 RTTI 的使用范围限定在一处：你初始化函数指针数组的地方。提醒一下，看下面的内容前最好做一下深呼吸（I should mention that the meek may inherit the earth, but the meek of heart may wish to take a few deep breaths before reading what follows）。
 
-对 GameObjcet 继承体系中的函数作一些修改：
+对 GameObject 继承体系中的函数作一些修改：
 
 ~~~cpp
 class GameObject {
@@ -206,7 +206,7 @@ void SpaceShip::hitAsteroid(Asteroid& otherObject) {
 }
 ~~~
 
-和开始时使用的基于 RTTI 的方法相似，GameObjcet 类只有一个处理碰撞的函数，它实现必须的二重调度的第一重。和后来的基于虚函数的方法相似，每种碰撞都由一个独立的函数处理，不过不同的是，这次，这些函数有着不同的名字，而不是都叫 collide。放弃重载是有原因的，你很快就要见到的。注意，上面的设计中，有了所有其它需要的东西，除了没有实现 `Spaceship::collide`（这是不同的碰撞函数被调用的地方）。和以前一样，实现了 SpaceShip 类，SpaceStation 类和 Asteroid 类也就出来了。
+和开始时使用的基于 RTTI 的方法相似，GameObject 类只有一个处理碰撞的函数，它实现必须的二重调度的第一重。和后来的基于虚函数的方法相似，每种碰撞都由一个独立的函数处理，不过不同的是，这次，这些函数有着不同的名字，而不是都叫 collide。放弃重载是有原因的，你很快就要见到的。注意，上面的设计中，有了所有其它需要的东西，除了没有实现 `SpaceShip::collide`（这是不同的碰撞函数被调用的地方）。和以前一样，实现了 SpaceShip 类，SpaceStation 类和 Asteroid 类也就出来了。
 
 在 `SpaceShip::collide` 中，我们需要一个方法来映射参数 otherObject 的动态类型到一个成员函数指针（指向一个适当的碰撞处理函数）。一个简单的方法是创建一个映射表，给定的类名对应恰当的成员函数指针。直接使用一个这样的映射表来实现 collide 是可行的，但如果增加一个中间函数 lookup 时，将更好理解。lookup 函数接受一个 GameObject 参数，返回相应的成员函数指针。
 
@@ -227,9 +227,9 @@ private:
 
 ~~~cpp
 void SpaceShip::collide(GameObject& otherObject) {
-  HitFunctionPtr hfp = lookup(otherObject);  // find the function to call
-  if (hfp) {                                 // if a function was found
-    (this->*hfp)(otherObject);               // call it
+  HitFunctionPtr hfp = lookup(otherObject);  // 查找要调用的函数
+  if (hfp) {                                 // 如果找到了函数，
+    (this->*hfp)(otherObject);               // 就调用它
   } else {
     throw CollisionWithUnknownObject(otherObject);
   }
@@ -257,7 +257,7 @@ SpaceShip::HitFunctionPtr SpaceShip::lookup(const GameObject& whatWeHit) {
 }
 ~~~
 
-此处，collisionMap 就是我们的映射表。它映射类名（一个 string 对象）到一个 Spaceship 的成员函数指针。因为 `map<string, HitFunctionPtr>` 太拗口了，我们用了一个类型重定义。（开个玩笑，试一下不用 HitMap 和 HitFunctionPtr 这两个类型重定义来写 collisionMap 的申明。大部分人不会做第二次的。）
+此处，collisionMap 就是我们的映射表。它映射类名（一个 string 对象）到一个 SpaceShip 的成员函数指针。因为 `map<string, HitFunctionPtr>` 太拗口了，我们用了一个类型重定义。（开个玩笑，试一下不用 HitMap 和 HitFunctionPtr 这两个类型重定义来写 collisionMap 的申明。大部分人不会做第二次的。）
 
 给出了 collisionMap 后，lookup 的实现有些虎头蛇尾。因为搜索工作是 map 类直接支持的操作，并且我们在 `typeid()`的返回结果上总可以调用的（可移植的）一个成员函数是 `name()`（可以确定（注 11），它返回对象的动态类型的名字）。于是，实现 lookup，仅仅是根据形参的动态类型在 collisionMap 中找到它的对应项。
 
@@ -265,19 +265,19 @@ lookup 的代码很简单，但如果不熟悉标准模板库的话（再次参�
 
 ~~~cpp
 SpaceShip::HitFunctionPtr SpaceShip::lookup(const GameObject& whatWeHit) {
-  static HitMap collisionMap;  // we'll see how to
-                               // initialize this below
-  // look up the collision-processing function for the type
-  // of whatWeHit. The value returned is a pointer-like
-  // object called an "iterator" (see Item 35).
+  static HitMap collisionMap;  // 下文会说明
+                               // 如何初始化这个对象
+  // 根据 whatWeHit 的类型查找处理碰撞的函数。
+  // 返回值是个类似指针的对象，
+  // 称为“迭代器”（参见条款 M35）。
   HitMap::iterator mapEntry = collisionMap.find(typeid(whatWeHit).name());
-  // mapEntry == collisionMap.end() if the lookup failed;
-  // this is standard map behavior. Again, see Item 35.
+  // 如果查找失败，就有 mapEntry == collisionMap.end()。
+  // 这是 map 的标准行为，仍请参见条款 M35。
   if (mapEntry == collisionMap.end()) return 0;
-  // If we get here, the search succeeded. mapEntry
-  // points to a complete map entry, which is a
-  // (string, HitFunctionPtr) pair. We want only the
-  // second part of the pair, so that's what we return.
+  // 执行到这里，说明查找成功了。mapEntry
+  // 指向 map 中的一个完整条目，
+  // 即一个 (string, HitFunctionPtr) 对。
+  // 我们只需要其中的第二项，所以就返回它。
   return (*mapEntry).second;
 }
 ~~~
@@ -289,7 +289,7 @@ SpaceShip::HitFunctionPtr SpaceShip::lookup(const GameObject& whatWeHit) {
 现在来看 collisionMap 的初始化。我们很想这么做：
 
 ~~~cpp
-// An incorrect implementation
+// 一种错误的实现
 SpaceShip::HitFunctionPtr SpaceShip::lookup(const GameObject& whatWeHit) {
   static HitMap collisionMap;
   collisionMap["SpaceShip"]    = &hitSpaceShip;
@@ -317,7 +317,7 @@ SpaceShip::HitFunctionPtr SpaceShip::lookup(const GameObject& whatWeHit) {
 
 不过这意味着我们要付出拷贝赋值的代价（见 Item [M19](./item-19.md) 和 [M20](./item-20.md)）。我们不想这么做。如果 `initializeCollisionMap()`返回指针的话，我们就不需要付出这个代价，但这样就需要担心指针指向的 map 对象是否能在恰当的时候被析构了。
 
-幸好，有个两全的方法。我们可以将 collisionMap 改为一个灵巧指针（见 Item [M28](./item-28.md)）它将在自己被析构时 delete 所指向的对象。实际上，标准 `C++` 运行库提供的模板 auto\_ptr，正是这样的一个灵巧指针（见 Item [M9](./item-09.md)）。通过将 lookup 中的 collisionMap 申明为 static 的 auto\_ptr，我们可以让 initializeCollisionMap 返回一个指向初始化了的 map 对象的指针了，不用再担心资源泄漏了；collisionMap 指向的 map 对象将在 collisinMap 自己被析构时自动析构。于是：
+幸好，有个两全的方法。我们可以将 collisionMap 改为一个灵巧指针（见 Item [M28](./item-28.md)）它将在自己被析构时 delete 所指向的对象。实际上，标准 `C++` 运行库提供的模板 auto\_ptr，正是这样的一个灵巧指针（见 Item [M9](./item-09.md)）。通过将 lookup 中的 collisionMap 申明为 static 的 auto\_ptr，我们可以让 initializeCollisionMap 返回一个指向初始化了的 map 对象的指针了，不用再担心资源泄漏了；collisionMap 指向的 map 对象将在 collisionMap 自己被析构时自动析构。于是：
 
 ~~~cpp
 class SpaceShip : public GameObject {
@@ -348,7 +348,7 @@ SpaceShip::HitMap* SpaceShip::initializeCollisionMap() {
 为了摆平你的编译器，你可能想使用 `reinterpret_cast`s（见 Item [M2](./item-02.md)），而它在函数指针的类型转换中通常是被舍弃的：
 
 ~~~cpp
-// A bad idea...
+// 这不是个好主意……
 SpaceShip::HitMap* SpaceShip::initializeCollisionMap() {
   HitMap* phm            = new HitMap;
   (*phm)["SpaceShip"]    = reinterpret_cast<HitFunctionPtr>(&hitSpaceShip);
@@ -377,7 +377,7 @@ D 中的四个类的部分，其地址都不同。这很重要，因为虽然指
 OK，不使用类型转换。但函数指针类型不匹配的还没解决只有一个办法：将所有的函数都改为接受 GameObject 类型：
 
 ~~~cpp
-class GameObject {  // this is unchanged
+class GameObject {  // 这里不变
 public:
   virtual void collide(GameObject& otherObject) = 0;
   ...
@@ -385,7 +385,7 @@ public:
 class SpaceShip : public GameObject {
 public:
   virtual void collide(GameObject& otherObject);
-  // these functions now all take a GameObject parameter
+  // 这些函数现在都接受一个 GameObject 参数
   virtual void hitSpaceShip(GameObject& spaceShip);
   virtual void hitSpaceStation(GameObject& spaceStation);
   virtual void hitAsteroid(GameObject& asteroid);
@@ -407,7 +407,7 @@ SpaceShip::HitMap* SpaceShip::initializeCollisionMap() {
 }
 ~~~
 
-很遗憾，我们的碰撞函数现在得到的是一个更基本的 CameObject 参数而不是期望中的派生类类型。要想得到我们所期望的东西，必须在每个碰撞函数开始处采用 `dynamic_cast`（见 Item [M2](./item-02.md)）：
+很遗憾，我们的碰撞函数现在得到的是一个更基本的 GameObject 参数而不是期望中的派生类类型。要想得到我们所期望的东西，必须在每个碰撞函数开始处采用 `dynamic_cast`（见 Item [M2](./item-02.md)）：
 
 ~~~cpp
 void SpaceShip::hitSpaceShip(GameObject& spaceShip) {
@@ -438,15 +438,15 @@ void SpaceShip::hitAsteroid(GameObject& asteroid) {
 #include "SpaceShip.h"
 #include "SpaceStation.h"
 #include "Asteroid.h"
-namespace {  // unnamed namespace — see below
-// primary collision-processing functions
+namespace {  // 未命名的命名空间，见下文
+// 主要的碰撞处理函数
 void shipAsteroid(GameObject& spaceShip, GameObject& asteroid);
 void shipStation(GameObject& spaceShip, GameObject& spaceStation);
 void asteroidStation(GameObject& asteroid, GameObject& spaceStation);
 ...
-// secondary collision-processing functions that just
-// implement symmetry: swap the parameters and call a
-// primary function
+// 辅助的碰撞处理函数只负责实现对称性，
+// 即交换两个参数，
+// 再调用主要的处理函数
 void asteroidShip(GameObject& asteroid, GameObject& spaceShip) {
   shipAsteroid(spaceShip, asteroid);
 }
@@ -457,13 +457,13 @@ void stationAsteroid(GameObject& spaceStation, GameObject& asteroid) {
   asteroidStation(asteroid, spaceStation);
 }
 ...
-// see below for a description of these types/functions
+// 这些类型和函数的说明见下文
 typedef void (*HitFunctionPtr)(GameObject&, GameObject&);
 typedef map<pair<string, string>, HitFunctionPtr> HitMap;
 pair<string, string> makeStringPair(const char* s1, const char* s2);
 HitMap*              initializeCollisionMap();
 HitFunctionPtr       lookup(const string& class1, const string& class2);
-}  // end namespace
+}  // 命名空间结束
 void processCollision(GameObject& object1, GameObject& object2) {
   HitFunctionPtr phf = lookup(typeid(object1).name(), typeid(object2).name());
   if (phf) phf(object1, object2);
@@ -478,16 +478,16 @@ void processCollision(GameObject& object1, GameObject& object2) {
 标准的 map 类被定义为只处理两个信息。我们可以通过使用标准的 pair 模板来解决这个问题，pair 可以让我们将两个类型名捆绑为一个对象。借助 makeStringPair 的帮助，initializeCollisionMap 的实现如下：
 
 ~~~cpp
-// we use this function to create pair<string,string>
-// objects from two char* literals. It's used in
-// initializeCollisionMap below. Note how this function
-// enables the return value optimization (see Item 20).
-namespace {  // unnamed namespace again — see below
+// 此函数根据两个字符串字面量
+// 创建 pair<string, string> 对象。
+// 下文的 initializeCollisionMap 会用到它。
+// 注意这种写法如何让编译器进行返回值优化（见条款 M20）。
+namespace {  // 又是未命名的命名空间，见下文
 pair<string, string> makeStringPair(const char* s1, const char* s2) {
   return pair<string, string>(s1, s2);
 }
-}  // end namespace
-namespace {  // still the unnamed namespace — see below
+}  // 命名空间结束
+namespace {  // 仍是未命名的命名空间，见下文
 HitMap* initializeCollisionMap() {
   HitMap* phm                                         = new HitMap;
   (*phm)[makeStringPair("SpaceShip", "Asteroid")]     = &shipAsteroid;
@@ -495,21 +495,21 @@ HitMap* initializeCollisionMap() {
   ...
   return phm;
 }
-}  // end namespace
+}  // 命名空间结束
 ~~~
 
 lookup 函数也必须被修改以处理 `pair<string,string>` 对象，并将它作为映射表的第一部分：
 
 ~~~cpp
-namespace {  // I explain this below — trust me
+namespace {  // 请相信我，下文会解释这一点
 HitFunctionPtr lookup(const string& class1, const string& class2) {
   static auto_ptr<HitMap> collisionMap(initializeCollisionMap());
-  // see below for a description of make_pair
+  // make_pair 的说明见下文
   HitMap::iterator mapEntry = collisionMap->find(make_pair(class1, class2));
   if (mapEntry == collisionMap->end()) return 0;
   return (*mapEntry).second;
 }
-}  // end namespace
+}  // 命名空间结束
 ~~~
 
 这和我们以前写的代码几乎一样。唯一的实质性不同就是这个使用了 make\_pair 函数的语句：
@@ -529,7 +529,7 @@ HitMap::iterator mapEntry
 
 因为 makeStringPair、initializeCollisionMap 和 lookup 都是申明在无名的命名空间中的，它们的实现也必须在同一命名空间中。这就是为什么这些函数的实现在上面被写在了一个无名命名空间中的原因（必须和它们的申明在同一编译单元中）：这样链接器才能正确地将它们的定义（或说实现）与它们的前置申明关联起来。
 
-我们最终达到了我们的目的。如果增加了新的 GaemObject 的子类，现存类不需要重新编译（除非它们用到了新类）。没有了 RTTI 的混乱和 if...then...else 的不可维护。增加一个新类只需要做明确定义了的局部修改：在 initializeCollisionMap 中增加一个或多个新的映射关系，在 processCollision 所在的无名的命名空间中申明一个新的碰撞处理函数。我们花了很大的力气才走到这一步，但至少努力是值得的。是吗？是吗？
+我们最终达到了我们的目的。如果增加了新的 GameObject 的子类，现存类不需要重新编译（除非它们用到了新类）。没有了 RTTI 的混乱和 if...then...else 的不可维护。增加一个新类只需要做明确定义了的局部修改：在 initializeCollisionMap 中增加一个或多个新的映射关系，在 processCollision 所在的无名的命名空间中申明一个新的碰撞处理函数。我们花了很大的力气才走到这一步，但至少努力是值得的。是吗？是吗？
 
 也许吧。
 
@@ -568,16 +568,16 @@ public:
   void           addEntry(const string&  type1,
                           const string&  type2,
                           HitFunctionPtr collisionFunction,
-                          bool           symmetric = true);  // see below
+                          bool           symmetric = true);  // 见下文
   void           removeEntry(const string& type1, const string& type2);
   HitFunctionPtr lookup(const string& type1, const string& type2);
-  // this function returns a reference to the one and only
-  // map — see Item 26
+  // 这个函数返回对唯一的那个 map
+  // 对象的引用，见条款 M26
   static CollisionMap& theCollisionMap();
 
 private:
-  // these functions are private to prevent the creation
-  // of multiple maps — see Item 26
+  // 将这些函数设为私有，以免创建
+  // 多个 map 对象，见条款 M26
   CollisionMap();
   CollisionMap(const CollisionMap&);
 };
@@ -658,4 +658,4 @@ RegisterCollisionFunction cf5("Satellite", "Asteroid", &satelliteAsteroid);
 
 ## 注 11：
 
-要指出的是，不是那么可完全确定的。`C++` 标准并没有规定 `type_info::name` 的返回值，不同的实现，其行为会有区别。（例如，对于类 Spaceship，`type_info::name` 的一个实现返回“class SpaceShip”。）更好的设计是通过它所关联的 type\_info 对象的地址了鉴别一个类，因为每个类关联的 type\_info 对象肯定是不同的。HitMap 于是应该被申明为 `map<cont type_info *, HitFunctionPtr>`。
+要指出的是，不是那么可完全确定的。`C++` 标准并没有规定 `type_info::name` 的返回值，不同的实现，其行为会有区别。（例如，对于类 SpaceShip，`type_info::name` 的一个实现返回“class SpaceShip”。）更好的设计是通过它所关联的 type\_info 对象的地址来鉴别一个类，因为每个类关联的 type\_info 对象肯定是不同的。HitMap 于是应该被申明为 `map<const type_info *, HitFunctionPtr>`。

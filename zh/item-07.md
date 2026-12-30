@@ -33,11 +33,11 @@ if (expression1 && expression2) ...
 ~~~cpp
 if (expression1.operator&&(expression2))
 ...
-    // when operator&& is a
-    // member function
+    // 当 operator&& 是
+    // 成员函数时
     if (operator&&(expression1, expression2))...
-    // when operator&& is a
-    // global function
+    // 当 operator&& 是
+    // 全局函数时
 ~~~
 
 这好像没有什么不同，但是函数调用法与短路求值法是绝对不同的。首先当函数被调用时，需要运算其所有参数，所以调用函数 functions `operator&&` 和 `operator||`时，两个参数都需要计算，换言之，没有采用短路计算法。第二是 `C++` 语言规范没有定义函数参数的计算顺序，所以没有办法知道表达式 1 与表达式 2 哪一个先计算。完全可能与具有从左参数到右参数计算顺序的短路计算法相反。
@@ -47,7 +47,7 @@ if (expression1.operator&&(expression2))
 同样的理由也适用于逗号操作符，但是在我们深入研究它之前，我还是暂停一下，让你不要太惊讶，“逗号操作符？哪有逗号操作符？”确实存在。逗号操作符用于组成表达式，你经常在 for 循环的更新部分（update part）里遇见它。例如下面来源于 Kernighan's and Ritchie's 经典书籍 The C Programming Language 第二版(Prentice-Hall, 1988)的函数：
 
 ~~~cpp
-// reverse string s in place
+// 就地反转字符串 s
 void reverse(char s[]) {
   for (int i = 0, j = strlen(s) - 1; i < j; ++i, --j)  // 啊! 逗号操作符!
   {

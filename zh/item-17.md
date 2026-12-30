@@ -15,10 +15,10 @@
 ~~~cpp
 class String {
   ...
-};  // 一个string 类 (the standard
-    // string type may be implemented
-    // as described below, but it
-    // doesn't have to be)
+};  // 一个字符串类（
+    // 标准的 string 类型
+    // 可以采用下文的实现方式，
+    // 但并非必须如此）
 String s1 = "Hello";
 String s2 = s1;  // 调用 string 拷贝构造函数
 ~~~
@@ -50,7 +50,7 @@ s2.convertToUpperCase();
 
 ~~~cpp
 String s = "Homer's Iliad";  // 假设是一个
-                             // reference-counted string
+                             // 采用引用计数的字符串
 ...
 cout << s[3];  // 调用 operator[] 读取s[3]
 s[3] = 'x';    // 调用 operator[] 写入 s[3]
@@ -95,7 +95,7 @@ void restoreAndProcessObject(ObjectID id) {
 }
 ~~~
 
-这里仅仅需要 filed2 的值，所以为获取其它字段而付出的努力都是浪费。
+这里仅仅需要 field2 的值，所以为获取其它字段而付出的努力都是浪费。
 
 当 LargeObject 对象被建立时，不从磁盘上读取所有的数据，这样懒惰法解决了这个问题。不过这时建立的仅是一个对象“壳”，当需要某个数据时，这个数据才被从数据库中取回。这种“demand-paged”对象初始化的实现方法是:
 
@@ -133,7 +133,7 @@ const string& LargeObject::field1() const
 
 实现 Lazy Fetching 时，你面临着一个问题：在任何成员函数里都有可能需要初始化空指针使其指向真实的数据，包括在 const 成员函数里，例如 field1。然而当你试图在 const 成员函数里修改数据时，编译器会出现问题。最好的方法是声明字段指针为 mutable，这表示在任何函数里它们都能被修改，甚至在 const 成员函数里（参见 Effective `C++` 条款 21）。这就是为什么在 LargeObject 里把字段声明为 mutable。
 
-关键字 mutalbe 是一个比较新的 `C++` 特性，所以你用的编译器可能不支持它。如果是这样，你需要找到另一种方法让编译器允许你在 const 成员函数里修改数据成员。一种方法叫做“fake this”（伪造 this 指针）,你建立一个指向 non-const 指针，指向的对象与 this 指针一样。当你想修改数据成员时，你通过“fake this”访问它：
+关键字 mutable 是一个比较新的 `C++` 特性，所以你用的编译器可能不支持它。如果是这样，你需要找到另一种方法让编译器允许你在 const 成员函数里修改数据成员。一种方法叫做“fake this”（伪造 this 指针）,你建立一个指向 non-const 指针，指向的对象与 this 指针一样。当你想修改数据成员时，你通过“fake this”访问它：
 
 ~~~cpp
 class LargeObject {
@@ -161,17 +161,17 @@ const string& LargeObject::field1() const
 }
 ~~~
 
-这个函数使用了 `const_cast`(参见条款 2)，去除了\*this 的 const 属性。如果你的编译器不支持 cosnt\_cast，你可以使用老式 C 风格的 cast：
+这个函数使用了 `const_cast`(参见条款 2)，去除了\*this 的 const 属性。如果你的编译器不支持 `const_cast`，你可以使用老式 C 风格的 cast：
 
 ~~~cpp
 // 使用老式的cast，来模仿mutable
 const string& LargeObject::field1() const {
   LargeObject* const fakeThis = (LargeObject* const)this;
-  ...  // as above
+  ...  // 同上
 }
 ~~~
 
-再来看 LargeObject 里的指针，必须把这些指针都初始化为空，然后每次使用它们时都必须进行测试，这是令人厌烦的而且容易导致错误发生。幸运的是使用 smart(灵巧)指针可以自动地完成这种苦差使，具体内容可以参见条款 [M28](./item-28.md)。如果在 LargeObject 里使用 smart 指针，你也将发现不再需要用 mutalbe 声明指针。这只是暂时的，因为当你实现 smart 指针类时你最终会碰到 mutalbe。
+再来看 LargeObject 里的指针，必须把这些指针都初始化为空，然后每次使用它们时都必须进行测试，这是令人厌烦的而且容易导致错误发生。幸运的是使用 smart(灵巧)指针可以自动地完成这种苦差使，具体内容可以参见条款 [M28](./item-28.md)。如果在 LargeObject 里使用 smart 指针，你也将发现不再需要用 mutable 声明指针。这只是暂时的，因为当你实现 smart 指针类时你最终会碰到 mutable。
 
 ## Lazy Expression Evaluation(懒惰表达式计算)
 
@@ -181,14 +181,14 @@ const string& LargeObject::field1() const {
 template <class T>
 class Matrix {
   ...
-};                           // for homogeneous matrices
+};                           // 用于元素类型相同的矩阵
 Matrix<int> m1(1000, 1000);  // 一个 1000 ＊ 1000 的矩阵
 Matrix<int> m2(1000, 1000);  // 同上
 ...
 Matrix<int> m3 = m1 + m2;  // m1＋m2
 ~~~
 
-通常 operator 的实现使用 eagar evaluation：在这种情况下，它会计算和返回 m1 与 m2 的和。这个计算量相当大（1000000 次加法运算），当然系统也会分配内存来存储这些值。
+通常 operator 的实现使用 eager evaluation：在这种情况下，它会计算和返回 m1 与 m2 的和。这个计算量相当大（1000000 次加法运算），当然系统也会分配内存来存储这些值。
 
 lazy evaluation 方法说这样做工作太多，所以还是不要去做。而是应该建立一个数据结构来表示 m3 的值是 m1 与 m2 的和，在用一个 enum 表示它们间是加法操作。很明显，建立这个数据结构比 m1 与 m2 相加要快许多，也能够节省大量的内存。
 

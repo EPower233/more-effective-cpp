@@ -40,7 +40,7 @@ void uppercasify(string& str);  // 把str中所有的字符
                                 // 改变成大写
 ~~~
 
-在字符计数的例子里，能够成功传递 char 数组到 countChar 中，但是在这里试图用 char 数组调用 upeercasify 函数，则不会成功：
+在字符计数的例子里，能够成功传递 char 数组到 countChar 中，但是在这里试图用 char 数组调用 uppercasify 函数，则不会成功：
 
 ~~~cpp
 char subtleBookPlug[] = "Effective C++";
@@ -49,7 +49,7 @@ uppercasify(subtleBookPlug);  // 错误!
 
 没有为使调用成功而建立临时对象，为什么呢？
 
-假设建立一个临时对象，那么临时对象将被传递到 upeercasify 中，其会修改这个临时对象，把它的字符改成大写。但是对 subtleBookPlug 函数调用的真正参数没有任何影响；仅仅改变了临时从 subtleBookPlug 生成的 string 对象。无疑这不是程序员所希望的。程序员传递 subtleBookPlug 参数到 uppercasify 函数中，期望修改 subtleBookPlug 的值。当程序员期望修改非临时对象时，对非常量引用（references-to-non-const）进行的隐式类型转换却修改临时对象。这就是为什么 `C++` 语言禁止为非常量引用（reference-to-non-const）产生临时对象。这样非常量引用（reference-to-non-const）参数就不会遇到这种问题。
+假设建立一个临时对象，那么临时对象将被传递到 uppercasify 中，其会修改这个临时对象，把它的字符改成大写。但是对 subtleBookPlug 函数调用的真正参数没有任何影响；仅仅改变了临时从 subtleBookPlug 生成的 string 对象。无疑这不是程序员所希望的。程序员传递 subtleBookPlug 参数到 uppercasify 函数中，期望修改 subtleBookPlug 的值。当程序员期望修改非临时对象时，对非常量引用（references-to-non-const）进行的隐式类型转换却修改临时对象。这就是为什么 `C++` 语言禁止为非常量引用（reference-to-non-const）产生临时对象。这样非常量引用（reference-to-non-const）参数就不会遇到这种问题。
 
 建立临时对象的第二种环境是函数返回对象时。例如 `operator+` 必须返回一个对象，以表示它的两个操作数的和（参见 Effective `C++` 条款 23）。例如给定一个类型 Number，这种类型的 `operator+` 被这样声明：
 

@@ -33,7 +33,7 @@ private:
 
 </div>
 
-在 NewsLetter 中使用的 list 类是一个标准模板类（STL），STL 是标准 `C++` 类库的一部分（参见 Effective `C++` 条款 49 和条款 [M35](./item-35.md)）。list 类型对象的行为特性有些象双向链表，尽管它没有以这种方法来实现。对象 NewLetter 不运行时就会存储在磁盘上。为了能够通过位于磁盘的替代物来建立 Newsletter 对象，让 NewLetter 的构造函数带有 istream 参数是一种很方便的方法。当构造函数需要一些核心的数据结构时，它就从流中读取信息：
+在 NewsLetter 中使用的 list 类是一个标准模板类（STL），STL 是标准 `C++` 类库的一部分（参见 Effective `C++` 条款 49 和条款 [M35](./item-35.md)）。list 类型对象的行为特性有些象双向链表，尽管它没有以这种方法来实现。对象 NewsLetter 不运行时就会存储在磁盘上。为了能够通过位于磁盘的替代物来建立 NewsLetter 对象，让 NewsLetter 的构造函数带有 istream 参数是一种很方便的方法。当构造函数需要一些核心的数据结构时，它就从流中读取信息：
 
 ~~~cpp
 class NewsLetter {
@@ -77,31 +77,31 @@ NewsLetter::NewsLetter(istream& str) {
 }
 ~~~
 
-考虑一下 readComponent 所做的工作。它根据所读取的数据建立了一个新对象，或是 TextBlock 或是 Graphic。因为它能建立新对象，它的行为与构造函数相似，而且因为它能建立不同类型的对象，我们称它为虚拟构造函数。虚拟构造函数是指能够根据输入给它的数据的不同而建立不同类型的对象。虚拟构造函数在很多场合下都有用处，从磁盘（或者通过网络连接，或者从磁带机上）读取对象信息只是其中的一个应用。（WQ 加注：`readComponent()`的实现可详见《汤姆.斯旺 C＋＋编程秘诀》）
+考虑一下 readComponent 所做的工作。它根据所读取的数据建立了一个新对象，或是 TextBlock 或是 Graphic。因为它能建立新对象，它的行为与构造函数相似，而且因为它能建立不同类型的对象，我们称它为虚拟构造函数。虚拟构造函数是指能够根据输入给它的数据的不同而建立不同类型的对象。虚拟构造函数在很多场合下都有用处，从磁盘（或者通过网络连接，或者从磁带机上）读取对象信息只是其中的一个应用。（WQ 加注：`readComponent()`的实现可详见《汤姆.斯旺 C++编程秘诀》）
 
 还有一种特殊种类的虚拟构造函数――虚拟拷贝构造函数――也有着广泛的用途。虚拟拷贝构造函数能返回一个指针，指向调用该函数的对象的新拷贝。因为这种行为特性，虚拟拷贝构造函数的名字一般都是 copySelf，cloneSelf 或者是象下面这样就叫做 clone。很少会有函数能以这么直接的方式实现它：
 
 ~~~cpp
 class NLComponent {
 public:
-  // declaration of virtual copy constructor
+  // 声明虚拷贝构造函数
   virtual NLComponent* clone() const = 0;
   ...
 };
 class TextBlock : public NLComponent {
 public:
-  virtual TextBlock* clone() const  // virtual copy
+  virtual TextBlock* clone() const  // 虚拷贝
   {
     return new TextBlock(*this);
-  }  // constructor
+  }  // 构造函数
   ...
 };
 class Graphic : public NLComponent {
 public:
-  virtual Graphic* clone() const  // virtual copy
+  virtual Graphic* clone() const  // 虚拷贝
   {
     return new Graphic(*this);
-  }  // constructor
+  }  // 构造函数
   ...
 };
 ~~~
@@ -110,7 +110,7 @@ public:
 
 注意上述代码的实现利用了最近才被采纳的较宽松的虚拟函数返回值类型规则。被派生类重定义的虚拟函数不用必须与基类的虚拟函数具有一样的返回类型。如果函数的返回类型是一个指向基类的指针（或一个引用），那么派生类的函数可以返回一个指向基类的派生类的指针（或引用）。这不是 `C++` 的类型检查上的漏洞，它使得有可能声明象虚拟构造函数这样的函数。这就是为什么 TextBlock 的 clone 函数能够返回 TextBlock\*和 Graphic 的 clone 能够返回 Graphic\*的原因，即使 NLComponent 的 clone 返回值类型为 NLComponent\*。
 
-在 NLComponent 中的虚拟拷贝构造函数能让实现 NewLetter 的(正常的)拷贝构造函数变得很容易：
+在 NLComponent 中的虚拟拷贝构造函数能让实现 NewsLetter 的(正常的)拷贝构造函数变得很容易：
 
 ~~~cpp
 class NewsLetter {

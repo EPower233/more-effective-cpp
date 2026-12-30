@@ -34,7 +34,7 @@ void f2() throw(int) {
 因为你的编译器允许你调用一个函数，其抛出的异常与发出调用的函数的异常规格不一致，并且这样的调用可能导致你的程序执行被终止，所以在编写软件时应该采取措施把这种不一致减小到最少。一种好方法是避免在带有类型参数的模板内使用异常规格。例如下面这种模板，它好像不能抛出任何异常：
 
 ~~~cpp
-// a poorly designed template wrt exception specifications
+// 这个模板的异常规格设计得很差
 template <class T>
 bool operator==(const T& lhs, const T& rhs) throw() {
   return &lhs == &rhs;
@@ -43,7 +43,7 @@ bool operator==(const T& lhs, const T& rhs) throw() {
 
 这个模板为所有类型定义了一个操作符函数 `operator==`。对于任意一对类型相同的对象，如果对象有一样的地址，该函数返回 true，否则返回 false。
 
-这个模板包含的异常规格表示模板生成的函数不能抛出异常。但是事实可能不会这样，因为 opertor&amp;(地址操作符,参见 Effective `C++` 条款 45)能被一些类型对象重载。如果被重载的话，当调用从 `operator==`函数内部调用 opertor&amp;时，opertor&amp;可能会抛出一个异常，这样就违反了我们的异常规格，使得程序控制跳转到 unexpected。
+这个模板包含的异常规格表示模板生成的函数不能抛出异常。但是事实可能不会这样，因为 `operator&`(地址操作符,参见 Effective `C++` 条款 45)能被一些类型对象重载。如果被重载的话，当从 `operator==` 函数内部调用 `operator&`时，`operator&`可能会抛出一个异常，这样就违反了我们的异常规格，使得程序控制跳转到 unexpected。
 
 上述的例子是一种更一般问题的特例，这个更一般问题也就是没有办法知道某种模板类型参数抛出什么样的异常。我们几乎不可能为一个模板提供一个有意义的异常规格。因为模板总是采用不同的方法使用类型参数。解决方法只能是模板和异常规格不要混合使用。
 
@@ -64,12 +64,12 @@ public:
   void makeCallBack(int eventXLocation, int eventYLocation) const throw();
 
 private:
-  CallBackPtr func;  // function to call when
-                     // callback is made
-  void* data;        // data to pass to callback
-};  // function
+  CallBackPtr func;  // 发生回调时
+                     // 要调用的函数
+  void* data;        // 传给回调函数的
+};  // 数据
 // 为了实现回调函数，我们调用注册函数，
-//事件的作标与注册数据做为函数参数。
+//事件坐标与注册数据作为函数参数。
 void CallBack::makeCallBack(int eventXLocation, int eventYLocation) const
     throw() {
   func(eventXLocation, eventYLocation, data);
@@ -148,8 +148,8 @@ set_unexpected(convertUnexpected);
 到现在你应该理解异常规格能导致大量的麻烦。编译器仅仅能部分地检测它们的使用是否一致，在模板中使用它们会有问题，一不注意它们就很容易被违反，并且在缺省的情况下它们被违反时会导致程序终止运行。异常规格还有一个缺点就是它们能导致 unexpected 被触发，即使一个 high-level 调用者准备处理被抛出的异常，比如下面这个几乎一字不差地来自从条款 [M11](./item-11.md) 例子：
 
 ~~~cpp
-class Session {  // for modeling online
-public:          // sessions
+class Session {  // 用来模拟
+public:          // 在线会话
   ~Session();
   ...
 

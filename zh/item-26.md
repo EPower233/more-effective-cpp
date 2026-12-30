@@ -55,7 +55,7 @@ thePrinter().reset();
 thePrinter().submitJob(buffer);
 ~~~
 
-当然你感到 thePrinter 使用全局命名空间完全是多余的。“是的” ，你会说，“全局函数看起来象全局变量，但是全局变量是 gauche(笨拙的)，我想把所有与打印有关的功能都放到 Printer 类里。”好的，我绝不敢与使用象 gauche 这样的词的人争论（Lippman 的一贯幽默），这很简单，只要在 Prihter 类中声明 thePrinter 为静态函数，然后把它放在你想放的位置。就不再需要友元声明了。使用静态函数，如下所示：
+当然你感到 thePrinter 使用全局命名空间完全是多余的。“是的” ，你会说，“全局函数看起来象全局变量，但是全局变量是 gauche(笨拙的)，我想把所有与打印有关的功能都放到 Printer 类里。”好的，我绝不敢与使用象 gauche 这样的词的人争论（Lippman 的一贯幽默），这很简单，只要在 Printer 类中声明 thePrinter 为静态函数，然后把它放在你想放的位置。就不再需要友元声明了。使用静态函数，如下所示：
 
 ~~~cpp
 class Printer {
@@ -126,7 +126,7 @@ thePrinter().reset();             // 现在可以象使用局部命名
 thePrinter().submitJob(buffer);   // 一样，使用thePrinter
 ~~~
 
-在 thePrinter 的实现上有两个微妙的不引人注目的地方，值得我们看一看。第一，唯一的 Pritner 对象是位于函数里的静态成员而不是在类中的静态成员，这样做是非常重要的。在类中的静态对象实际上总是被构造（和释放），即使不使用该对象。与此相反，只有第一次执行函数时，才会建立函数中的静态对象，所以如果没有调用函数，就不会建立对象。（不过你得为此付出代价，每次调用函数时都得检查是否需要建立对象。）建立 `C++` 一个理论支柱是你不需为你不用的东西而付出，在函数里，把类似于 Printer 这样的对象定义为静态成员就是坚持这样的理论。你应该尽可能坚持这种理论。
+在 thePrinter 的实现上有两个微妙的不引人注目的地方，值得我们看一看。第一，唯一的 Printer 对象是位于函数里的静态成员而不是在类中的静态成员，这样做是非常重要的。在类中的静态对象实际上总是被构造（和释放），即使不使用该对象。与此相反，只有第一次执行函数时，才会建立函数中的静态对象，所以如果没有调用函数，就不会建立对象。（不过你得为此付出代价，每次调用函数时都得检查是否需要建立对象。）建立 `C++` 一个理论支柱是你不需为你不用的东西而付出，在函数里，把类似于 Printer 这样的对象定义为静态成员就是坚持这样的理论。你应该尽可能坚持这种理论。
 
 与一个函数的静态成员相比，把 Printer 声明为类中的静态成员还有一个缺点，它的初始化时间不确定。我们能够准确地知道函数的静态成员什么时候被初始化：“在第一次执行定义静态成员的函数时”。而没有定义一个类的静态成员被初始化的时间。`C++` 为一个 translation unit（也就是生成一个 object 文件的源代码的集合）内的静态成员的初始化顺序提供某种保证，但是对于在不同 translation unit 中的静态成员的初始化顺序则没有这种保证（参见 Effective `C++` 条款 47）。在实际使用中，这会给我们带来许多麻烦。当函数的静态成员能够满足我们的需要时，我们就能避免这些麻烦。在这里的例子里，既然它能够满足需要，我们为什么不用它呢？
 
@@ -161,10 +161,10 @@ private:
 };  // （参见Effective C++ 条款27）
 ~~~
 
-此法的核心思想就是使用 numObjects 跟踪 Pritner 对象存在的数量。当构造类时，它的值就增加，释放类时，它的值就减少。如果试图构造过多的 Printer 对象，就会抛出一个 TooManyObjects 类型的异常：
+此法的核心思想就是使用 numObjects 跟踪 Printer 对象存在的数量。当构造类时，它的值就增加，释放类时，它的值就减少。如果试图构造过多的 Printer 对象，就会抛出一个 TooManyObjects 类型的异常：
 
 ~~~cpp
-// Obligatory definition of the class static
+// 必须给出类静态数据成员的定义
 size_t Printer::numObjects = 0;
 Printer::Printer()
 {
@@ -200,7 +200,7 @@ Printer      p;
 ColorPrinter cp;
 ~~~
 
-这两个定义会产生多少 Pritner 对象？答案是两个：一个是 p，一个是 cp。在运行时，当构造 cp 的基类部分时，会抛出 TooManyObjects 异常。对于许多程序员来说，这可不是他们所期望的事情。（设计时避免从其它的 concrete 类继承 concrete 类，就不会遇到这种问题。这种设计思想详见条款 [M33](./item-33.md)）。
+这两个定义会产生多少 Printer 对象？答案是两个：一个是 p，一个是 cp。在运行时，当构造 cp 的基类部分时，会抛出 TooManyObjects 异常。对于许多程序员来说，这可不是他们所期望的事情。（设计时避免从其它的 concrete 类继承 concrete 类，就不会遇到这种问题。这种设计思想详见条款 [M33](./item-33.md)）。
 
 当其它对象包含 Printer 对象时，会发生同样的问题：
 
@@ -251,7 +251,7 @@ FSA* FSA::makeFSA(const FSA& rhs) {
 ~~~cpp
 // 间接调用缺省FSA构造函数
 auto_ptr<FSA> pfsa1(FSA::makeFSA());
-// indirectly call FSA copy constructor
+// 间接调用 FSA 的拷贝构造函数
 auto_ptr<FSA> pfsa2(FSA::makeFSA(*pfsa1));
 ...  // 象通常的指针一样使用pfsa1和pfsa2,
      //不过不用操心删除它们。
@@ -293,7 +293,7 @@ private:
 };                                    //因为不允许
                                        //进行拷贝
                                      // (参见Effective C++条款27)
-// Obligatory definition of class static
+// 必须给出类静态数据成员的定义
 size_t Printer::numObjects = 0;
 Printer::Printer()
 {
@@ -340,7 +340,7 @@ private:
   Printer();
   Printer(const Printer& rhs);
 };
-// Obligatory definitions of class statics
+// 必须给出各个类静态数据成员的定义
 size_t       Printer::numObjects = 0;
 const size_t Printer::maxObjects;
 Printer::Printer() {
@@ -490,7 +490,7 @@ int Counted<BeingCounted>::numObjects;  // 自动把它初始化为0
 
 对于 maxObjects 来说，则有一些技巧。我们应该把它初始化为什么值呢？如果你想允许建立 10 个 printer 对象，我们应该初始化 `Counted<Printer>`::maxObjects 为 10。另一方面如果我们向允许建立 16 个文件描述符对象 ， 我们应该初始化 `Counted<Printer>`::maxObjects 为 16。到底应该怎么做呢？
 
-简单的方法就是什么也不做。我们不对 maxObject 进行初始化。而是让此类的客户端提供合适的初始化。Printer 的作者必须把这条语句加入到一个实现文件里：
+简单的方法就是什么也不做。我们不对 maxObjects 进行初始化。而是让此类的客户端提供合适的初始化。Printer 的作者必须把这条语句加入到一个实现文件里：
 
 ~~~cpp
 const size_t Counted<Printer>::maxObjects = 10;
