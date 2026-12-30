@@ -1,9 +1,6 @@
-import { normalizeFloorPaths } from './math-svg.mjs'
-import { reservePictures } from './picture-size.mjs'
-import { readerKit, readerTitle } from './reader-kit.mts'
 import { fileURLToPath } from 'node:url'
-import { mkdir, readFile, realpath, writeFile } from 'node:fs/promises'
-import { dirname, resolve } from 'node:path'
+import { readFile } from 'node:fs/promises'
+import { resolve } from 'node:path'
 import type { DefaultTheme, UserConfig } from 'vitepress'
 import footnote from 'markdown-it-footnote'
 import { katex } from '@mdit/plugin-katex'
@@ -11,97 +8,80 @@ import htmlTableInline from './html-table-inline.mts'
 import readableTables from './readable-tables.mts'
 import alertTitleInline from './alert-title-inline.mts'
 import headingLinks from './heading-links.mts'
+import figureLayout from './figure-layout.mts'
+import mathReader from './math-reader.mts'
+import { normalizeFloorPaths } from './math-svg.mjs'
+import { alignedMath } from './display-flow.mjs'
+import bookProse from './book-prose.mts'
+import { bookRendering } from './reading-build.mjs'
+import { safeTeekStorage } from './teek-storage.mjs'
+import { readerPalette } from './teek-palette.mjs'
 import settings from './book-settings.json'
-import { tokenizeBook } from './search-tokenizer'
 
+const appearanceKey='epower:'+settings.slug+':appearance'
 const base = process.env.PAGES_BASE_PATH || '/'
 const root = fileURLToPath(new URL('..', import.meta.url))
-const kit = readerKit(root, base, settings.title)
-const leanMath = process.env.BOOK_MATH_HTML === '1'
-
-const zhSearch = {
-  translations: {
-    button: { buttonText: '搜索全书', buttonAriaLabel: '搜索本书' },
-    modal: {
-      displayDetails: '显示详情', resetButtonTitle: '清空', backButtonTitle: '关闭搜索',
-      noResultsText: '没有找到',
-      footer: { selectText: '选择', navigateText: '切换', closeText: '关闭' },
-    },
-  },
-}
 
 export const common: UserConfig = {
+  // Large solution volumes must not repeat the full route hash map and
+  // several thousand sidebar records inside the HTML of every exercise.
+  metaChunk: true,
   base,
-  srcExclude: ['README.md'],
-  appearance: kit.appearance,
-  transformHtml: kit.transformHtml,
-  head: [['link', { rel: 'icon', href: 'data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><rect width="32" height="32" rx="7" fill="#4058b4"/><path fill="#fff" d="M5 8q5-1 10 2v15q-5-3-10-2zm22 0q-5-1-10 2v15q5-3 10-2z"/><path fill="#7acfd0" d="M20 6h4v10l-2-2-2 2z"/></svg>') }]],
-  async buildEnd(config) {
-    // Deliberately keep all unapproved sources (including hidden comments)
-    // out of the build. The allowlist belongs to the site, not frontmatter.
-    const approved = (settings as { markdownDownloads?: string[] }).markdownDownloads ?? []
-    const pages = new Set(config.pages)
-    for (const name of approved) {
-      const source = resolve(config.srcDir, name)
-      if (!pages.has(name) || !name.endsWith('.md') || /[\\:#?]/.test(name) ||
-          name.split('/').some(s => !s || s.startsWith('.')) || await realpath(source) !== source)
-        throw new Error('Invalid Markdown download: ' + name)
-      const target = resolve(config.outDir, 'reader-markdown', name)
-      await mkdir(dirname(target), { recursive: true })
-      await writeFile(target, await readFile(source), { flag: 'wx' })
-    }
-  },
+  appearance: { storageKey: appearanceKey },
+  head: [['link', { rel: 'icon', type: 'image/svg+xml', href: base + 'bookmark.svg' }]],
+  lang: settings.lang || 'zh-CN',
+  srcExclude: ['public/**', 'README.md', 'LICENSE.md', 'CONTRIBUTING.md', '**/node_modules/**'],
+  router: { prefetchLinks: false },
   outDir: process.env.BOOK_OUT_DIR,
   title: settings.title,
-  // Vue normally compacts spaces in inline code just like prose. Preserve
-  // literal data and algorithm indentation without changing the rest of the page.
-  vue: { template: { compilerOptions: {
-    isPreTag: tag => tag === 'pre' || tag === 'code',
-    // MathML bypasses isPreTag. Keep line breaks and spacing for Copy LaTeX.
-    nodeTransforms: [node => {
-      if (node.type !== 1 || node.tag !== 'annotation' ||
-          !node.props.some(p => p.type === 6 && p.name === 'encoding' && p.value?.content === 'application/x-tex')) return
-      const text = node.children[0]
-      if (text?.type === 2) text.content = text.loc.source
-        .replaceAll('&lt;', '<').replaceAll('&gt;', '>').replaceAll('&quot;', '"')
-        .replaceAll('&#x27;', "'").replaceAll('&amp;', '&')
-    }],
-  } } },
+  description: settings.fullTitle + ' · ' + settings.author,
   markdown: {
     math: false,
     lineNumbers: true,
+
+    languageAlias: {
+      fortran: 'fortran-fixed-form', hcl: 'verilog', riscv: 'asm',
+    },
     config(md) {
+      const macros = {
+        '\\lcm': '\\operatorname{lcm}',
+        '\\textasciicircum': '\\text{\\^{}}',
+      }
       md.use(katex, {
-        output: leanMath ? 'html' : 'htmlAndMathml',
+        output: 'html',
         throwOnError: true,
-        transformer: (content) => normalizeFloorPaths(content).replace(/^<([a-z]+)/i, '<$1 v-pre'),
-        macros: {
-          '\\lcm': '\\operatorname{lcm}',
-        },
+        logger: () => 'ignore',
+        transformer: mathReader,
+        macros,
       })
-      // Drop only parsed formula tokens when indexing. Source-wide dollar regexes
-      // silently eat prices, shell variables and sample text between them.
       for (const name of ['math_inline', 'math_block']) {
-        const render = md.renderer.rules[name]
-        if (render) md.renderer.rules[name] = (tokens, i, options, env, self) => {
-          if (env?.bookSearch) return ' '
-          const html = render(tokens, i, options, env, self)
-          if (!leanMath) return html
-          const tex = md.utils.escapeHtml(tokens[i].content)
-          return html.replace(/<span(?: v-pre)? class="katex(?:-display)?"/, tag =>
-            tag + ' role="math" data-tex="' + tex + '" aria-label="' + tex + '"')
+        const renderMath = md.renderer.rules[name]
+        if (!renderMath) continue
+        md.renderer.rules[name] = (tokens, idx, opts, env, renderer) => {
+          const raw = md.utils.escapeHtml(tokens[idx].content.trim())
+          const original = renderMath(tokens, idx, opts, env, renderer)
+          const html = name === 'math_block' ? alignedMath(tokens[idx].content.trim(), original, macros) : original
+          return normalizeFloorPaths(html).replace(/^<([a-z]+) v-pre/i, (_, tag) => '<' + tag + ' v-pre data-tex="' + raw + '"')
         }
       }
       md.use(footnote)
       md.use(htmlTableInline)
       md.use(readableTables)
       md.use(alertTitleInline)
+      md.use(figureLayout)
+      md.use(bookProse)
       if (settings.readerTitleLinks) md.use(headingLinks, root)
-      // Prevent Vue SFC interpolation errors on inline code containing `{{` or `}}` (e.g. Verilog `{4{a}}`, Go/Jinja templates).
-      md.use(reservePictures, root, base)
+
+      bookRendering(md, root, base)
       const origCodeInline = md.renderer.rules.code_inline
       md.renderer.rules.code_inline = (tokens, idx, options, env, self) => {
-        if (tokens[idx].content.includes('{{') || tokens[idx].content.includes('}}')) {
+        const content = tokens[idx].content
+        if (content.includes('{{') || content.includes('}}')) {
+          tokens[idx].attrSet('v-pre', '')
+        }
+        if (/ {2}/.test(content)) {
+          const existing = tokens[idx].attrGet('style')
+          tokens[idx].attrSet('style', existing ? `${existing};white-space:pre-wrap` : 'white-space:pre-wrap')
           tokens[idx].attrSet('v-pre', '')
         }
         return origCodeInline
@@ -110,91 +90,141 @@ export const common: UserConfig = {
       }
     },
   },
+  // VitePress reads localStorage in the initial inline color check, before
+  // Vue or the reader is running. A blocked origin must still render.
+  transformHtml(html, _id, ctx) {
+    const key = settings.slug + ':language'
+    const earlySheet = `const d=document.documentElement;
+      const saved=localStorage.getItem('${key}'),first=d.dataset.bookLanguage||'zh';
+      d.dataset.bookLanguage=['zh','en','bi'].includes(saved)?saved:first;
+      const k='${appearanceKey}',f=localStorage.getItem('${settings.slug}:font');
+      if(f && !localStorage.getItem(k)){
+        const old=localStorage.getItem('vitepress-theme-appearance');
+        if(['light','dark','auto'].includes(old))localStorage.setItem(k,old)
+      }`
+    const restoreSheet = `if(f && !d.classList.contains('dark')){
+      try{if(JSON.parse(f)?.[5]) d.setAttribute('data-book-cream','')}catch{}
+    }`
+    const primary = ctx?.pageData?.relativePath?.startsWith('en/') || /^en(-|$)/i.test(settings.lang) ? 'en' : 'zh'
+    // Early navigation preserves links shared by readers of the earlier
+    // edition, before Vue or the contents list has to be downloaded.
+    if (settings.type==='blocks' && ctx?.pageData?.relativePath==='index.md') {
+      const redirect = String.raw`(function(){
+        const go=()=>{
+          const r=location.hash.match(/^#read\/([\w-]+)(?:\/(\d+)(?:\/([\d-]+))?)?$/);
+          if(r) location.replace('${base}read/'+r[1]+'.html'+(r[3]?'#gap-'+r[3]:r[2]?'#b'+r[2]:''));
+        };
+        go();addEventListener('hashchange',go);
+      })()`
+      html=html.replace('</head>','<script>'+redirect+'</script></head>')
+    }
+    return html.replace('<html ', '<html data-book-language="' + primary + '" ').replace(/<script id="check-dark-mode">([\s\S]*?)<\/script>/, (_, body) =>
+      '<script id="check-dark-mode">try{' + earlySheet + ';' +
+      body.replace('vitepress-theme-appearance', appearanceKey) + ';' + restoreSheet +
+      '}catch{document.documentElement.classList.toggle("dark",matchMedia("(prefers-color-scheme: dark)").matches)}</script>')
+  },
   postRender({ teleports }) {
     if (teleports?.['#tk-popover-container']) {
-      // Teek's hidden panels use client z-index and visibility state.
       teleports.body = (teleports.body ?? '') + '<div id="tk-popover-container" data-allow-mismatch="children"></div>'
     }
   },
   vite: {
-    // Keep Teek's switch, style preferences and touch policy. Only replace
-    // the hover calculation at the verified 1.6.3 import, in dev and build.
-    optimizeDeps: { exclude: ['vitepress-theme-teek', 'katex'] },
+    // Keep Teek's controls, saved preferences and coarse-pointer handling.
+    // Its hover component assumes every direct child is a paragraph. The
+    // reader puts a whole chapter (and lazy placeholders) in one child.
+    optimizeDeps: { exclude: ['vitepress-theme-teek'] },
     plugins: [{
-      // VitePress 1.6.4 exposes a loader per locale but its dialog only uses
-      // the current one. Leave its keyboard, highlighting and navigation intact.
-      name: 'book-local-search',
+      name: 'book-spotlight',
       enforce: 'pre',
-      resolveId(id) {
-        if (id === 'virtual:book-search') return fileURLToPath(new URL('./search-tokenizer.ts', import.meta.url))
-      },
-      transform(code, id) {
-        if (!id.replaceAll('\\', '/').endsWith('/vitepress/dist/client/theme-default/components/VPLocalSearchBox.vue')) return
-        const load = /MiniSearch\.loadJSON<Result>\(\s*\(await searchIndexData\.value\[localeIndex\.value\]\?\.\(\)\)\?\.default,/
-        const query = /results\.value = index\s*\.search\(filterTextValue\)\s*\.slice\(0, 16\)/
-        if (!load.test(code) || !query.test(code) || !code.includes('const vitePressData = useData()') ||
-            !code.includes("import localSearchIndex from '@localSearchIndex'")) {
-          this.warn('Unknown VitePress local search dialog. Using native locale search.')
-          return
+      // Teek 1.6.3 keeps closed popovers mounted with v-show. Repositioning
+      // every hidden panel on each scroll forces repeated document layouts.
+      // Opening, resizing and scrolling a visible panel still call update().
+      transform(source, id) {
+        const file = id.split(/[?#]/, 1)[0].replaceAll('\\', '/')
+        if (file.endsWith('/vitepress/dist/client/theme-default/components/VPSidebarItem.vue') && !id.includes('?')) {
+          // Keep the original VitePress control and active path; only emit
+          // descendants for chapters readers have opened.
+          const group = '<div v-if="item.items && item.items.length" class="items">'
+          if (!source.includes(group)) throw Error('Check VitePress sidebar API after upgrade')
+          return source.replace(group, '<div v-if="!collapsed && item.items && item.items.length" class="items">')
+            .replace('aria-label="toggle section"', 'aria-label="展开或收起目录" :aria-expanded="!collapsed"')
         }
-        return code
-          .replace("import localSearchIndex from", "import { createBookSearch } from 'virtual:book-search'\nimport localSearchIndex from")
-          .replace(load, "createBookSearch(searchIndexData.value, localeIndex.value, vitePressData.page.value.relativePath === 'index.md', MiniSearch,")
-          .replace(query, 'const hits = await index.search(filterTextValue)\n    if (canceled) return\n    results.value = hits.slice(0, 16)')
+        if (file.endsWith('/vitepress-theme-teek/es/composables/use-storage.mjs')) return safeTeekStorage(source)
+        if (file.endsWith('/vitepress-theme-teek/es/components/theme/theme-enhance/src/theme-color.vue2.mjs')) return readerPalette(source)
+        if (!file.endsWith('/vitepress-theme-teek/es/composables/use-popover-size.mjs')) return
+        const binding = 'useEventListener(() => window, "scroll", update);'
+        if (!source.includes(binding) || !source.includes('const popoverEl = computed(')) return
+        return source.replace(binding, 'useEventListener(() => window, "scroll", () => { if (popoverEl.value?.style?.display !== "none") update() });')
       },
-    }, kit.plugin],
+      resolveId(id, importer) {
+        // Only the book button. Keep the nested question marks on hover.
+        if (id === '../../../common/popover/src/index.vue2.mjs' &&
+            importer?.split(/[?#]/, 1)[0].replaceAll('\\', '/').endsWith('/theme-enhance/src/index.vue2.mjs')) {
+          return resolve(root, '.vitepress/theme/ThemePanel.vue')
+        }
+        if (id === './components/spotlight-hover.vue2.mjs' &&
+            importer?.split(/[?#]/, 1)[0].replaceAll('\\', '/').endsWith('/theme-enhance/src/spotlight.vue2.mjs')) {
+          return resolve(root, '.vitepress/theme/BookSpotlight.vue')
+        }
+      },
+    }, {
+      // Local previews reuse the last search index while editing Markdown.
+      name: 'book-search-preview',
+      apply: 'serve',
+      configureServer(server) {
+        const prefix = base + 'book-search/'
+        const directory = resolve(root, process.env.BOOK_OUT_DIR || '.vitepress/dist', 'book-search')
+        server.middlewares.use(async (req, res, next) => {
+          const url = req.url?.split('?', 1)[0]
+          if (!url?.startsWith(prefix)) return next()
+          const file = url.slice(prefix.length)
+          if (!/^(?:index|scopes|(?:text|keys)\/\d+)\.json$/.test(file)) return next()
+          try {
+            const data = await readFile(resolve(directory, file))
+            res.setHeader('Content-Type', 'application/json; charset=utf-8')
+            res.setHeader('Cache-Control', 'no-store')
+            res.end(data)
+          } catch {
+            res.statusCode = 404
+            res.end('Build the search index with npm run build first.')
+          }
+        })
+      },
+    }],
     ssr: { noExternal: ['vitepress-theme-teek'] },
-    build: {
-      assetsInlineLimit: 0,
-      ...(process.env.BOOK_LOW_MEMORY === '1' ? { rollupOptions: { treeshake: false } } : {}),
-    },
+    build: { assetsInlineLimit: 0, rollupOptions: { treeshake: false } },
+    resolve: { alias: [{ find: /^vitepress\/theme$/, replacement: 'vitepress/theme-without-fonts' }] },
   },
   themeConfig: {
-    nav: (settings as { series?: { text: string, link: string }[] }).series ?? [],
     teekHome: false,
-    logoLink: base,
     articleAnalyze: { enabled: false, showInfo: false, showCreateDate: false, imageViewer: { enabled: false } },
     articleUpdate: { enabled: false },
     breadcrumb: { enabled: false },
     toComment: { enabled: false },
+    backTop: { enabled: false },
     image: { enabled: false },
-    // Keep Teek's top-right ThemeEnhance reading panel (layout, max-width, color palette, spotlight) enabled.
     themeEnhance: { enabled: true, themeColor: { disabledInMobile: true } },
-    codeBlock: { enabled: true, collapseHeight: false },
+    codeBlock: { enabled: false },
     anchorScroll: false,
     i18nRouting: false,
     socialLinks: settings.github ? [{ icon: 'github', link: settings.github }] : [],
-    search: {
-      provider: 'local',
-      options: {
-        miniSearch: { options: { tokenize: tokenizeBook } },
-        locales: (settings.lang ?? 'zh-CN').startsWith('zh') ? { root: zhSearch, zh: zhSearch } : { zh: zhSearch },
-        _render(source, env, md) {
-          const searchEnv = { ...env, bookSearch: true }
-          const html = md.render(source, searchEnv)
-          if (searchEnv.frontmatter?.search === false) return ''
-          return html
-            .replace(/<h[1-6]\b[^>]*>[\s\S]*?<\/h[1-6]>/g, heading =>
-              heading.replace(/<a\b([^>]*)>([\s\S]*?)<\/a>/g, (link, attrs, label) =>
-                /\bclass="header-anchor"/.test(attrs) ? link : label,
-              ),
-            )
-        },
-      },
-    },
+
   },
 }
 
 export function readingTheme(sidebar: DefaultTheme.Sidebar, zh: boolean) {
   return {
     sidebar,
-    siteTitle: readerTitle(zh ? settings.title : (settings.enTitle || settings.title),
-      zh ? (settings as { shortTitle?:string }).shortTitle : (settings as { shortEnTitle?:string }).shortEnTitle),
-    ...(zh ? {
-      sidebarMenuLabel: '目录', returnToTopLabel: '回到顶部', langMenuLabel: '切换语言',
-      lightModeSwitchTitle: '切换到浅色', darkModeSwitchTitle: '切换到深色',
-    } : {}),
-    outline: { level: [2, 3] as [number, number], label: zh ? '本节目录' : 'On this page' },
+    outline: false as const,
     docFooter: zh ? { prev: '上一页', next: '下一页' } : { prev: 'Previous page', next: 'Next page' },
+    ...(zh
+      ? {
+          sidebarMenuLabel: '目录',
+          returnToTopLabel: '返回顶部',
+          darkModeSwitchLabel: '主题',
+          lightModeSwitchTitle: '切换到浅色模式',
+          darkModeSwitchTitle: '切换到暗色模式',
+        }
+      : {}),
   }
 }

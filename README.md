@@ -1,8 +1,8 @@
-# More Effective C++ · 中英双语阅读版
+# More Effective C++
 
 [在线阅读](https://epower233.github.io/more-effective-cpp/) · [中文目录](https://epower233.github.io/more-effective-cpp/zh/) · [English contents](https://epower233.github.io/more-effective-cpp/en/) · [EPower 的计算机书架](https://github.com/EPower233/EPower-Books)
 
-Scott Meyers 著。《More Effective C++》共 35 个进阶条款，讨论指针与引用、异常处理、效率和面向对象设计。
+Scott Meyers 著。全书 35 个进阶条款，讨论指针与引用、异常处理、效率和面向对象设计。根据[中文版署名表](https://epower233.github.io/more-effective-cpp/zh/title-page.html)，侯捷撰写[译序](https://epower233.github.io/more-effective-cpp/zh/preface.html)和[导读](https://epower233.github.io/more-effective-cpp/zh/introduction.html)，第 1–28 条署名 ZHC，第 29–35 条署名 WQ。
 
 ## 按主题选读
 
@@ -13,14 +13,31 @@ Scott Meyers 著。《More Effective C++》共 35 个进阶条款，讨论指针
 | 13 | [通过引用捕获异常](https://epower233.github.io/more-effective-cpp/zh/item-13.html) | [Item 13](https://epower233.github.io/more-effective-cpp/en/item-13.html) |
 | 30 | [代理类](https://epower233.github.io/more-effective-cpp/zh/item-30.html) | [Item 30](https://epower233.github.io/more-effective-cpp/en/item-30.html) |
 
-## 阅读方法
+## 附录与出处
 
-- 在有对应译文的条款打开 **Aa**，选择中文、English 或对照。宽屏左右并排，窄屏上下对照。若面板显示“对照滚动”，可选联动或独立滚动。
-- 用 **Aa** 调整字号、行距和纸色。点击书签图标可标记阅读位置、写笔记。下次回到首页，可从“继续阅读”接着读。
-- 进度、书签和笔记保存在当前浏览器。更换设备或清除站点数据前，请从书签面板导出 JSON 备份。
+中文附录另收陈崴翻译的[在 C++ 中计算物件个数](https://epower233.github.io/more-effective-cpp/zh/appendix-counting.html)和[为智能指标实作 operator->*](https://epower233.github.io/more-effective-cpp/zh/appendix-smart-pointers.html)。查找示例中的类、函数或模板，可用[英文示例索引](https://epower233.github.io/more-effective-cpp/en/examples-index.html)。
 
-## 同系列阅读
+[推荐读物](https://epower233.github.io/more-effective-cpp/zh/appendix-reading.html) · [英文版版权页](https://epower233.github.io/more-effective-cpp/en/front-matter.html) · [英文版致谢](https://epower233.github.io/more-effective-cpp/en/acknowledgments.html)
 
-可从顶栏或菜单切换到 Scott Meyers 的另外三本书。各书分别记录阅读进度。
+## 阅读与检索
+
+有两种语言的章节可选“中文”“English”或“中英对照”。对照时，宽屏左右并排，窄屏上下排列，两种语言随页面一起滚动。
+
+按 `Ctrl+K`、`⌘K` 或 `/` 搜索全书。打开 **Aa** 可调字号、行距和纸色，也可打开“单页与打印版”。用“书签与笔记”标记段落，回到首页可继续阅读。进度、书签和笔记保存在当前浏览器。
+
+## 同系列
 
 [Effective C++](https://epower233.github.io/effective-cpp/) · [Effective STL](https://epower233.github.io/effective-stl/) · [Effective Modern C++](https://epower233.github.io/effective-modern-cpp/)
+
+## 本地预览
+
+在仓库根目录使用 Node.js 22，以下命令适用于 Bash。
+
+```sh
+npm ci
+export PAGES_BASE_PATH=/more-effective-cpp/
+npm run build
+npm run preview
+```
+
+打开终端显示的预览地址。若从网站根路径提供内容，将 `PAGES_BASE_PATH` 设为 `/`。

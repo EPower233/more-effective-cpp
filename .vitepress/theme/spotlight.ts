@@ -1,4 +1,5 @@
-// Measure one rendered line in its own pane, including code, math and table rows.
+// Take geometry from the line the reader can see. A .reading-text or
+// .book-part can be many screens high, including not-yet-loaded sections.
 type Band = { top: number, bottom: number }
 type Area = Band & { left: number, right: number }
 const rect = (e: Element) => e.getBoundingClientRect()
@@ -15,7 +16,7 @@ function proseLine(e: Element, y: number): Band | undefined {
   const range = document.createRange()
   function visit(n: Node) {
     if (n instanceof Element) {
-      if (n.matches('.header-anchor, .part-label, .step-id, .footnote-ref, .reader-crosslink, [aria-hidden="true"]')) return
+      if (n.matches('.header-anchor, .part-label, .step-id, .footnote-ref, .taocp-ans-link, [aria-hidden="true"]')) return
       if (n.matches('.katex, .math-unit, img, svg')) {
         for (const r of Array.from(n.getClientRects())) if (valid(r)) bands.push(r)
         return
@@ -73,21 +74,21 @@ export function canGlide(from: Spotlight | undefined, to: Spotlight) {
 
 export function spotlightAt(x: number, y: number, bridge = true): Spotlight | undefined {
   const hit = document.elementFromPoint(x, y)
-  const pane = hit?.closest('.VPDoc main .vp-doc, .bilingual-peer-pane .vp-doc, .bilingual-peer-pane.vp-doc')
-  if (!hit || !pane || hit.closest('button, .reader-crosslink, .book-frontispiece, .book-folio, .book-anchor, summary, input, select, textarea, dialog') ||
+  const pane = hit?.closest('.VPDoc main .vp-doc')
+  if (!hit || !pane || hit.closest('button, .book-pending, .book-anchor, .book-columns, dialog') ||
       document.querySelector('dialog[open]')) return
   const column = rect(pane)
   if (x < column.left || x > column.right) return
   const row = hit.closest('tr')
   const equation = hit.closest('.katex-display, .katex-block')
-  const image = hit.closest('img[data-plate], .book-figure img, figure img, p > img:only-child, figure > svg')
+  const image = hit.closest('img[data-plate], .book-figure img, figure img')
   const code = hit.closest('pre')
-  const prose = hit.closest('p, li, dt, dd, figcaption, h1, h2, h3, h4, h5, h6, .custom-block-title, .algorithm-step, th, td')
+  const prose = hit.closest('p, li, dt, dd, figcaption, h1, h2, h3, h4, h5, h6, .book-notation > div, .v3-sequence > div, .algorithm-step, th, td')
   let band: Band | undefined
   let region: Area = column
   if (row && rect(row).height < 150) {
     band = rect(row)
-    region = rect(row.closest('.book-table, .reader-table-wrap, .table-scroll') || row)
+    region = rect(row.closest('.book-table') || row)
   } else if (image) {
     band = region = rect(image)
   } else if (equation) {

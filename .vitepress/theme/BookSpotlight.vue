@@ -56,8 +56,8 @@ function update() {
 
 function observe() {
   resize?.disconnect()
-  const docs = document.querySelectorAll('.VPDoc main .vp-doc, .bilingual-peer-pane .vp-doc, .bilingual-peer-pane.vp-doc')
-  docs.forEach(doc => resize?.observe(doc))
+  const doc = document.querySelector('.VPDoc main .vp-doc')
+  if (doc) resize?.observe(doc)
 }
 
 onMounted(() => {

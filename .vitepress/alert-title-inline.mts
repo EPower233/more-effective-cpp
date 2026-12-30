@@ -9,16 +9,10 @@ export default function alertTitleInline(md: MarkdownIt) {
     const title = token.meta?.title
     if (typeof title !== 'string') return renderAlert(tokens, index, options, env, renderer)
 
-    const rawClean = title.replace(/^\*+|\*+$/g, '').trim()
-    const isMarginNote = /^(?:边注|页边批注|Margin\s*note|Side\s*note|Graffiti)$/i.test(rawClean)
-
     // A nested inline render must not append the document's footnote block.
     token.meta.title = md.renderInline(title, { ...env, footnotes: undefined })
     try {
-      const html = renderAlert(tokens, index, options, env, renderer)
-      return isMarginNote
-        ? html.replace(/\bcustom-block\b/, 'custom-block book-margin-note')
-        : html
+      return renderAlert(tokens, index, options, env, renderer)
     } finally {
       token.meta.title = title
     }
