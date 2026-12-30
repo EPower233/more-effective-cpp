@@ -5,24 +5,22 @@
 这是合法的：
 
 ~~~cpp
-int data[10][20];                          // 2D array: 10 by 20
+int data[10][20];  // 2D array: 10 by 20
 ~~~
 
 而相同的结构如果使用变量作维的大小的话，是不可以的：
 
 ~~~cpp
-void processInput(int dim1, int dim2)
-{
-  int data[dim1][dim2];                     // error! array dimensions
-  ...                                       // must be known during
+void processInput(int dim1, int dim2) {
+  int data[dim1][dim2];  // error! array dimensions
+  ...                    // must be known during
 }
 ~~~
 
 甚至，在堆分配时都是不合法的：
 
 ~~~cpp
-int *data =
-  new int[dim1][dim2];                      // error!
+int* data = new int[dim1][dim2];  // error!
 ~~~
 
 ## 实现二维数组
@@ -30,7 +28,7 @@ int *data =
 多维数组在 `C++` 中的有用程度和其它语言相同，所以找到一个象样的支持方法是很重要的。常用方法是 `C++` 中的标准方法：用一个类来实现我们所需要的而 `C++` 语言中并没有提供的东西。因此，我们可以定义一个类模板来实现二维数组：
 
 ~~~cpp
-template<class T>
+template <class T>
 class Array2D {
 public:
   Array2D(int dim1, int dim2);
@@ -41,12 +39,10 @@ public:
 现在，我们可以定义我们所需要的数组了：
 
 ~~~cpp
-Array2D<int> data(10, 20);             // fine
-Array2D<float> *data =
-  new Array2D<float>(10, 20);          // fine
-void processInput(int dim1, int dim2)
-{
-  Array2D<int> data(dim1, dim2);       // fine
+Array2D<int>    data(10, 20);                       // fine
+Array2D<float>* data = new Array2D<float>(10, 20);  // fine
+void            processInput(int dim1, int dim2) {
+  Array2D<int> data(dim1, dim2);  // fine
   ...
 }
 ~~~
@@ -62,11 +58,11 @@ cout << data[3][6];
 我们最初的冲动可能是申明一个 `operator[]`\[\]函数：
 
 ~~~cpp
-template<class T>
+template <class T>
 class Array2D {
 public:
   // declarations that won't compile
-  T& operator[][](int index1, int index2);
+  T&       operator[][](int index1, int index2);
   const T& operator[][](int index1, int index2) const;
   ...
 };
@@ -77,11 +73,11 @@ public:
 如果你能容忍奇怪的语法，你可能会学其它语言使用()来索引数组。这么做，你只需重载 `operator()`：
 
 ~~~cpp
-template<class T>
+template <class T>
 class Array2D {
 public:
   // declarations that will compile
-  T& operator()(int index1, int index2);
+  T&       operator()(int index1, int index2);
   const T& operator()(int index1, int index2) const;
   ...
 };
@@ -100,7 +96,7 @@ cout << data(3, 6);
 ~~~cpp
 int data[10][20];
 ...
-cout << data[3][6];          // fine
+cout << data[3][6];  // fine
 ~~~
 
 说明了什么？
@@ -110,16 +106,16 @@ cout << data[3][6];          // fine
 我们可以通过重载 Array2D 类的 `operator[]`来玩同样的把戏。Array2D 的 `operator[]`返回一个新类 Array1D 的对象。再重载 Array1D 的 `operator[]`来返回所需要的二维数组中的元素：
 
 ~~~cpp
-template<class T>
+template <class T>
 class Array2D {
 public:
   class Array1D {
   public:
-    T& operator[](int index);
+    T&       operator[](int index);
     const T& operator[](int index) const;
     ...
   };
-  Array1D operator[](int index);
+  Array1D       operator[](int index);
   const Array1D operator[](int index) const;
   ...
 };
@@ -130,7 +126,7 @@ public:
 ~~~cpp
 Array2D<float> data(10, 20);
 ...
-cout << data[3][6];          // fine
+cout << data[3][6];  // fine
 ~~~
 
 这里，data\[3\]返回一个 Array1d 对象，在这个对象上的 `operator[]`操作返回二维数组中(3,6)位置上的浮点数。
@@ -148,14 +144,14 @@ Array2D 的用户并不需要知道 Array1D 类的存在。这个背后的“一
 支持 `operator[]`的 string 类型，允许用户些下这样的代码：
 
 ~~~cpp
-String s1, s2;           // a string-like class; the
-                         // use of proxies keeps this
-                         // class from conforming to
-                         // the standard string
-...                      // interface
-cout << s1[5];           // read s1
-s2[5] = 'x';             // write s2
-s1[3] = s2[8];           // write s1, read s2
+String s1, s2;  // a string-like class; the
+                // use of proxies keeps this
+                // class from conforming to
+                // the standard string
+...             // interface
+cout << s1[5];  // read s1
+s2[5] = 'x';    // write s2
+s1[3] = s2[8];  // write s1, read s2
 ~~~
 
 注意，`operator[]`可以在两种不同的情况下调用：读一个字符或写一个字符。读是个右值操作；写是个左值操作。（这个名词来自于编译器，左值出现在赋值运算的左边，右值出现在赋值运算的右边。）通常，将一个对象做左值使用意味着它可能被修改，做右值用意味着它不能够被修改。
@@ -167,8 +163,8 @@ s1[3] = s2[8];           // write s1, read s2
 ~~~cpp
 class String {
 public:
-  const char& operator[](int index) const;       // for reads
-  char& operator[](int index);                   // for writes
+  const char& operator[](int index) const;  // for reads
+  char&       operator[](int index);        // for writes
   ...
 };
 ~~~
@@ -178,13 +174,13 @@ public:
 ~~~cpp
 String s1, s2;
 ...
-cout << s1[5];                        // calls non-const operator[],
-                                      // because s1 isn't const
-s2[5] = 'x';                          // also calls non-const
-                                      // operator[]: s2 isn't const
-s1[3] = s2[8];                        // both calls are to non-const
-                                      // operator[], because both s1
-                                      // and s2 are non-const objects
+cout << s1[5];  // calls non-const operator[],
+                // because s1 isn't const
+s2[5] = 'x';    // also calls non-const
+                // operator[]: s2 isn't const
+s1[3] = s2[8];  // both calls are to non-const
+                // operator[], because both s1
+                // and s2 are non-const objects
 ~~~
 
 于是，重载 `operator[]`没能区分读还是写。
@@ -206,26 +202,26 @@ proxy 类可以让我们得到我们所需要的时机，因为我们可以修�
 这里是一个被带引用计数的 string 类用作 proxy 类以区分 `operator[]`是作左值还是右值使用的例子：
 
 ~~~cpp
-class String {                    // reference-counted strings;
-public:                           // see Item 29 for details
-  class CharProxy {               // proxies for string chars
+class String {       // reference-counted strings;
+public:              // see Item 29 for details
+  class CharProxy {  // proxies for string chars
   public:
-    CharProxy(String& str, int index);                // creation
-    CharProxy& operator=(const CharProxy& rhs);       // lvalue
-    CharProxy& operator=(char c);                     // uses
-    operator char() const;                            // rvalue
-                                                      // use
+    CharProxy(String& str, int index);           // creation
+    CharProxy& operator=(const CharProxy& rhs);  // lvalue
+    CharProxy& operator=(char c);                // uses
+               operator char() const;            // rvalue
+                                                 // use
   private:
-    String& theString;            // string this proxy pertains to
-    int charIndex;                // char within that string
-                                  // this proxy stands for
+    String& theString;  // string this proxy pertains to
+    int     charIndex;  // char within that string
+                        // this proxy stands for
   };
   // continuation of String class
-  const CharProxy
-    operator[](int index) const;   // for const Strings
-  CharProxy operator[](int index); // for non-const Strings
+  const CharProxy operator[](int index) const;  // for const Strings
+  CharProxy       operator[](int index);        // for non-const Strings
   ...
-friend class CharProxy;
+  friend class CharProxy;
+
 private:
   RCPtr<StringValue> value;
 };
@@ -234,13 +230,13 @@ private:
 除了增加的 CharProxy 类（我们将在下面讲解）外，这个 String 类与 Item [M29](./item-29.md) 中的最终版本相比，唯一不同之处就是所有的 `operator[]`函数现在返回的是 CharProxy 对象。然而，String 类的用户可以忽略这一点，并当作 `operator[]`返回的仍然是通常形式的字符（或其引用，见 Item [M1](./item-01.md)）来编程：
 
 ~~~cpp
-String s1, s2;           // reference-counted strings
-                         // using proxies
+String s1, s2;  // reference-counted strings
+                // using proxies
 ...
-cout << s1[5];           // still legal, still works
-s2[5] = 'x';             // also legal, also works
-s1[3] = s2[8];           // of course it's legal,
-                         // of course it works
+cout << s1[5];  // still legal, still works
+s2[5] = 'x';    // also legal, also works
+s1[3] = s2[8];  // of course it's legal,
+                // of course it works
 ~~~
 
 有意思的不是它能工作，而是它为什么能工作。
@@ -272,12 +268,10 @@ s1[3] = s2[8];
 “呀，呀，呀！”你叫道，“快给我看。”OK，这是 String 的 opertator\[\]函数的代码：
 
 ~~~cpp
-const String::CharProxy String::operator[](int index) const
-{
+const String::CharProxy String::operator[](int index) const {
   return CharProxy(const_cast<String&>(*this), index);
 }
-String::CharProxy String::operator[](int index)
-{
+String::CharProxy String::operator[](int index) {
   return CharProxy(*this, index);
 }
 ~~~
@@ -292,14 +286,13 @@ String::CharProxy String::operator[](int index)
 
 ~~~cpp
 String::CharProxy::CharProxy(String& str, int index)
-: theString(str), charIndex(index) {}
+    : theString(str), charIndex(index) {}
 ~~~
 
 将 proxy 对象作右值使用时很简单－－只需返回它所扮演的字符就可以了：
 
 ~~~cpp
-String::CharProxy::operator char() const
-{
+String::CharProxy::operator char() const {
   return theString.value->data[charIndex];
 }
 ~~~
@@ -309,9 +302,7 @@ String::CharProxy::operator char() const
 回头再看 CahrProxy 的赋值操作的实现，这是我们必须处理 proxy 对象所扮演的字符作赋值的目标（即左值）使用的地方。我们可以将 CharProxy 的赋值操作实现如下：
 
 ~~~cpp
-String::CharProxy&
-String::CharProxy::operator=(const CharProxy& rhs)
-{
+String::CharProxy& String::CharProxy::operator=(const CharProxy& rhs) {
   // if the string is sharing a value with other String objects,
   // break off a separate copy of the value for this string only
   if (theString.value->isShared()) {
@@ -319,8 +310,7 @@ String::CharProxy::operator=(const CharProxy& rhs)
   }
   // now make the assignment: assign the value of the char
   // represented by rhs to the char represented by *this
-  theString.value->data[charIndex] =
-    rhs.theString.value->data[rhs.charIndex];
+  theString.value->data[charIndex] = rhs.theString.value->data[rhs.charIndex];
   return *this;
 }
 ~~~
@@ -330,8 +320,7 @@ String::CharProxy::operator=(const CharProxy& rhs)
 第二个 CharProxy 的赋值操作是类似的：
 
 ~~~cpp
-String::CharProxy& String::CharProxy::operator=(char c)
-{
+String::CharProxy& String::CharProxy::operator=(char c) {
   if (theString.value->isShared()) {
     theString.value = new StringValue(theString.value->data);
   }
@@ -350,7 +339,7 @@ String::CharProxy& String::CharProxy::operator=(char c)
 
 ~~~cpp
 String s1 = "Hello";
-char *p = &s1[1];            // error!
+char*  p  = &s1[1];  // error!
 ~~~
 
 表达式 s1\[1\]返回一个 CharProxy，于是“=”的右边是一个 CharProxy \*。没有从 CharProxy \*到 char \*的转换函数，所以 p 的初始化过程编译失败了。通常，取 proxy 对象地址的操作与取实际对象地址的操作得到的指针，其类型是不同的。
@@ -363,8 +352,8 @@ public:
   class CharProxy {
   public:
     ...
-    char * operator&();
-    const char * operator&() const;
+    char*       operator&();
+    const char* operator&() const;
     ...
   };
   ...
@@ -374,8 +363,7 @@ public:
 这些函数很容易实现。const 版本返回其扮演的字符的 const 型的指针：
 
 ~~~cpp
-const char * String::CharProxy::operator&() const
-{
+const char* String::CharProxy::operator&() const {
   return &(theString.value->data[charIndex]);
 }
 ~~~
@@ -383,8 +371,7 @@ const char * String::CharProxy::operator&() const
 非 const 版本有多一些操作，因为它返回的指针指项的字符可以被修改。它和 Item [M29](./item-29.md) 中的非 const 的 `String::operator`\[\]行为相似，实现也很接近：
 
 ~~~cpp
-char * String::CharProxy::operator&()
-{
+char* String::CharProxy::operator&() {
   // make sure the character to which this function returns
   // a pointer isn't shared by any other String objects
   if (theString.value->isShared()) {
@@ -403,18 +390,18 @@ char * String::CharProxy::operator&()
 char 和代理它的 CharProxy 的第二个不同之处出现带引用计数的数组模板中如果我们想用 proxy 类来区分其 `operator[]`作左值还是右值时：
 
 ~~~cpp
-template<class T>                        // reference-counted array
-class Array {                            // using proxies
+template <class T>  // reference-counted array
+class Array {       // using proxies
 public:
   class Proxy {
   public:
     Proxy(Array<T>& array, int index);
     Proxy& operator=(const T& rhs);
-    operator T() const;
+           operator T() const;
     ...
   };
   const Proxy operator[](int index) const;
-  Proxy operator[](int index);
+  Proxy       operator[](int index);
   ...
 };
 ~~~
@@ -424,9 +411,9 @@ public:
 ~~~cpp
 Array<int> intArray;
 ...
-intArray[5] = 22;                    // fine
-intArray[5] += 5;                    // error!
-++intArray[5];                       // error!
+intArray[5] = 22;  // fine
+intArray[5] += 5;  // error!
+++intArray[5];     // error!
 ~~~
 
 如我们所料，当 `operator[]`作最简单的赋值操作的目标时，是成功的，但当它出现 `operator+=`和 `operator++` 的左侧时，失败了。因为 `operator[]`返回一个 proxy 对象，而它没有 `operator+=`和 `operator++` 操作。同样的情况存在于其它需要左值的操作中，包括 `operator*=`、`operator<<`=、`operator--`等等。如果你想让这些操作你作用在 `operator[]`上，必须为 `Arrar<T>`::Proxy 类定义所有这些函数。这是一个极大量的工作，你可能不愿意去做的。不幸的是，你要么去做这些工作，要么没有这些操作，不能两全。
@@ -447,8 +434,8 @@ Array<Rational> array;
 这是我们所期望的使用方式，但我们很失望：
 
 ~~~cpp
-cout << array[4].numerator();                     // error!
-int denom = array[22].denominator();              // error!
+cout << array[4].numerator();         // error!
+int denom = array[22].denominator();  // error!
 ~~~
 
 现在，不同之处很清楚了；`operator[]`返回一个 proxy 对象而不是实际的 Rational 对象。但成员函数 `numerator()`和 `denominator()`只存在于 Rational 对象上，而不是其 proxy 对象。因此，你的编译器发出了抱怨。要使得 proxy 对象的行为和它们所扮演的对象一致，你必须重载可作用于实际对象的每一个函数。
@@ -456,11 +443,11 @@ int denom = array[22].denominator();              // error!
 另一个 proxy 对象替代实际对象失败的情况是作为非 const 的引用传给函数：
 
 ~~~cpp
-void swap(char& a, char& b);                      // swaps the value of a and b
-String s = "+C+";                                 // oops, should be "C++"
-swap(s[0], s[1]);                                 // this should fix the
-                                                  // problem, but it won't
-                                                  // compile
+void   swap(char& a, char& b);  // swaps the value of a and b
+String s = "+C+";               // oops, should be "C++"
+swap(s[0], s[1]);               // this should fix the
+                                // problem, but it won't
+                                // compile
 ~~~
 
 `String::operator`\[\]返回一个 CharProxy 对象，但 `swap()`函数要求它所参数是 char &amp;类型。一个 CharProxy 对象可以印式地转换为一个 char，但没有转换为 char &amp;的转换函数。而它可能转换成的 char 并不能成为 swap 的 char &amp;参数，因为这个 char 是一个临时对象（它是 operator `char()`的返回值），根据 Item [M19](./item-19.md) 的解释，拒绝将临时对象绑定为非 const 的引用的形参是有道理的。
@@ -479,8 +466,8 @@ void watchTV(const TVStation& station, float hoursToWatch);
 借助于 int 到 TVStation 的隐式类型转换（见 Item [M5](./item-05.md)），我们可以这么做：
 
 ~~~cpp
-watchTV(10, 2.5);                       // watch channel 10 for
-                                        // 2.5 hours
+watchTV(10, 2.5);  // watch channel 10 for
+                   // 2.5 hours
 ~~~
 
 然而，当使用那个用 proxy 类区分 `operator[]`作左右值的带引用计数的数组模板时，我们就不能这么做了：
@@ -488,9 +475,9 @@ watchTV(10, 2.5);                       // watch channel 10 for
 ~~~cpp
 Array<int> intArray;
 intArray[4] = 10;
-watchTV(intArray[4], 2.5);              // error! no conversion
-                                        // from Proxy<int> to
-                                        // TVStation
+watchTV(intArray[4], 2.5);  // error! no conversion
+                            // from Proxy<int> to
+                            // TVStation
 ~~~
 
 由于问题发生在隐式类型转换上，它很难解决。实际上，更好的设计应该是申明它的构造函数为 explicit，以使得第一次的调用 `watchTV()`的行为都编译失败。关于隐式类型转换的细节和 explicit 对此的影响见 Item [M5](./item-05.md)。

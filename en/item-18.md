@@ -5,7 +5,7 @@ In [Item 17](./item-17.md), I extolled the virtues of laziness, of putting thing
 Consider, for example, a template for classes representing large collections of numeric data:
 
 ```cpp
-template<class NumericalType>
+template <class NumericalType>
 class DataCollection {
 public:
   NumericalType min() const;
@@ -69,19 +69,21 @@ Caching is one way to amortize the cost of anticipated computations. Prefetching
 Excuse me? You say you don’t worry about such low-level things as disk controllers or CPU caches? No problem. Prefetching can yield dividends for even one as high-level as you. Imagine, for example, you’d like to implement a template for dynamic arrays, i.e., arrays that start with a size of one and automatically extend themselves so that all non-negative indices are valid:
 
 ```cpp
-template<class T>                // template for dynamic
-class DynArray { ... };          // array-of-T classes
+template <class T>  // template for dynamic
+class DynArray {
+  ...
+};  // array-of-T classes
 
-DynArray<double> a;              // at this point, only a[0]
-                                 // is a legitimate array
-                                 // element
+DynArray<double> a;  // at this point, only a[0]
+                     // is a legitimate array
+                     // element
 
-a[22] = 3.5;                     // a is automatically
-                                 // extended: valid indices
-                                 // are now 0-22
+a[22] = 3.5;  // a is automatically
+              // extended: valid indices
+              // are now 0-22
 
-a[32] = 0;                       // a extends itself again;
-                                 // now a[0]-a[32] are valid
+a[32] = 0;  // a extends itself again;
+            // now a[0]-a[32] are valid
 ```
 
 How does a `DynArray` object go about extending itself when it needs to? A straightforward strategy would be to allocate only as much additional memory as needed, something like this:
@@ -127,16 +129,16 @@ T& DynArray<T>::operator[](int index)
 This function allocates twice as much memory as needed each time the array must be extended. If we look again at the usage scenario we saw earlier, we note that the `DynArray` must allocate additional memory only once, even though its logical size is extended twice:
 
 ```cpp
-DynArray<double> a;              // only a[0] is valid
+DynArray<double> a;  // only a[0] is valid
 
-a[22] = 3.5;                     // new is called to expand
-                                 // a's storage through
-                                 // index 44; a's logical
-                                 // size becomes 23
+a[22] = 3.5;  // new is called to expand
+              // a's storage through
+              // index 44; a's logical
+              // size becomes 23
 
-a[32] = 0;                       // a's logical size is
-                                 // changed to allow a[32],
-                                 // but new isn't called
+a[32] = 0;  // a's logical size is
+            // changed to allow a[32],
+            // but new isn't called
 ```
 
 If `a` needs to be extended again, that extension, too, will be inexpensive, provided the new maximum index is no greater than 44.

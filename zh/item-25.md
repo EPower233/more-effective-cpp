@@ -5,21 +5,21 @@
 很简单。尽管虚拟构造函数看起来好像没有意义，其实它们有非常大的用处（如果你认为没有意义的想法就没有用处，那么你怎么解释现代物理学的成就呢？）（因为现代物理学的主要成就是狭义、广义相对论，量子力学，这些理论看起来都好象很荒谬，不好理解。译者注）。例如，假设你编写一个程序，用来进行新闻报道的工作，每一条新闻报道都由文字或图片组成。你可以这样管理它们：
 
 ~~~cpp
-class NLComponent {               //用于 newsletter components
-public:                           // 的抽象基类
-  ...                             //包含至少一个纯虚函数
+class NLComponent {  //用于 newsletter components
+public:              // 的抽象基类
+  ...                //包含至少一个纯虚函数
 };
-class TextBlock: public NLComponent {
+class TextBlock : public NLComponent {
 public:
-  ...                             // 不包含纯虚函数
+  ...  // 不包含纯虚函数
 };
-class Graphic: public NLComponent {
+class Graphic : public NLComponent {
 public:
-  ...                             // 不包含纯虚函数
+  ...  // 不包含纯虚函数
 };
-class NewsLetter {                // 一个 newsletter 对象
-public:                           // 由NLComponent 对象
-  ...                             // 的链表组成
+class NewsLetter {  // 一个 newsletter 对象
+public:             // 由NLComponent 对象
+  ...               // 的链表组成
 private:
   list<NLComponent*> components;
 };
@@ -61,20 +61,20 @@ NewsLetter::NewsLetter(istream& str)
 class NewsLetter {
 public:
   ...
+
 private:
   // 为建立下一个NLComponent对象从str读取数据,
   // 建立component 并返回一个指针。
-  static NLComponent * readComponent(istream& str);
-   ...
+  static NLComponent* readComponent(istream& str);
+  ...
 };
-  NewsLetter::NewsLetter(istream& str)
-  {
-    while (str) {
-        // 把readComponent返回的指针添加到components链表的最后，
-        // "push_back" 一个链表的成员函数，用来在链表最后进行插入操作。
-        components.push_back(readComponent(str));
-    }
- }
+NewsLetter::NewsLetter(istream& str) {
+  while (str) {
+    // 把readComponent返回的指针添加到components链表的最后，
+    // "push_back" 一个链表的成员函数，用来在链表最后进行插入操作。
+    components.push_back(readComponent(str));
+  }
+}
 ~~~
 
 考虑一下 readComponent 所做的工作。它根据所读取的数据建立了一个新对象，或是 TextBlock 或是 Graphic。因为它能建立新对象，它的行为与构造函数相似，而且因为它能建立不同类型的对象，我们称它为虚拟构造函数。虚拟构造函数是指能够根据输入给它的数据的不同而建立不同类型的对象。虚拟构造函数在很多场合下都有用处，从磁盘（或者通过网络连接，或者从磁带机上）读取对象信息只是其中的一个应用。（WQ 加注：`readComponent()`的实现可详见《汤姆.斯旺 C＋＋编程秘诀》）
@@ -85,19 +85,23 @@ private:
 class NLComponent {
 public:
   // declaration of virtual copy constructor
-  virtual NLComponent * clone() const = 0;
+  virtual NLComponent* clone() const = 0;
   ...
 };
-class TextBlock: public NLComponent {
+class TextBlock : public NLComponent {
 public:
-  virtual TextBlock * clone() const         // virtual copy
-  { return new TextBlock(*this); }          // constructor
+  virtual TextBlock* clone() const  // virtual copy
+  {
+    return new TextBlock(*this);
+  }  // constructor
   ...
 };
-class Graphic: public NLComponent {
+class Graphic : public NLComponent {
 public:
-  virtual Graphic * clone() const            // virtual copy
-  { return new Graphic(*this); }             // constructor
+  virtual Graphic* clone() const  // virtual copy
+  {
+    return new Graphic(*this);
+  }  // constructor
   ...
 };
 ~~~
@@ -113,21 +117,20 @@ class NewsLetter {
 public:
   NewsLetter(const NewsLetter& rhs);
   ...
+
 private:
   list<NLComponent*> components;
 };
-NewsLetter::NewsLetter(const NewsLetter& rhs)
-{
+NewsLetter::NewsLetter(const NewsLetter& rhs) {
   // 遍历整个rhs链表，使用每个元素的虚拟拷贝构造函数
   // 把元素拷贝进这个对象的component链表。
   // 有关下面代码如何运行的详细情况，请参见条款M35.
-  for (list<NLComponent*>::const_iterator it =
-          rhs.components.begin();
+  for (list<NLComponent*>::const_iterator it = rhs.components.begin();
        it != rhs.components.end();
        ++it) {
-  // "it" 指向rhs.components的当前元素，调用元素的clone函数，
-  // 得到该元素的一个拷贝，并把该拷贝放到
-  // 这个对象的component链表的尾端。
+    // "it" 指向rhs.components的当前元素，调用元素的clone函数，
+    // 得到该元素的一个拷贝，并把该拷贝放到
+    // 这个对象的component链表的尾端。
     components.push_back((*it)->clone());
   }
 }
@@ -148,25 +151,25 @@ public:
   virtual ostream& operator<<(ostream& str) const = 0;
   ...
 };
-class TextBlock: public NLComponent {
+class TextBlock : public NLComponent {
 public:
   // 虚拟输出操作符(同样不寻常)
   virtual ostream& operator<<(ostream& str) const;
 };
-class Graphic: public NLComponent {
+class Graphic : public NLComponent {
 public:
   // 虚拟输出操作符 (让就不寻常)
   virtual ostream& operator<<(ostream& str) const;
 };
 TextBlock t;
-Graphic g;
+Graphic   g;
 ...
-t << cout;                                  // 通过virtual operator<<
-                                            //把t打印到cout中。
-                                            // 不寻常的语法
-g << cout;                                  //通过virtual operator<<
-                                            //把g打印到cout中。
-                                            //不寻常的语法
+t << cout;  // 通过virtual operator<<
+            //把t打印到cout中。
+            // 不寻常的语法
+g << cout;  //通过virtual operator<<
+            //把g打印到cout中。
+            //不寻常的语法
 ~~~
 
 类的使用者得把 stream 对象放到&lt;&lt;符号的右边，这与输出操作符一般的用发相反。为了能够回到正常的语法上来，我们必须把 `operator<<`移出 TextBlock 和 Graphic 类，但是如果我们这样做，就不能再把它声明为虚拟了。）
@@ -179,19 +182,17 @@ public:
   virtual ostream& print(ostream& s) const = 0;
   ...
 };
-class TextBlock: public NLComponent {
+class TextBlock : public NLComponent {
 public:
   virtual ostream& print(ostream& s) const;
   ...
 };
-class Graphic: public NLComponent {
+class Graphic : public NLComponent {
 public:
   virtual ostream& print(ostream& s) const;
   ...
 };
-inline
-ostream& operator<<(ostream& s, const NLComponent& c)
-{
+inline ostream& operator<<(ostream& s, const NLComponent& c) {
   return c.print(s);
 }
 ~~~

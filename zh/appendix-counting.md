@@ -29,15 +29,14 @@ template 等术语，皆保留不译。
 ~~~cpp
 class Widget {
 public:
-    Widget() { ++count; }
-    Widget(const Widget&) { ++count; }
-    ~Widget() { --count; }
+  Widget() { ++count; }
+  Widget(const Widget&) { ++count; }
+  ~Widget() { --count; }
 
-    static size_t howMany()
-    { return count; }
+  static size_t howMany() { return count; }
 
 private:
-    static size_t count;
+  static size_t count;
 };
 
 // count 的定义。这应该放在一个实作档中。
@@ -63,8 +62,10 @@ size_t Widget::count = 0;
 虽然你正全心全意地解决「物件计数」相关问题，请允许我把焦点暂时切换到一个似乎无关的主题上。这个主题就是「当 constructors 丢出异常，new 和 delete 之间的关系」。当你要求 `C++` 动态配置一个 object，你会像这样地使用 new 运算式：
 
 ~~~cpp
-class ABCD { ... }; // ABCD = "A Big Complex Datatype"
-ABCD *p = new ABCD; // 这是一个 new 运算式
+class ABCD {
+  ...
+};                   // ABCD = "A Big Complex Datatype"
+ABCD* p = new ABCD;  // 这是一个 new 运算式
 ~~~
 
 这个 new 运算式的意义在语言层面已经确定，其行为无论如何无法被改变。它做两件事情。第一，它呼叫一个名为 operator new 的记忆体配置函式。这个函式的责任是找出足够置放一个 ABCD object 的记忆体。如果配置成功，new 运算式接下来就唤起一个 ABCD constructor，在 operator new 找出的那块空间上建立一个 ABCD object。
@@ -85,13 +86,13 @@ ABCD *p = new ABCD; // 这是一个 new 运算式
 // 稍後有一些讨论，告诉你为什麽这样的设计并不很正确
 class Counter {
 public:
-    Counter() { ++count; }
-    Counter(const Counter&) { ++count; }
-    ~Counter() { --count; }
-    static size_t howMany()
-        { return count; }
+  Counter() { ++count; }
+  Counter(const Counter&) { ++count; }
+  ~Counter() { --count; }
+  static size_t howMany() { return count; }
+
 private:
-    static size_t count;
+  static size_t count;
 };
 // 以下这行仍然应该放在一个实作档中。
 size_t Counter::count = 0;
@@ -103,14 +104,14 @@ size_t Counter::count = 0;
 // 在需要计数的 class 中内嵌一个 Counter object。
 class Widget {
 public:
-    .....  // Widget 该有的所有 public 成员，
-           // 都放在这里。
-    static size_t howMany()
-    { return Counter::howMany(); }
+  .....  // Widget 该有的所有 public 成员，
+       // 都放在这里。
+  static size_t howMany() { return Counter::howMany(); }
+
 private:
-    .....  // Widget 该有的所有 private 成员，
-           // 都放在这里。
-    Counter c;
+  .....  // Widget 该有的所有 private 成员，
+       // 都放在这里。
+  Counter c;
 };
 ~~~
 
@@ -118,12 +119,12 @@ private:
 
 ~~~cpp
 // 让需要计数的 class 继承自 Counter
-class Widget: public Counter {
-    .....  // Widget 该有的所有 public 成员，
-           // 都放在这里。
+class Widget : public Counter {
+  .....  // Widget 该有的所有 public 成员，
+       // 都放在这里。
 private:
-    .....  // Widget 该有的所有 private 成员，
-           // 都放在这里。
+  .....  // Widget 该有的所有 private 成员，
+       // 都放在这里。
 };
 ~~~
 
@@ -134,20 +135,19 @@ private:
 让我再说一次。Counter 变成一个 template：
 
 ~~~cpp
-template<typename T>
+template <typename T>
 class Counter {
 public:
-    Counter() { ++count; }
-    Counter(const Counter&) { ++count; }
-    ~Counter() { --count; }
-    static size_t howMany()
-    { return count; }
+  Counter() { ++count; }
+  Counter(const Counter&) { ++count; }
+  ~Counter() { --count; }
+  static size_t howMany() { return count; }
+
 private:
-    static size_t count;
+  static size_t count;
 };
-template<typename T>
-size_t
-Counter<T>::count = 0; // 现在这一行可以放进表头档中了。
+template <typename T>
+size_t Counter<T>::count = 0;  // 现在这一行可以放进表头档中了。
 ~~~
 
 於是前述的第一种实作法改变为这样：
@@ -156,12 +156,12 @@ Counter<T>::count = 0; // 现在这一行可以放进表头档中了。
 // 在需要计数的 class T 中内嵌一个 Counter<T> object。
 class Widget {
 public:
-    .....
-    static size_t howMany()
-    {return Counter<Widget>::howMany();}
+  .....
+  static size_t howMany() { return Counter<Widget>::howMany(); }
+
 private:
-    .....
-    Counter<Widget> c;
+  .....
+  Counter<Widget> c;
 };
 ~~~
 
@@ -169,8 +169,8 @@ private:
 
 ~~~cpp
 // 让需要计数的 class T 继承自 Counter<T>
-class Widget: public Counter<Widget> {
-    .....
+class Widget : public Counter<Widget> {
+  .....
 };
 ~~~
 
@@ -189,14 +189,14 @@ patterns 的命名是一种艺术，我对此并不擅长。不过我或许会�
 然而，任何时候只要牵涉 base classes 这个主题，就不要忘记 virtual destructors。Counter 应该有这样一个东西吗？良好的 `C++` 物件导向设计规范说，是的，它应该有一个 virtual destructor。如果它没有，那麽当我们透过一个 base class pointer 来删除一个 derived class object 时，会导致不可预期（未有定义）的结果，而且通常是不受欢迎的：
 
 ~~~cpp
-class Widget: public Counter<Widget>
-{ ... };
-Counter<Widget> *pw =
-    new Widget;  // 获得一个 base class pointer，
-                 // 指向一个 derived class object。
+class Widget : public Counter<Widget> {
+  ...
+};
+Counter<Widget>* pw = new Widget;  // 获得一个 base class pointer，
+                                   // 指向一个 derived class object。
 ......
-delete pw; // 此将导致未知的结果 ─ 如果 base class
-           // 缺乏一个 virtual destructor。
+delete pw;  // 此将导致未知的结果 ─ 如果 base class
+            // 缺乏一个 virtual destructor。
 ~~~
 
 如此的行为将违反我们的需求条件：由於上述程式码没有任何不合理之处，我们的「物件计数」设计理应有绝对安全的表现。因此，这是 Counter 应该有个 virtual destructor 的强烈理由。
@@ -206,30 +206,32 @@ delete pw; // 此将导致未知的结果 ─ 如果 base class
 唯一的避免之道就是，找出一种方法，阻止客端「透过一个 base class pointer 删除一个 derived class object」。将 Counter 中的 operator delete 宣告为 private，似乎是一个合情合理的办法：
 
 ~~~cpp
-template<typename T>
+template <typename T>
 class Counter {
 public:
-    .....
+  .....
+
 private:
-    void operator delete(void*);
-    .....
+  void operator delete(void*);
+  .....
 };
 ~~~
 
 但如此一来，delete 运算式无法编译成功：
 
 ~~~cpp
-class Widget: public Counter<Widget> { ... };
-Counter<Widget> *pw = new Widget;  ......
-delete pw; // 错误。因为我们无法唤起 private operator delete
+class Widget : public Counter<Widget> {
+  ...
+};
+Counter<Widget>* pw = new Widget;
+...... delete pw;  // 错误。因为我们无法唤起 private operator delete
 ~~~
 
 真是不幸。不过，真正有趣的是，new 运算式也不应该通过编译：
 
 ~~~cpp
-Counter<Widget> *pw =
-    new Widget;  // 这一行应该无法通过编译，
-                 // 因为 operator delete 是 private
+Counter<Widget>* pw = new Widget;  // 这一行应该无法通过编译，
+                                   // 因为 operator delete 是 private
 ~~~
 
 请回忆一下稍早我对於 new, delete, exceptions（异常）的讨论，我说 `C++` 的执行期系统（runtime system）有责任释放被 operator new 配置的记忆体 ─ 如果後继被呼叫的 constructor 失败的话。同时也请回忆一下，operator delete 是用来执行记忆体释放动作的函式。由於我们将 Counter 的 operator delete 宣告为 private，这会使得「藉由 new，将 objects 产生於 heap」的企图永远失败。
@@ -243,15 +245,16 @@ Counter<Widget> *pw =
 这几乎谈不上是什麽重大的启示。毕竟，增加一个 data member 而导致 objects 的大小增加，会令你惊讶吗？但是再看一眼，再想一想，请注意 Counter 的定义：
 
 ~~~cpp
-template<typename T>
+template <typename T>
 class Counter {
 public:
-    Counter();
-    Counter(const Counter&);
-    ~Counter();
-    static size_t howMany();
+  Counter();
+  Counter(const Counter&);
+  ~Counter();
+  static size_t howMany();
+
 private:
-    static size_t count;
+  static size_t count;
 };
 ~~~
 
@@ -266,23 +269,24 @@ private:
 再一次看看继承式设计的代码，那导致我们必须为 Counter 考虑一个 virtual destructor：
 
 ~~~cpp
-class Widget: public Counter<Widget>
-{ ... };
-Counter<Widget> *pw = new Widget;
+class Widget : public Counter<Widget> {
+  ...
+};
+Counter<Widget>* pw = new Widget;
 ......
-delete
-pw;  // 导致未定义的（未知的）结果 ─
-     // 如果 Counter 缺乏一个 virtual destructor。
+delete pw;  // 导致未定义的（未知的）结果 ─
+            // 如果 Counter 缺乏一个 virtual destructor。
 ~~~
 
 稍早我们曾经试着藉由「阻止 delete 运算式顺利编译」而阻止这一系列动作，但是我们发现，那同时也阻止了 new 运算式的顺利编译。除此之外，还有其他某些东西也是我们可以禁止的。我们可以禁止一个 Widget\* pointer（这是 new 的回传值）被隐式转型为一个 `Counter<Widget>`\* pointer。换句话说，我们可以阻止继承体系中的指标型别转换。我们唯一需要做的就是将「public 继承」改为「private 继承」：
 
 ~~~cpp
-class Widget: private Counter<Widget>
-{ ... };
-Counter<Widget> *pw =
-    new Widget;  // 错误! 没有隐式转换函式（implicit conversion）可以
-                 // 将 Widget* 转为 Counter<Widget>*
+class Widget : private Counter<Widget> {
+  ...
+};
+Counter<Widget>* pw
+    = new Widget;  // 错误! 没有隐式转换函式（implicit conversion）可以
+                   // 将 Widget* 转为 Counter<Widget>*
 ~~~
 
 此外，我们很开心地发现，以 Counter 做为 base class，并不会增加 Widget 的大小─ 如果和 Widget 独立个体的大小相比的话。是的，我知道我才刚刚告诉过你，没有任何 class 的大小为 0，但是 ─ 唔，那并不是我真正的意思。 我的真正意思是，没有任何一个 objects 的大小为 0。`C++` 标准规格说得很清楚，一个 derived object 之中的「base-class 成份」的大小可以是 0。事实上，许多编译器都发展出所谓的「空白基础类别最佳化技术」（empty base optimization）\[注 4\]。
@@ -294,28 +298,28 @@ Counter<Widget> *pw =
 这样的设计对客端而言很容易使用，但是可能有人会咕哝说，还可以更简单。使用 private 继承机制，意味 howMany( ) 会在衍生类别中成为 private，所以衍生类别中必须含入一个 using declaration，使 howMany( ) 成为 public，才能被客端所用：
 
 ~~~cpp
-class Widget: private Counter<Widget> {
+class Widget : private Counter<Widget> {
 public:
-    // 让 howMany 成为 public
-    using Counter<Widget>::howMany;
-    ..... // Widget 的剩馀部份没有改变。
+  // 让 howMany 成为 public
+  using Counter<Widget>::howMany;
+  .....  // Widget 的剩馀部份没有改变。
 };
-class ABCD: private Counter<ABCD> {
+class ABCD : private Counter<ABCD> {
 public:
-    // 让 howMany 成为 public
-    using Counter<ABCD>::howMany;
-    ..... // ABCD 的剩馀部份没有改变。
+  // 让 howMany 成为 public
+  using Counter<ABCD>::howMany;
+  .....  // ABCD 的剩馀部份没有改变。
 };
 ~~~
 
 对那些并不支援 namespaces（命名空间）的编译器而言，以上目的也可以改用旧有的存取层级来完成（但并不被鼓励）：
 
 ~~~cpp
-class Widget: private Counter<Widget> {
+class Widget : private Counter<Widget> {
 public:
-    // 让 howMany 成为 public
-    Counter<Widget>::howMany;
-    ..... // Widget 的剩馀部份没有改变。
+  // 让 howMany 成为 public
+  Counter<Widget>::howMany;
+  .....  // Widget 的剩馀部份没有改变。
 };
 ~~~
 
@@ -326,13 +330,11 @@ public:
 但这里出现了模棱两可（ambiguity）的问题。哪一个 howMany( ) 对 SpecialWidget 而言才是可用的呢？是继承自 Widget 的那个，或是继承自 `Counter<SpecialWidget>` 的那个？我们所希望的，当然是来自 `Counter<SpecialWidget>` 的那个，但是我们没办法在未明确写出 `SpecialWidget::howMany`( ) 的情况下说出我们的心愿。幸运的是，它只是一个简单的 inline 函式：
 
 ~~~cpp
-class SpecialWidget: public Widget,
-                  private Counter<SpecialWidget> {
+class SpecialWidget : public Widget, private Counter<SpecialWidget> {
 public:
-    .....
-    static size_t howMany()
-    { return Counter<SpecialWidget>::howMany(); }
-    .....
+  .....
+  static size_t howMany() { return Counter<SpecialWidget>::howMany(); }
+  .....
 };
 ~~~
 
@@ -403,14 +405,15 @@ malloc( ) 在 `C++` 中的对等物是 operator new，free( ) 在 `C++` 中的�
 operator new 的正常标记（signature）是：
 
 ~~~cpp
-void * operator new(size_t) throw (std::bad_alloc);
+void* operator new(size_t) throw(std::bad_alloc);
 ~~~
 
 （从现在起，为了简化，我将刻意忽略 exception specifications（译注：就是上述的 throw (`std::bad_alloc`)），因为它们和我目前要说的重点没有什麽密切关系。）operator new 的重载版本只能增加新叁数，所以一个 operator new 重载版本可能长这个样子：
 
 ~~~cpp
-void * operator new(size_t, void *whereToPutObject)
-{ return whereToPutObject; }
+void* operator new(size_t, void* whereToPutObject) {
+  return whereToPutObject;
+}
 ~~~
 
 这个特殊版本的 operator new 接受一个额外的 void\* 引数，指出此函式应该回传什麽指标。由於这个特殊形式在 `C++` 标准程式库中是如此常见而有用（宣告於表头档 &lt;new&gt;），因而有了一个属於自己的名称："placement new"。这个名称表现出其目的：允许程序员指出「一个 object 应该诞生於记忆体何处」。
@@ -430,15 +433,17 @@ void operator delete(void*);
 现在让我们重回本文所讨论的一个主题。当 heap object 在建构期间丢出一个异常，会发生什麽事？再次考虑以下这个简单例子：
 
 ~~~cpp
-class ABCD { ... };
-ABCD *p = new ABCD;
+class ABCD {
+  ...
+};
+ABCD* p = new ABCD;
 ~~~
 
 假设产生 ABCD object 时导致了一个异常。前列的主文内容指出，如果异常来自 ABCD 建构式，operator delete 会自动被唤起，释放 operator new 所配置的记忆体。但如果 operator new 被多载化，情况将如何？如果不同版本的 operator new 以不同的方式配置记忆体，情况又将如何？operator delete 如何知道该怎麽做才能正确释放记忆体？此外，如果 ABCD object 系以 placement new 产生出来（像下面这样），又该如何：
 
 ~~~cpp
-void *objectBuffer = getPointerToStaticBuffer();
-ABCD *p = new (objectBuffer) ABCD; // 在一个静态缓冲区中产生一个 ABCD object
+void* objectBuffer = getPointerToStaticBuffer();
+ABCD* p = new (objectBuffer) ABCD;  // 在一个静态缓冲区中产生一个 ABCD object
 ~~~
 
 上述那个 placement new 并不配置任何记忆体。它只是传回一个指标，指向那个它所接受的静态缓冲区。也因此，不需要任何释放动作。
@@ -452,6 +457,6 @@ ABCD *p = new (objectBuffer) ABCD; // 在一个静态缓冲区中产生一个 AB
 译注：根据我的测试，GNU `C++` 2.9, Borland `C++`Builder 40, Microsoft Visual `C++` 6.0 三家编译器都已经支援 placement 版本的 operator delete。其中以 Visual `C++` 最为体贴，当「没有任何一个版本的 placement delete 的额外叁数能够对应於被唤起之 placement new 的额外叁数」时，Visual `C++` 会给你一个警告讯息：
 
 ~~~cpp
-no matching operator delete found; memory will not be freed if initialization throws
-an exception.
+no matching                                          operator delete found;
+memory will not be freed if initialization throws an exception.
 ~~~

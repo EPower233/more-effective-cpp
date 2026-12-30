@@ -29,17 +29,21 @@ You need a virtual destructor whenever someone deletes a `B*` that actually poin
 Here `B` is a base class and `D` is a derived class. In other words, this author suggests that if your program looks like this, you don’t need a virtual destructor in `B`:
 
 ```cpp
-class B { ... };                 // no virtual dtor needed
-class D: public B { ... };
+class B {
+  ...
+};  // no virtual dtor needed
+class D : public B {
+  ...
+};
 
-B *pb = new D;
+B* pb = new D;
 ```
 
 However, the situation changes if you add this statement:
 
 ```cpp
-delete pb;                       // NOW you need the virtual
-                                 // destructor in B
+delete pb;  // NOW you need the virtual
+            // destructor in B
 ```
 
 The implication is that a minor change to client code — the addition of a `delete` statement — can result in the need to change the class definition for `B`. When that happens, all `B`’s clients must recompile. Following this author’s advice, then, the addition of a single statement in one function can lead to extensive code recompilation and relinking for all clients of a library. This is anything but effective software design.
@@ -51,20 +55,22 @@ If a public base class does not have a virtual destructor, no derived class nor 
 In other words, this is okay,
 
 ```cpp
-class string {               // from the standard C++ library
+class string {  // from the standard C++ library
 public:
   ~string();
 };
 
-class B { ... };             // no data members with dtors,
-                             // no virtual dtor needed
+class B {
+  ...
+};  // no data members with dtors,
+    // no virtual dtor needed
 ```
 
 but if a new class is derived from `B`, things change:
 
 ```cpp
-class D: public B {
-  string name;                // NOW ~B needs to be virtual
+class D : public B {
+  string name;  // NOW ~B needs to be virtual
 };
 ```
 
@@ -97,9 +103,9 @@ An alternative would be to use C++ itself to prohibit derivation. [Item 26](./it
 ```cpp
 auto_ptr<String> ps(String::makeString("Future tense C++"));
 
-...                             // treat ps as a pointer to
-                                // a String object, but don't
-                                // worry about deleting it
+...  // treat ps as a pointer to
+     // a String object, but don't
+     // worry about deleting it
 ```
 
 instead of this,

@@ -49,10 +49,10 @@ typedef basic_string<char> string;
 Even this glosses over many details, because the `basic_string` template takes three arguments; all but the first have default values. To <em>really</em> understand the `string` type, you must face this full, unexpurgated declaration of `basic_string`:
 
 ```cpp
-template<class charT,
-           class traits = char_traits<charT>,
-           class Allocator = allocator<charT> >
-  class basic_string;
+template <class charT,
+          class traits    = char_traits<charT>,
+          class Allocator = allocator<charT> >
+class basic_string;
 ```
 
 You don’t need to understand this gobbledygook to use the `string` type, because even though `string` is a typedef for The Template Instantiation from Hell, it behaves as if it were the unassuming non-template class the typedef makes it appear to be. Just tuck away in the back of your mind the fact that if you ever need to customize the types of characters that go into strings, or if you want to fine-tune the behavior of those characters, or if you want to seize control over the way memory for strings is allocated, the `basic_string` template allows you to do these things.
@@ -72,8 +72,7 @@ It is easiest to understand the STL view of the world if we remind ourselves of 
 We can take advantage of this rule to write a function to find a particular value in an array. For an array of integers, our function might look like this:
 
 ```cpp
-int * find(int *begin, int *end, int value)
-{
+int* find(int* begin, int* end, int value) {
   while (begin != end && *begin != value) ++begin;
   return begin;
 }
@@ -92,42 +91,40 @@ int values[50];
 
 ...
 
-int *firstFive = find(values,           // search the range
-                           values+50,   // values[0] - values[49]
-                           5);          // for the value 5
+int* firstFive = find(values,       // search the range
+                      values + 50,  // values[0] - values[49]
+                      5);           // for the value 5
 
-if (firstFive != values+50) {           // did the search succeed?
+if (firstFive != values + 50) {  // did the search succeed?
 
-  ...                                   // yes
+  ...  // yes
 
-}
-else {
-  ...                                   // no, the search failed
+} else {
+  ...  // no, the search failed
 }
 ```
 
 You can also use `find` to search subranges of the array:
 
 ```cpp
-int *firstFive = find(values,           // search the range
-                           values+10,   // values[0] - values[9]
-                           5);          // for the value 5
+int* firstFive = find(values,       // search the range
+                      values + 10,  // values[0] - values[9]
+                      5);           // for the value 5
 
 int age = 36;
 
 ...
 
-int *firstValue = find(values+10,       // search the range
-                            values+20,  // values[10] - values[19]
-                            age);       // for the value in age
+int* firstValue = find(values + 10,  // search the range
+                       values + 20,  // values[10] - values[19]
+                       age);         // for the value in age
 ```
 
 There’s nothing inherent in the `find` function that limits its applicability to arrays of `int`s, so it should really be a template:
 
 ```cpp
-template<class T>
-T * find(T *begin, T *end, const T& value)
-{
+template <class T>
+T* find(T* begin, T* end, const T& value) {
   while (begin != end && *begin != value) ++begin;
   return begin;
 }
@@ -142,9 +139,8 @@ This is the concept behind STL <em>iterators</em>. Iterators are pointer-like ob
 Embracing the notion of iterators as pointer-like objects, we can replace the pointers in `find` with iterators, thus rewriting `find` like this:
 
 ```cpp
-template<class Iterator, class T>
-Iterator find(Iterator begin, Iterator end, const T& value)
-{
+template <class Iterator, class T>
+Iterator find(Iterator begin, Iterator end, const T& value) {
   while (begin != end && *begin != value) ++begin;
   return begin;
 }
@@ -155,14 +151,12 @@ Congratulations! You have just written part of the Standard Template Library. Th
 Containers in STL include `bitset`, `vector`, `list`, `deque`, `queue`, `priority_queue`, `stack`, `set`, and `map`, and you can apply `find` to <em>any</em> of these container types:
 
 ```cpp
-list<char> charList;            // create STL list object
-                                // for holding chars
+list<char> charList;  // create STL list object
+                      // for holding chars
 ...
 
 // find the first occurrence of 'x' in charList
-list<char>::iterator it = find(charList.begin(),
-                                      charList.end(),
-                                      'x');
+list<char>::iterator it = find(charList.begin(), charList.end(), 'x');
 ```
 
 “Whoa!”, I hear you cry, “This doesn’t look <em>anything</em> like it did in the array examples above!” Ah, but it does; you just have to know what to look for.
@@ -178,8 +172,8 @@ int values[50];
 
 ...
 
-int *firstFive = find(values, values+50, 5);  // fine, calls
-                                              // STL find
+int* firstFive = find(values, values + 50, 5);  // fine, calls
+                                                // STL find
 ```
 
 At its core, STL is very simple. It is just a collection of class and function templates that adhere to a set of conventions. The STL collection classes provide functions like `begin` and `end` that return iterator objects of types defined by the classes. The STL algorithm functions move through collections of objects by using iterator objects over STL collections. STL iterators act like pointers. That’s really all there is to it. There’s no big inheritance hierarchy, no virtual functions, none of that stuff. Just some class and function templates and a set of conventions to which they all subscribe.

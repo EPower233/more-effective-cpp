@@ -5,26 +5,27 @@ Imagine you’re developing software for a multimedia address book. Such an addr
 To implement the book, you might come up with a design like this:
 
 ```cpp
-class Image {                    // for image data
+class Image {  // for image data
 public:
   Image(const string& imageDataFileName);
   ...
 };
 
-class AudioClip {                // for audio data
+class AudioClip {  // for audio data
 public:
   AudioClip(const string& audioDataFileName);
   ...
 };
 
-class PhoneNumber { ... };       // for holding phone numbers
-class BookEntry {                // for each entry in the
-public:                          // address book
-
+class PhoneNumber {
+  ...
+};                 // for holding phone numbers
+class BookEntry {  // for each entry in the
+public:            // address book
   BookEntry(const string& name,
-              const string& address = "",
-              const string& imageFileName = "",
-              const string& audioClipFileName = "");
+            const string& address           = "",
+            const string& imageFileName     = "",
+            const string& audioClipFileName = "");
   ~BookEntry();
 
   // phone numbers are added via this function
@@ -32,11 +33,11 @@ public:                          // address book
   ...
 
 private:
-  string theName;                // person's name
-  string theAddress;             // their address
-  list<PhoneNumber> thePhones;   // their phone numbers
-  Image *theImage;               // their image
-  AudioClip *theAudioClip;       // an audio clip from them
+  string            theName;       // person's name
+  string            theAddress;    // their address
+  list<PhoneNumber> thePhones;     // their phone numbers
+  Image*            theImage;      // their image
+  AudioClip*        theAudioClip;  // an audio clip from them
 };
 ```
 
@@ -46,23 +47,18 @@ A straightforward way to write the `BookEntry` constructor and destructor is as 
 
 ```cpp
 BookEntry::BookEntry(const string& name,
-                          const string& address,
-                          const string& imageFileName,
-                          const string& audioClipFileName)
-: theName(name), theAddress(address),
-  theImage(0), theAudioClip(0)
-{
-  if (imageFileName != "") {
-    theImage = new Image(imageFileName);
-  }
+                     const string& address,
+                     const string& imageFileName,
+                     const string& audioClipFileName)
+    : theName(name), theAddress(address), theImage(0), theAudioClip(0) {
+  if (imageFileName != "") { theImage = new Image(imageFileName); }
 
   if (audioClipFileName != "") {
     theAudioClip = new AudioClip(audioClipFileName);
   }
 }
 
-BookEntry::~BookEntry()
-{
+BookEntry::~BookEntry() {
   delete theImage;
   delete theAudioClip;
 }
@@ -87,37 +83,33 @@ Now, if an exception is thrown during creation of the object `theAudioClip` is s
 C++ destroys only <em>fully constructed</em> objects, and an object isn’t fully constructed until its constructor has run to completion. So if a `BookEntry` object `b` is created as a local object,
 
 ```cpp
-void testBookEntryClass()
-{
+void testBookEntryClass() {
   BookEntry b("Addison-Wesley Publishing Company",
-                 "One Jacob Way, Reading, MA 01867");
+              "One Jacob Way, Reading, MA 01867");
 
   ...
-
 }
 ```
 
 and an exception is thrown during construction of `b`, `b`’s destructor will not be called. Furthermore, if you try to take matters into your own hands by allocating `b` on the heap and then calling `delete` if an exception is thrown,
 
 ```cpp
-void testBookEntryClass()
-{
-  BookEntry *pb = 0;
+void testBookEntryClass() {
+  BookEntry* pb = 0;
 
   try {
-    pb = new BookEntry( "Addison-Wesley Publishing Company",
-                            "One Jacob Way, Reading, MA 01867");
+    pb = new BookEntry("Addison-Wesley Publishing Company",
+                       "One Jacob Way, Reading, MA 01867");
     ...
-  }
-  catch (...) {                   // catch all exceptions
+  } catch (...) {  // catch all exceptions
 
-    delete pb;                    // delete pb when an
-                                  // exception is thrown
+    delete pb;  // delete pb when an
+                // exception is thrown
 
-    throw;                        // propagate exception to
-  }                               // caller
+    throw;  // propagate exception to
+  }  // caller
 
-  delete pb;                      // delete pb normally
+  delete pb;  // delete pb normally
 }
 ```
 
@@ -128,28 +120,23 @@ There is a reason why C++ refuses to call destructors for objects that haven’t
 Because C++ won’t clean up after objects that throw exceptions during construction, you must design your constructors so that they clean up after themselves. Often, this involves simply catching all possible exceptions, executing some cleanup code, then rethrowing the exception so it continues to propagate. This strategy can be incorporated into the `BookEntry` constructor like this:
 
 ```cpp
-BookEntry::BookEntry( const string& name,
-                          const string& address,
-                          const string& imageFileName,
-                          const string& audioClipFileName)
-: theName(name), theAddress(address),
-  theImage(0), theAudioClip(0)
-{
-  try {                           // this try block is new
-    if (imageFileName != "") {
-      theImage = new Image(imageFileName);
-    }
+BookEntry::BookEntry(const string& name,
+                     const string& address,
+                     const string& imageFileName,
+                     const string& audioClipFileName)
+    : theName(name), theAddress(address), theImage(0), theAudioClip(0) {
+  try {  // this try block is new
+    if (imageFileName != "") { theImage = new Image(imageFileName); }
 
     if (audioClipFileName != "") {
       theAudioClip = new AudioClip(audioClipFileName);
     }
-  }
-  catch (...) {                   // catch any exception
+  } catch (...) {  // catch any exception
 
-    delete theImage;              // perform necessary
-    delete theAudioClip;          // cleanup actions
+    delete theImage;      // perform necessary
+    delete theAudioClip;  // cleanup actions
 
-    throw;                        // propagate the exception
+    throw;  // propagate the exception
   }
 }
 ```
@@ -161,36 +148,31 @@ You may have noticed that the statements in `BookEntry`’s `catch` block are al
 ```cpp
 class BookEntry {
 public:
-  ...                             // as before
+  ...  // as before
 
 private:
   ...
-  void cleanup();                 // common cleanup statements
+  void cleanup();  // common cleanup statements
 };
-void BookEntry::cleanup()
-{
+void BookEntry::cleanup() {
   delete theImage;
   delete theAudioClip;
 }
 
-BookEntry::BookEntry( const string& name,
-                          const string& address,
-                          const string& imageFileName,
-                          const string& audioClipFileName)
-: theName(name), theAddress(address),
-  theImage(0), theAudioClip(0)
-{
+BookEntry::BookEntry(const string& name,
+                     const string& address,
+                     const string& imageFileName,
+                     const string& audioClipFileName)
+    : theName(name), theAddress(address), theImage(0), theAudioClip(0) {
   try {
-    ...                           // as before
-  }
-  catch (...) {
-    cleanup();                    // release resources
-    throw;                        // propagate exception
+    ...  // as before
+  } catch (...) {
+    cleanup();  // release resources
+    throw;      // propagate exception
   }
 }
 
-BookEntry::~BookEntry()
-{
+BookEntry::~BookEntry() {
   cleanup();
 }
 ```
@@ -200,12 +182,12 @@ This is nice, but it doesn’t put the topic to rest. Let us suppose we design o
 ```cpp
 class BookEntry {
 public:
-  ...                                    // as above
+  ...  // as above
 
 private:
   ...
-  Image * const theImage;                // pointers are now
-  AudioClip * const theAudioClip;        // const
+  Image* const     theImage;      // pointers are now
+  AudioClip* const theAudioClip;  // const
 };
 ```
 
@@ -215,17 +197,14 @@ Such pointers must be initialized via the member initialization lists of `BookEn
 // an implementation that may leak resources if an
 // exception is thrown
 BookEntry::BookEntry(const string& name,
-                          const string& address,
-                          const string& imageFileName,
-                          const string& audioClipFileName)
-: theName(name), theAddress(address),
-  theImage(imageFileName != ""
-             ? new Image(imageFileName)
-             : 0),
-  theAudioClip(audioClipFileName != ""
-                  ? new AudioClip(audioClipFileName)
-                  : 0)
-{}
+                     const string& address,
+                     const string& imageFileName,
+                     const string& audioClipFileName)
+    : theName(name),
+      theAddress(address),
+      theImage(imageFileName != "" ? new Image(imageFileName) : 0),
+      theAudioClip(audioClipFileName != "" ? new AudioClip(audioClipFileName)
+                                           : 0) {}
 ```
 
 but this leads to the problem we originally wanted to eliminate: if an exception is thrown during initialization of `theAudioClip`, the object pointed to by `theImage` is never destroyed. Furthermore, we can’t solve the problem by adding `try` and `catch` blocks to the constructor, because `try` and `catch` are statements, and member initialization lists allow only expressions. (That’s why we had to use the `?:` syntax instead of the `if`-`then`-`else` syntax in the initialization of `theImage` and `theAudioClip`.)
@@ -235,29 +214,27 @@ Nevertheless, the only way to perform cleanup chores before exceptions propagate
 ```cpp
 class BookEntry {
 public:
-  ...                                 // as above
+  ...  // as above
 
 private:
-  ...                                 // data members as above
+  ...  // data members as above
 
-  Image * initImage(const string& imageFileName);
-  AudioClip * initAudioClip(const string&
-                                  audioClipFileName);
+  Image*     initImage(const string& imageFileName);
+  AudioClip* initAudioClip(const string& audioClipFileName);
 };
 
 BookEntry::BookEntry(const string& name,
-                          const string& address,
-                          const string& imageFileName,
-                          const string& audioClipFileName)
-: theName(name), theAddress(address),
-  theImage(initImage(imageFileName)),
-  theAudioClip(initAudioClip(audioClipFileName))
-{}
+                     const string& address,
+                     const string& imageFileName,
+                     const string& audioClipFileName)
+    : theName(name),
+      theAddress(address),
+      theImage(initImage(imageFileName)),
+      theAudioClip(initAudioClip(audioClipFileName)) {}
 // theImage is initialized first, so there is no need to
 // worry about a resource leak if this initialization
 // fails. This function therefore handles no exceptions
-Image * BookEntry::initImage(const string& imageFileName)
-{
+Image* BookEntry::initImage(const string& imageFileName) {
   if (imageFileName != "") return new Image(imageFileName);
   else return 0;
 }
@@ -266,16 +243,12 @@ Image * BookEntry::initImage(const string& imageFileName)
 // sure theImage's resources are released if an exception
 // is thrown during initialization of theAudioClip. That's
 // why this function uses try...catch.
-AudioClip * BookEntry::initAudioClip(const string&
-                                             audioClipFileName)
-{
+AudioClip* BookEntry::initAudioClip(const string& audioClipFileName) {
   try {
     if (audioClipFileName != "") {
       return new AudioClip(audioClipFileName);
-    }
-    else return 0;
-  }
-  catch (...) {
+    } else return 0;
+  } catch (...) {
     delete theImage;
     throw;
   }
@@ -289,12 +262,12 @@ A better solution is to adopt the advice of [Item 9](./item-09.md) and treat the
 ```cpp
 class BookEntry {
 public:
-  ...                                       // as above
+  ...  // as above
 
 private:
   ...
-  const auto_ptr<Image> theImage;           // these are now
-  const auto_ptr<AudioClip> theAudioClip;   // auto_ptr objects
+  const auto_ptr<Image>     theImage;      // these are now
+  const auto_ptr<AudioClip> theAudioClip;  // auto_ptr objects
 };
 ```
 
@@ -302,24 +275,20 @@ Doing this makes `BookEntry`’s constructor leak-safe in the presence of except
 
 ```cpp
 BookEntry::BookEntry(const string& name,
-                          const string& address,
-                          const string& imageFileName,
-                          const string& audioClipFileName)
-: theName(name), theAddress(address),
-  theImage(imageFileName != ""
-             ? new Image(imageFileName)
-             : 0),
-  theAudioClip(audioClipFileName != ""
-                  ? new AudioClip(audioClipFileName)
-                  : 0)
-{}
+                     const string& address,
+                     const string& imageFileName,
+                     const string& audioClipFileName)
+    : theName(name),
+      theAddress(address),
+      theImage(imageFileName != "" ? new Image(imageFileName) : 0),
+      theAudioClip(audioClipFileName != "" ? new AudioClip(audioClipFileName)
+                                           : 0) {}
 ```
 
 In this design, if an exception is thrown during initialization of `theAudioClip`, `theImage` is already a fully constructed object, so it will automatically be destroyed, just like `theName`, `theAddress`, and `thePhones`. Furthermore, because `theImage` and `theAudioClip` are now objects, they’ll be destroyed automatically when the `BookEntry` object containing them is. Hence there’s no need to manually delete what they point to. That simplifies `BookEntry`’s destructor considerably:
 
 ```cpp
-BookEntry::~BookEntry()
-{}                                // nothing to do!
+BookEntry::~BookEntry() {}  // nothing to do!
 ```
 
 This means you could eliminate `BookEntry`’s destructor entirely.

@@ -13,30 +13,30 @@ class CantBeInstantiated {
 private:
   CantBeInstantiated();
   CantBeInstantiated(const CantBeInstantiated&);
-...
+  ...
 };
 ~~~
 
 这样做以后，每个人都没有权力建立对象，我们能够有选择性地放松这个限制。例如如果想为打印机建立类，但是要遵守我们只有一个对象可用的约束，我们应把打印机对象封装在一个函数内，以便让每个人都能访问打印机，但是只有一个打印机对象被建立。：
 
 ~~~cpp
-class PrintJob;                           // forward 声明
-                                          // 参见Effective C++条款34
+class PrintJob;  // forward 声明
+                 // 参见Effective C++条款34
 class Printer {
 public:
   void submitJob(const PrintJob& job);
   void reset();
   void performSelfTest();
-...
-friend Printer& thePrinter();
+  ...
+  friend Printer& thePrinter();
+
 private:
   Printer();
   Printer(const Printer& rhs);
   ...
 };
-Printer& thePrinter()
-{
-  static Printer p;                          // 单个打印机对象
+Printer& thePrinter() {
+  static Printer p;  // 单个打印机对象
   return p;
 }
 ~~~
@@ -50,7 +50,7 @@ public:
   ...
 };
 string buffer;
-...                                          //填充buffer
+...  //填充buffer
 thePrinter().reset();
 thePrinter().submitJob(buffer);
 ~~~
@@ -62,13 +62,13 @@ class Printer {
 public:
   static Printer& thePrinter();
   ...
+
 private:
   Printer();
   Printer(const Printer& rhs);
   ...
 };
-Printer& Printer::thePrinter()
-{
+Printer& Printer::thePrinter() {
   static Printer p;
   return p;
 }
@@ -87,25 +87,26 @@ Printer::thePrinter().submitJob(buffer);
 
 ~~~cpp
 namespace PrintingStuff {
-  class Printer {                          // 在命名空间
-  public:                                 // PrintingStuff中的类
-    void submitJob(const PrintJob& job);
-    void reset();
-    void performSelfTest();
-    ...
-    friend Printer& thePrinter();
-  private:
-    Printer();
-    Printer(const Printer& rhs);
-    ...
- };
- Printer& thePrinter()                   // 这个函数也在命名空间里
- {
-    static Printer p;
-    return p;
- }
+class Printer {  // 在命名空间
+public:          // PrintingStuff中的类
+  void submitJob(const PrintJob& job);
+  void reset();
+  void performSelfTest();
+  ...
+  friend Printer& thePrinter();
+
+private:
+  Printer();
+  Printer(const Printer& rhs);
+  ...
+};
+Printer& thePrinter()  // 这个函数也在命名空间里
+{
+  static Printer p;
+  return p;
 }
-                                        // 命名空间到此结束
+}
+// 命名空间到此结束
 ~~~
 
 使用这个命名空间后，客户端可以通过使用 fully-qualified name（完全限制符名）（即包括命名空间的名字），
@@ -118,11 +119,11 @@ PrintingStuff::thePrinter().submitJob(buffer);
 但是也可以使用 using 声明，以简化键盘输入：
 
 ~~~cpp
-using PrintingStuff::thePrinter;    // 从命名空间"PrintingStuff"
-                                    //引入名字"thePrinter"
-                                     // 使其成为当前域
-thePrinter().reset();               // 现在可以象使用局部命名
-thePrinter().submitJob(buffer);    // 一样，使用thePrinter
+using PrintingStuff::thePrinter;  // 从命名空间"PrintingStuff"
+                                  //引入名字"thePrinter"
+                                  // 使其成为当前域
+thePrinter().reset();             // 现在可以象使用局部命名
+thePrinter().submitJob(buffer);   // 一样，使用thePrinter
 ~~~
 
 在 thePrinter 的实现上有两个微妙的不引人注目的地方，值得我们看一看。第一，唯一的 Pritner 对象是位于函数里的静态成员而不是在类中的静态成员，这样做是非常重要的。在类中的静态对象实际上总是被构造（和释放），即使不使用该对象。与此相反，只有第一次执行函数时，才会建立函数中的静态对象，所以如果没有调用函数，就不会建立对象。（不过你得为此付出代价，每次调用函数时都得检查是否需要建立对象。）建立 `C++` 一个理论支柱是你不需为你不用的东西而付出，在函数里，把类似于 Printer 这样的对象定义为静态成员就是坚持这样的理论。你应该尽可能坚持这种理论。
@@ -132,8 +133,7 @@ thePrinter().submitJob(buffer);    // 一样，使用thePrinter
 第二个细微之处是内联与函数内静态对象的关系。再看一下 thePrinter 的非成员函数形式：
 
 ~~~cpp
-Printer& thePrinter()
-{
+Printer& thePrinter() {
   static Printer p;
   return p;
 }
@@ -148,16 +148,17 @@ Printer& thePrinter()
 ~~~cpp
 class Printer {
 public:
-  class TooManyObjects{};                   // 当需要的对象过多时
-                                            // 就使用这个异常类
+  class TooManyObjects {};  // 当需要的对象过多时
+                            // 就使用这个异常类
   Printer();
   ~Printer();
   ...
+
 private:
   static size_t numObjects;
-  Printer(const Printer& rhs);           // 这里只能有一个printer，
-                                         // 所以不允许拷贝
-};                                  // （参见Effective C++ 条款27）
+  Printer(const Printer& rhs);  // 这里只能有一个printer，
+                                // 所以不允许拷贝
+};  // （参见Effective C++ 条款27）
 ~~~
 
 此法的核心思想就是使用 numObjects 跟踪 Pritner 对象存在的数量。当构造类时，它的值就增加，释放类时，它的值就减少。如果试图构造过多的 Printer 对象，就会抛出一个 TooManyObjects 类型的异常：
@@ -187,16 +188,15 @@ Printer::~Printer()
 这种方法也有一个问题。假设我们一个特殊的打印机，是彩色打印机。这种打印机类有许多地方与普通的打印机类相同，所以我们从普通打印类继承下来：
 
 ~~~cpp
-class ColorPrinter: public Printer {
+class ColorPrinter : public Printer {
   ...
-
 };
 ~~~
 
 现在假设我们系统有一个普通打印机和一个彩色打印机：
 
 ~~~cpp
-Printer p;
+Printer      p;
 ColorPrinter cp;
 ~~~
 
@@ -205,20 +205,18 @@ ColorPrinter cp;
 当其它对象包含 Printer 对象时，会发生同样的问题：
 
 ~~~cpp
-class CPFMachine {                           // 一种机器，可以复印，打印
-private:                                     // 发传真。
-
-  Printer p;                                 // 有打印能力
-  FaxMachine f;                              // 有传真能力
-  CopyMachine c;                             // 有复印能力
+class CPFMachine {  // 一种机器，可以复印，打印
+private:            // 发传真。
+  Printer     p;    // 有打印能力
+  FaxMachine  f;    // 有传真能力
+  CopyMachine c;    // 有复印能力
 
   ...
-
 };
 
-CPFMachine m1;                        // 运行正常
+CPFMachine m1;  // 运行正常
 
-CPFMachine m2;                         // 抛出 TooManyObjects异常
+CPFMachine m2;  // 抛出 TooManyObjects异常
 ~~~
 
 问题是 Printer 对象能存在于三种不同的环境中：只有它们本身；作为其它派生类的基类；被嵌入在更大的对象里。存在这些不同环境极大地混淆了跟踪“存在对象的数目”的含义，因为你心目中的“对象的存在” 的含义与编译器不一致。
@@ -229,18 +227,21 @@ CPFMachine m2;                         // 抛出 TooManyObjects异常
 class FSA {
 public:
   // 伪构造函数
-  static FSA * makeFSA();
-  static FSA * makeFSA(const FSA& rhs);
+  static FSA* makeFSA();
+  static FSA* makeFSA(const FSA& rhs);
   ...
+
 private:
   FSA();
   FSA(const FSA& rhs);
   ...
 };
-FSA * FSA::makeFSA()
-{ return new FSA(); }
-FSA * FSA::makeFSA(const FSA& rhs)
-{ return new FSA(rhs); }
+FSA* FSA::makeFSA() {
+  return new FSA();
+}
+FSA* FSA::makeFSA(const FSA& rhs) {
+  return new FSA(rhs);
+}
 ~~~
 
 不象 thePrinter 函数总是返回一个对象的引用（引用的对象是固定的），每个 makeFSA 的伪构造函数则是返回一个指向对象的指针（指向的对象都是惟一的，不相同的）。也就是说允许建立的 FSA 对象数量没有限制。
@@ -252,8 +253,8 @@ FSA * FSA::makeFSA(const FSA& rhs)
 auto_ptr<FSA> pfsa1(FSA::makeFSA());
 // indirectly call FSA copy constructor
 auto_ptr<FSA> pfsa2(FSA::makeFSA(*pfsa1));
-...                         // 象通常的指针一样使用pfsa1和pfsa2,
-                           //不过不用操心删除它们。
+...  // 象通常的指针一样使用pfsa1和pfsa2,
+     //不过不用操心删除它们。
 ~~~
 
 ## 允许对象来去自由
@@ -311,16 +312,15 @@ Printer * Printer::makePrinter()
 除了用户必须调用伪构造函数，而不是真正的构造函数之外，它们使用 Printer 类就象使用其他类一样：
 
 ~~~cpp
-Printer p1;                               // 错误! 缺省构造函数是private
-Printer *p2 =
-  Printer::makePrinter();                   // 正确, 间接调用缺省构造函数
-Printer p3 = *p2;                          // 错误! 拷贝构造函数是private
-p2->performSelfTest();                   // 所有其它的函数都可以
-p2->reset();                             // 正常调用
+Printer  p1;                           // 错误! 缺省构造函数是private
+Printer* p2 = Printer::makePrinter();  // 正确, 间接调用缺省构造函数
+Printer  p3 = *p2;                     // 错误! 拷贝构造函数是private
+p2->performSelfTest();                 // 所有其它的函数都可以
+p2->reset();                           // 正常调用
 ...
-delete p2;                                // 避免内存泄漏，如果
-                                          // p2 是一个 auto_ptr，
-                                          // 就不需要这步。
+delete p2;  // 避免内存泄漏，如果
+            // p2 是一个 auto_ptr，
+            // 就不需要这步。
 ~~~
 
 这种技术很容易推广到限制对象为任何数量上。我们只需把 hard-wired 常量值 1 改为根据某个类而确定的数量，然后消除拷贝对象的约束。例如，下面这个经过修改的 Printer 类的代码实现，最多允许 10 个 Printer 对象存在：
@@ -328,38 +328,35 @@ delete p2;                                // 避免内存泄漏，如果
 ~~~cpp
 class Printer {
 public:
-  class TooManyObjects{};
+  class TooManyObjects {};
   // 伪构造函数
-  static Printer * makePrinter();
-  static Printer * makePrinter(const Printer& rhs);
+  static Printer* makePrinter();
+  static Printer* makePrinter(const Printer& rhs);
   ...
+
 private:
-  static size_t numObjects;
-  static const size_t maxObjects = 10;       // 见下面解释
+  static size_t       numObjects;
+  static const size_t maxObjects = 10;  // 见下面解释
   Printer();
   Printer(const Printer& rhs);
 };
 // Obligatory definitions of class statics
-size_t Printer::numObjects = 0;
+size_t       Printer::numObjects = 0;
 const size_t Printer::maxObjects;
-Printer::Printer()
-{
-  if (numObjects >= maxObjects) {
-    throw TooManyObjects();
-  }
+Printer::Printer() {
+  if (numObjects >= maxObjects) { throw TooManyObjects(); }
   ...
 }
-Printer::Printer(const Printer& rhs)
-{
-  if (numObjects >= maxObjects) {
-    throw TooManyObjects();
-  }
+Printer::Printer(const Printer& rhs) {
+  if (numObjects >= maxObjects) { throw TooManyObjects(); }
   ...
 }
-Printer * Printer::makePrinter()
-{ return new Printer; }
-Printer * Printer::makePrinter(const Printer& rhs)
-{ return new Printer(rhs); }
+Printer* Printer::makePrinter() {
+  return new Printer;
+}
+Printer* Printer::makePrinter(const Printer& rhs) {
+  return new Printer(rhs);
+}
 ~~~
 
 如果你的编译器不能编译上述类中 `Printer::maxObjects` 的声明，这丝毫也不奇怪。特别是应该做好准备，编译器不能编译把 10 做为初值赋给这个变量这条语句。给 static const 成员（例如 int, char, enum 等等）确定初值的功能是最近才加入到 `C++` 中的，所以一些编译器还不允许这样编写。如果没有及时更新你的编译器，可以把 maxObjects 声明为在一个 private 内匿名枚举类型里的枚举元素，
@@ -367,8 +364,8 @@ Printer * Printer::makePrinter(const Printer& rhs)
 ~~~cpp
 class Printer {
 private:
-  enum { maxObjects = 10 };                // 在类中,
-  ...                                      // maxObjects为常量10
+  enum { maxObjects = 10 };  // 在类中,
+  ...                        // maxObjects为常量10
 };
 ~~~
 
@@ -377,7 +374,7 @@ private:
 ~~~cpp
 class Printer {
 private:
-  static const size_t maxObjects;            // 没有赋给初值
+  static const size_t maxObjects;  // 没有赋给初值
   ...
 };
 // 放在一个代码实现的文件中
@@ -393,29 +390,32 @@ const size_t Printer::maxObjects = 10;
 我们很容易地能够编写一个具有实例计数功能的基类，然后让像 Printer 这样的类从该基类继承，而且我们能做得更好。我们使用一种方法封装全部的计数功能，不但封装维护实例计数器的函数，而且也封装实例计数器本身。（当我们在条款 [M29](./item-29.md) 中测试引用计数时，将看到需要同样的技术。有关这种设计的测试细节，参见我的文章 counting objects。）Printer 类的计数器是静态变量 numObjects，我们应该把变量放入实例计数类中。然而也需要确保每个进行实例计数的类都有一个相互隔离的计数器。使用计数类模板可以自动生成适当数量的计数器，因为我们能让计数器成为从模板中生成的类的静态成员：
 
 ~~~cpp
-template<class BeingCounted>
+template <class BeingCounted>
 class Counted {
 public:
-  class TooManyObjects{};                     // 用来抛出异常
+  class TooManyObjects {};  // 用来抛出异常
   static int objectCount() { return numObjects; }
+
 protected:
   Counted();
   Counted(const Counted& rhs);
   ~Counted() { --numObjects; }
+
 private:
-  static int numObjects;
+  static int          numObjects;
   static const size_t maxObjects;
-  void init();                                // 避免构造函数的
-};                                            // 代码重复
-template<class BeingCounted>
-Counted<BeingCounted>::Counted()
-{ init(); }
-template<class BeingCounted>
-Counted<BeingCounted>::Counted(const Counted<BeingCounted>&)
-{ init(); }
-template<class BeingCounted>
-void Counted<BeingCounted>::init()
-{
+  void                init();  // 避免构造函数的
+};  // 代码重复
+template <class BeingCounted>
+Counted<BeingCounted>::Counted() {
+  init();
+}
+template <class BeingCounted>
+Counted<BeingCounted>::Counted(const Counted<BeingCounted>&) {
+  init();
+}
+template <class BeingCounted>
+void Counted<BeingCounted>::init() {
   if (numObjects >= maxObjects) throw TooManyObjects();
   ++numObjects;
 }
@@ -426,11 +426,11 @@ void Counted<BeingCounted>::init()
 现在我们能修改 Printer 类，这样使用 Counted 模板：
 
 ~~~cpp
-class Printer: private Counted<Printer> {
+class Printer : private Counted<Printer> {
 public:
   // 伪构造函数
-  static Printer * makePrinter();
-  static Printer * makePrinter(const Printer& rhs);
+  static Printer* makePrinter();
+  static Printer* makePrinter(const Printer& rhs);
   ~Printer();
   void submitJob(const PrintJob& job);
   void reset();
@@ -449,11 +449,11 @@ Printer 使用了 Counter 模板来跟踪存在多少 Printer 对象，坦率地
 Counted 所做的大部分工作对于 Printer 的用户来说都是隐藏的，但是这些用户可能很想知道有当前多少 Printer 对象存在。Counted 模板提供了 objectCount 函数，用来提供这种信息，但是因为我们使用 private 继承，这个函数在 Printer 类中成为了 private。为了恢复该函数的 public 访问权，我们使用 using 声明：
 
 ~~~cpp
-class Printer: private Counted<Printer> {
+class Printer : private Counted<Printer> {
 public:
   ...
-  using Counted<Printer>::objectCount; // 让这个函数对于Printer
-                                       //是public
+  using Counted<Printer>::objectCount;  // 让这个函数对于Printer
+                                        //是public
   ...
 };
 ~~~
@@ -461,11 +461,11 @@ public:
 这样做是合乎语法规则的，但是如果你的编译器不支持命名空间，编译器就不允许这样做。如果这样的话，你应使用老式的访问权声明语法：
 
 ~~~cpp
-class Printer: private Counted<Printer> {
+class Printer : private Counted<Printer> {
 public:
   ...
-  Counted<Printer>::objectCount;       // 让objectCount
-                                       // 在Printer中是public
+  Counted<Printer>::objectCount;  // 让objectCount
+                                  // 在Printer中是public
   ...
 };
 ~~~
@@ -484,8 +484,8 @@ Printer::Printer()
 最后还有一点需要注意，必须定义 Counted 内的静态成员。对于 numObjects 来说，这很容易——我们只需要在 Counted 的实现文件里定义它即可：
 
 ~~~cpp
-template<class BeingCounted>                 // 定义numObjects
-int Counted<BeingCounted>::numObjects;       // 自动把它初始化为0
+template <class BeingCounted>           // 定义numObjects
+int Counted<BeingCounted>::numObjects;  // 自动把它初始化为0
 ~~~
 
 对于 maxObjects 来说，则有一些技巧。我们应该把它初始化为什么值呢？如果你想允许建立 10 个 printer 对象，我们应该初始化 `Counted<Printer>`::maxObjects 为 10。另一方面如果我们向允许建立 16 个文件描述符对象 ， 我们应该初始化 `Counted<Printer>`::maxObjects 为 16。到底应该怎么做呢？

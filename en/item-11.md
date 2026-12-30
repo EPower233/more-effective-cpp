@@ -14,16 +14,15 @@ public:
   ...
 
 private:
-  static void logCreation(Session *objAddr);
-  static void logDestruction(Session *objAddr);
+  static void logCreation(Session* objAddr);
+  static void logDestruction(Session* objAddr);
 };
 ```
 
 The functions `logCreation` and `logDestruction` are used to record object creations and destructions, respectively. We might therefore expect that we could code `Session`’s destructor like this:
 
 ```cpp
-Session::~Session()
-{
+Session::~Session() {
   logDestruction(this);
 }
 ```
@@ -33,16 +32,12 @@ This looks fine, but consider what would happen if `logDestruction` throws an ex
 In many cases, this is not what you’ll want to have happen. It may be unfortunate that the `Session` object’s destruction can’t be logged, it might even be a major inconvenience, but is it really so horrific a prospect that the program can’t continue running? If not, you’ll have to prevent the exception thrown by `logDestruction` from propagating out of `Session`’s destructor. The only way to do that is by using `try` and `catch` blocks. A naive attempt might look like this,
 
 ```cpp
-Session::~Session()
-{
+Session::~Session() {
   try {
     logDestruction(this);
-  }
-  catch (...) {
+  } catch (...) {
     cerr << "Unable to log destruction of Session object "
-          << "at address "
-          << this
-          << ".\n";
+         << "at address " << this << ".\n";
   }
 }
 ```
@@ -52,12 +47,10 @@ but this is probably no safer than our original code. If one of the calls to `op
 We could always put a `try` block inside the `catch` block, but that seems a bit extreme. Instead, we’ll just forget about logging `Session` destructions if `logDestruction` throws an exception:
 
 ```cpp
-Session::~Session()
-{
+Session::~Session() {
   try {
     logDestruction(this);
-  }
-  catch (...) {}
+  } catch (...) {}
 }
 ```
 
@@ -66,17 +59,16 @@ The `catch` block appears to do nothing, but appearances can be deceiving. That 
 There is a second reason why it’s bad practice to allow exceptions to propagate out of destructors. If an exception is thrown from a destructor and is not caught there, that destructor won’t run to completion. (It will stop at the point where the exception is thrown.) If the destructor doesn’t run to completion, it won’t do everything it’s supposed to do. For example, consider a modified version of the `Session` class where the creation of a session starts a database transaction and the termination of a session ends that transaction:
 
 ```cpp
-Session::Session()                // to keep things simple,
-{                                 // this ctor handles no
-                                  // exceptions
+Session::Session()  // to keep things simple,
+{                   // this ctor handles no
+                    // exceptions
   logCreation(this);
-  startTransaction();             // start DB transaction
+  startTransaction();  // start DB transaction
 }
 
-Session::~Session()
-{
+Session::~Session() {
   logDestruction(this);
-  endTransaction();               // end DB transaction
+  endTransaction();  // end DB transaction
 }
 ```
 

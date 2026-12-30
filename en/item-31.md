@@ -23,25 +23,30 @@ We begin by noting that ships, stations, and asteroids share some common feature
 </div>
 
 ```cpp
-class GameObject { ... };
+class GameObject {
+  ...
+};
 
-class SpaceShip: public GameObject { ... };
+class SpaceShip : public GameObject {
+  ...
+};
 
-class SpaceStation: public GameObject { ... };
+class SpaceStation : public GameObject {
+  ...
+};
 
-class Asteroid: public GameObject { ... };
+class Asteroid : public GameObject {
+  ...
+};
 ```
 
 Now, suppose you’re deep in the bowels of your program, writing the code to check for and handle object collisions. You might come up with a function that looks something like this:
 
 ```cpp
-void checkForCollision(GameObject& object1,
-                            GameObject& object2)
-{
+void checkForCollision(GameObject& object1, GameObject& object2) {
   if (theyJustCollided(object1, object2)) {
     processCollision(object1, object2);
-  }
-  else {
+  } else {
     ...
   }
 }
@@ -66,7 +71,7 @@ public:
   ...
 };
 
-class SpaceShip: public GameObject {
+class SpaceShip : public GameObject {
 public:
   virtual void collide(GameObject& otherObject);
   ...
@@ -86,29 +91,27 @@ public:
   ...
 };
 
-void SpaceShip::collide(GameObject& otherObject)
-{
+void SpaceShip::collide(GameObject& otherObject) {
   const type_info& objectType = typeid(otherObject);
 
   if (objectType == typeid(SpaceShip)) {
     SpaceShip& ss = static_cast<SpaceShip&>(otherObject);
 
-    process a SpaceShip-SpaceShip collision;
+    process a SpaceShip - SpaceShip collision;
 
   }
 
   else if (objectType == typeid(SpaceStation)) {
-    SpaceStation& ss =
-      static_cast<SpaceStation&>(otherObject);
+    SpaceStation& ss = static_cast<SpaceStation&>(otherObject);
 
-    process a SpaceShip-SpaceStation collision;
+    process a SpaceShip - SpaceStation collision;
 
   }
 
   else if (objectType == typeid(Asteroid)) {
     Asteroid& a = static_cast<Asteroid&>(otherObject);
 
-    process a SpaceShip-Asteroid collision;
+    process a SpaceShip - Asteroid collision;
 
   }
 
@@ -133,35 +136,32 @@ The techniques of the bad old days led to errors in C, and they’ll lead to err
 There is a way to minimize the risks inherent in an RTTI approach to implementing double-dispatching, but before we look at that, it’s convenient to see how to attack the problem using nothing but virtual functions. That strategy begins with the same basic structure as the RTTI approach. The `collide` function is declared virtual in `GameObject` and is redefined in each derived class. In addition, `collide` is overloaded in each class, one overloading for each derived class in the hierarchy:
 
 ```cpp
-class SpaceShip;                 // forward declarations
+class SpaceShip;  // forward declarations
 class SpaceStation;
 class Asteroid;
 class GameObject {
 public:
-  virtual void collide(GameObject&   otherObject) = 0;
-  virtual void collide(SpaceShip&    otherObject) = 0;
+  virtual void collide(GameObject& otherObject)   = 0;
+  virtual void collide(SpaceShip& otherObject)    = 0;
   virtual void collide(SpaceStation& otherObject) = 0;
-  virtual void collide(Asteroid&      otherobject) = 0;
+  virtual void collide(Asteroid& otherobject)     = 0;
   ...
-
 };
 
-class SpaceShip: public GameObject {
+class SpaceShip : public GameObject {
 public:
-  virtual void collide(GameObject&   otherObject);
-  virtual void collide(SpaceShip&    otherObject);
+  virtual void collide(GameObject& otherObject);
+  virtual void collide(SpaceShip& otherObject);
   virtual void collide(SpaceStation& otherObject);
-  virtual void collide(Asteroid&      otherobject);
+  virtual void collide(Asteroid& otherobject);
   ...
-
 };
 ```
 
 The basic idea is to implement double-dispatching as two single dispatches, i.e., as two separate virtual function calls: the first determines the dynamic type of the first object, the second determines that of the second object. As before, the first virtual call is to the `collide` function taking a `GameObject&` parameter. That function’s implementation now becomes startlingly simple:
 
 ```cpp
-void SpaceShip::collide(GameObject& otherObject)
-{
+void SpaceShip::collide(GameObject& otherObject) {
   otherObject.collide(*this);
 }
 ```
@@ -173,19 +173,16 @@ All the `collide` functions are virtual, so the call inside `SpaceShip`::`collid
 All this may be clearer when you see the implementations of the other `collide` functions in `SpaceShip`:
 
 ```cpp
-void SpaceShip::collide(SpaceShip& otherObject)
-{
-  process a SpaceShip-SpaceShip collision;
+void SpaceShip::collide(SpaceShip& otherObject) {
+  process a SpaceShip - SpaceShip collision;
 }
 
-void SpaceShip::collide(SpaceStation& otherObject)
-{
-  process a SpaceShip-SpaceStation collision;
+void SpaceShip::collide(SpaceStation& otherObject) {
+  process a SpaceShip - SpaceStation collision;
 }
 
-void SpaceShip::collide(Asteroid& otherObject)
-{
-  process a SpaceShip-Asteroid collision;
+void SpaceShip::collide(Asteroid& otherObject) {
+  process a SpaceShip - Asteroid collision;
 }
 ```
 
@@ -212,7 +209,7 @@ public:
   ...
 };
 
-class SpaceShip: public GameObject {
+class SpaceShip : public GameObject {
 public:
   virtual void collide(GameObject& otherObject);
   virtual void hitSpaceShip(SpaceShip& otherObject);
@@ -220,19 +217,16 @@ public:
   virtual void hitAsteroid(Asteroid& otherobject);
   ...
 };
-void SpaceShip::hitSpaceShip(SpaceShip& otherObject)
-{
-  process a SpaceShip-SpaceShip collision;
+void SpaceShip::hitSpaceShip(SpaceShip& otherObject) {
+  process a SpaceShip - SpaceShip collision;
 }
 
-void SpaceShip::hitSpaceStation(SpaceStation& otherObject)
-{
-  process a SpaceShip-SpaceStation collision;
+void SpaceShip::hitSpaceStation(SpaceStation& otherObject) {
+  process a SpaceShip - SpaceStation collision;
 }
 
-void SpaceShip::hitAsteroid(Asteroid& otherObject)
-{
-  process a SpaceShip-Asteroid collision;
+void SpaceShip::hitAsteroid(Asteroid& otherObject) {
+  process a SpaceShip - Asteroid collision;
 }
 ```
 
@@ -243,7 +237,7 @@ Inside `SpaceShip`::`collide`, we need a way to map the dynamic type of the para
 Here’s the declaration of `lookup`:
 
 ```cpp
-class SpaceShip: public GameObject {
+class SpaceShip : public GameObject {
 private:
   typedef void (SpaceShip::*HitFunctionPtr)(GameObject&);
 
@@ -258,15 +252,12 @@ The syntax of function pointers is never very pretty, and for member function po
 Once we’ve got `lookup`, implementation of `collide` becomes the proverbial piece of cake:
 
 ```cpp
-void SpaceShip::collide(GameObject& otherObject)
-{
-  HitFunctionPtr hfp =
-    lookup(otherObject);         // find the function to call
+void SpaceShip::collide(GameObject& otherObject) {
+  HitFunctionPtr hfp = lookup(otherObject);  // find the function to call
 
-  if (hfp) {                     // if a function was found
-    (this->*hfp)(otherObject);   // call it
-  }
-  else {
+  if (hfp) {                    // if a function was found
+    (this->*hfp)(otherObject);  // call it
+  } else {
     throw CollisionWithUnknownObject(otherObject);
   }
 }
@@ -281,16 +272,14 @@ Such an array should be created and initialized before it’s used, and it shoul
 Furthermore, we can use the `map` template from the Standard Template Library (see [Item 35](./item-35.md)) as the associative array, because that’s what a `map` is:
 
 ```cpp
-class SpaceShip: public GameObject {
+class SpaceShip : public GameObject {
 private:
   typedef void (SpaceShip::*HitFunctionPtr)(GameObject&);
   typedef map<string, HitFunctionPtr> HitMap;
   ...
 };
 
-SpaceShip::HitFunctionPtr
-SpaceShip::lookup(const GameObject& whatWeHit)
-{
+SpaceShip::HitFunctionPtr SpaceShip::lookup(const GameObject& whatWeHit) {
   static HitMap collisionMap;
   ...
 }
@@ -303,17 +292,14 @@ Given `collisionMap`, the implementation of `lookup` is rather anticlimactic. Th
 The code for `lookup` is straightforward, but if you’re not familiar with the Standard Template Library (again, see [Item 35](./item-35.md)), it may not seem that way. Don’t worry. The comments in the function explain what’s going on.
 
 ```cpp
-SpaceShip::HitFunctionPtr
-SpaceShip::lookup(const GameObject& whatWeHit)
-{
-  static HitMap collisionMap;   // we'll see how to
-                                // initialize this below
+SpaceShip::HitFunctionPtr SpaceShip::lookup(const GameObject& whatWeHit) {
+  static HitMap collisionMap;  // we'll see how to
+                               // initialize this below
 
   // look up the collision-processing function for the type
   // of whatWeHit. The value returned is a pointer-like
   // object called an "iterator" (see Item 35).
-  HitMap::iterator mapEntry=
-    collisionMap.find(typeid(whatWeHit).name());
+  HitMap::iterator mapEntry = collisionMap.find(typeid(whatWeHit).name());
 
   // mapEntry == collisionMap.end() if the lookup failed;
   // this is standard map behavior. Again, see Item 35.
@@ -334,17 +320,14 @@ Which brings us to the initialization of `collisionMap`. We’d like to say some
 
 ```cpp
 // An incorrect implementation
-SpaceShip::HitFunctionPtr
-SpaceShip::lookup(const GameObject& whatWeHit)
-{
+SpaceShip::HitFunctionPtr SpaceShip::lookup(const GameObject& whatWeHit) {
   static HitMap collisionMap;
 
-  collisionMap["SpaceShip"] = &hitSpaceShip;
+  collisionMap["SpaceShip"]    = &hitSpaceShip;
   collisionMap["SpaceStation"] = &hitSpaceStation;
-  collisionMap["Asteroid"] = &hitAsteroid;
+  collisionMap["Asteroid"]     = &hitAsteroid;
 
   ...
-
 }
 ```
 
@@ -353,16 +336,13 @@ but this inserts the member function pointers into collisionMap <em>each time</e
 What we need now is a way to put the member function pointers into `collisionMap` only once — when `collisionMap` is created. That’s easy enough to accomplish; we just write a private static member function called `initializeCollisionMap` to create and initialize our `map`, then we initialize `collisionMap` with `initializeCollisionMap`’s return value:
 
 ```cpp
-class SpaceShip: public GameObject {
+class SpaceShip : public GameObject {
 private:
   static HitMap initializeCollisionMap();
   ...
-
 };
 
-SpaceShip::HitFunctionPtr
-SpaceShip::lookup(const GameObject& whatWeHit)
-{
+SpaceShip::HitFunctionPtr SpaceShip::lookup(const GameObject& whatWeHit) {
   static HitMap collisionMap = initializeCollisionMap();
   ...
 }
@@ -373,34 +353,28 @@ But this means we may have to pay the cost of copying the `map` object returned 
 Fortunately, there’s a way for us to have it all. We can turn `collisionMap` into a smart pointer (see [Item 28](./item-28.md)) that automatically deletes what it points to when the pointer itself is destroyed. In fact, the standard C++ library contains a template, `auto_ptr`, for just such a smart pointer (see [Item 9](./item-09.md)). By making `collisionMap` a static `auto_ptr` in `lookup`, we can have `initializeCollisionMap` return a pointer to an initialized `map` object, yet never have to worry about a resource leak; the `map` to which `collisionMap` points will be automatically destroyed when `collisionMap` is. Thus:
 
 ```cpp
-class SpaceShip: public GameObject {
+class SpaceShip : public GameObject {
 private:
-  static HitMap * initializeCollisionMap();
+  static HitMap* initializeCollisionMap();
 
   ...
-
 };
 
-SpaceShip::HitFunctionPtr
-SpaceShip::lookup(const GameObject& whatWeHit)
-{
-  static auto_ptr<HitMap>
-    collisionMap(initializeCollisionMap());
+SpaceShip::HitFunctionPtr SpaceShip::lookup(const GameObject& whatWeHit) {
+  static auto_ptr<HitMap> collisionMap(initializeCollisionMap());
   ...
-
 }
 ```
 
 The clearest way to implement `initializeCollisionMap` would seem to be this,
 
 ```cpp
-SpaceShip::HitMap * SpaceShip::initializeCollisionMap()
-{
-  HitMap *phm = new HitMap;
+SpaceShip::HitMap* SpaceShip::initializeCollisionMap() {
+  HitMap* phm = new HitMap;
 
-  (*phm)["SpaceShip"] = &hitSpaceShip;
+  (*phm)["SpaceShip"]    = &hitSpaceShip;
   (*phm)["SpaceStation"] = &hitSpaceStation;
-  (*phm)["Asteroid"] = &hitAsteroid;
+  (*phm)["Asteroid"]     = &hitAsteroid;
 
   return phm;
 }
@@ -412,18 +386,14 @@ To placate your compilers, you might be tempted to employ `reinterpret_cast`s (s
 
 ```cpp
 // A bad idea...
-SpaceShip::HitMap * SpaceShip::initializeCollisionMap()
-{
-  HitMap *phm = new HitMap;
+SpaceShip::HitMap* SpaceShip::initializeCollisionMap() {
+  HitMap* phm = new HitMap;
 
-  (*phm)["SpaceShip"] =
-    reinterpret_cast<HitFunctionPtr>(&hitSpaceShip);
+  (*phm)["SpaceShip"] = reinterpret_cast<HitFunctionPtr>(&hitSpaceShip);
 
-  (*phm)["SpaceStation"] =
-    reinterpret_cast<HitFunctionPtr>(&hitSpaceStation);
+  (*phm)["SpaceStation"] = reinterpret_cast<HitFunctionPtr>(&hitSpaceStation);
 
-  (*phm)["Asteroid"] =
-    reinterpret_cast<HitFunctionPtr>(&hitAsteroid);
+  (*phm)["Asteroid"] = reinterpret_cast<HitFunctionPtr>(&hitAsteroid);
 
   return phm;
 }
@@ -448,12 +418,12 @@ But what if you’ve lied to your compilers and told them your function expects 
 Okay, so casting is out. Fine. But the type mismatch between the function pointers a `HitMap` is willing to contain and the pointers to the `hitSpaceShip`, `hitSpaceStation`, and `hitAsteroid` functions remains. There is only one way to resolve the conflict: change the types of the functions so they all take `GameObject` arguments:
 
 ```cpp
-class GameObject {                     // this is unchanged
+class GameObject {  // this is unchanged
 public:
   virtual void collide(GameObject& otherObject) = 0;
   ...
 };
-class SpaceShip: public GameObject {
+class SpaceShip : public GameObject {
 public:
   virtual void collide(GameObject& otherObject);
 
@@ -470,13 +440,12 @@ Our solution to the double-dispatching problem that was based on virtual functio
 Now we can write `initializeCollisionMap` the way we always wanted to:
 
 ```cpp
-SpaceShip::HitMap * SpaceShip::initializeCollisionMap()
-{
-  HitMap *phm = new HitMap;
+SpaceShip::HitMap* SpaceShip::initializeCollisionMap() {
+  HitMap* phm = new HitMap;
 
-  (*phm)["SpaceShip"] = &hitSpaceShip;
+  (*phm)["SpaceShip"]    = &hitSpaceShip;
   (*phm)["SpaceStation"] = &hitSpaceStation;
-  (*phm)["Asteroid"] = &hitAsteroid;
+  (*phm)["Asteroid"]     = &hitAsteroid;
 
   return phm;
 }
@@ -485,30 +454,21 @@ SpaceShip::HitMap * SpaceShip::initializeCollisionMap()
 Regrettably, our `hit` functions now get a general `GameObject` parameter instead of the derived class parameters they expect. To bring reality into accord with expectation, we must resort to a `dynamic_cast` (see [Item 2](./item-02.md)) at the top of each function:
 
 ```cpp
-void SpaceShip::hitSpaceShip(GameObject& spaceShip)
-{
-  SpaceShip& otherShip=
-    dynamic_cast<SpaceShip&>(spaceShip);
+void SpaceShip::hitSpaceShip(GameObject& spaceShip) {
+  SpaceShip& otherShip = dynamic_cast<SpaceShip&>(spaceShip);
 
-  process a SpaceShip-SpaceShip collision;
-
+  process a SpaceShip - SpaceShip collision;
 }
 
-void SpaceShip::hitSpaceStation(GameObject& spaceStation)
-{
-  SpaceStation& station=
-    dynamic_cast<SpaceStation&>(spaceStation);
+void SpaceShip::hitSpaceStation(GameObject& spaceStation) {
+  SpaceStation& station = dynamic_cast<SpaceStation&>(spaceStation);
 
-  process a SpaceShip-SpaceStation collision;
-
+  process a SpaceShip - SpaceStation collision;
 }
-void SpaceShip::hitAsteroid(GameObject& asteroid)
-{
-  Asteroid& theAsteroid =
-    dynamic_cast<Asteroid&>(asteroid);
+void SpaceShip::hitAsteroid(GameObject& asteroid) {
+  Asteroid& theAsteroid = dynamic_cast<Asteroid&>(asteroid);
 
-  process a SpaceShip-Asteroid collision;
-
+  process a SpaceShip - Asteroid collision;
 }
 ```
 
@@ -527,55 +487,47 @@ If we move the collision-processing functions out of our classes, we can give cl
 #include "SpaceStation.h"
 #include "Asteroid.h"
 
-namespace {                 // unnamed namespace — see below
+namespace {  // unnamed namespace — see below
 
-  // primary collision-processing functions
-  void shipAsteroid(GameObject& spaceShip,
-                        GameObject& asteroid);
+// primary collision-processing functions
+void shipAsteroid(GameObject& spaceShip, GameObject& asteroid);
 
-  void shipStation(GameObject& spaceShip,
-                       GameObject& spaceStation);
+void shipStation(GameObject& spaceShip, GameObject& spaceStation);
 
-  void asteroidStation(GameObject& asteroid,
-                            GameObject& spaceStation);
-  ...
+void asteroidStation(GameObject& asteroid, GameObject& spaceStation);
+...
 
-  // secondary collision-processing functions that just
-  // implement symmetry: swap the parameters and call a
-  // primary function
-  void asteroidShip(GameObject& asteroid,
-                        GameObject& spaceShip)
-  { shipAsteroid(spaceShip, asteroid); }
+// secondary collision-processing functions that just
+// implement symmetry: swap the parameters and call a
+// primary function
+void asteroidShip(GameObject& asteroid, GameObject& spaceShip) {
+  shipAsteroid(spaceShip, asteroid);
+}
 
-  void stationShip(GameObject& spaceStation,
-                       GameObject& spaceShip)
-  { shipStation(spaceShip, spaceStation); }
+void stationShip(GameObject& spaceStation, GameObject& spaceShip) {
+  shipStation(spaceShip, spaceStation);
+}
 
-  void stationAsteroid(GameObject& spaceStation,
-                            GameObject& asteroid)
-  { asteroidStation(asteroid, spaceStation); }
+void stationAsteroid(GameObject& spaceStation, GameObject& asteroid) {
+  asteroidStation(asteroid, spaceStation);
+}
 
-  ...
+...
 
-  // see below for a description of these types/functions
-  typedef void (*HitFunctionPtr)(GameObject&, GameObject&);
-  typedef map< pair<string,string>, HitFunctionPtr > HitMap;
+// see below for a description of these types/functions
+typedef void (*HitFunctionPtr)(GameObject&, GameObject&);
+typedef map<pair<string, string>, HitFunctionPtr> HitMap;
 
-  pair<string,string> makeStringPair(const char *s1,
-                                           const char *s2);
+pair<string, string> makeStringPair(const char* s1, const char* s2);
 
-  HitMap * initializeCollisionMap();
+HitMap* initializeCollisionMap();
 
-  HitFunctionPtr lookup(const string& class1,
-                             const string& class2);
+HitFunctionPtr lookup(const string& class1, const string& class2);
 
-}                           // end namespace
+}  // end namespace
 
-void processCollision(GameObject& object1,
-                           GameObject& object2)
-{
-  HitFunctionPtr phf = lookup(typeid(object1).name(),
-                                     typeid(object2).name());
+void processCollision(GameObject& object1, GameObject& object2) {
+  HitFunctionPtr phf = lookup(typeid(object1).name(), typeid(object2).name());
 
   if (phf) phf(object1, object2);
   else throw UnknownCollision(object1, object2);
@@ -594,69 +546,61 @@ As fate would have it, the standard `map` class is defined to hold only two piec
 // initializeCollisionMap below. Note how this function
 // enables the return value optimization (see Item 20).
 
-namespace {      // unnamed namespace again — see below
+namespace {  // unnamed namespace again — see below
 
-  pair<string,string> makeStringPair(const char *s1,
-                                           const char *s2)
-  { return pair<string,string>(s1, s2); }
+pair<string, string> makeStringPair(const char* s1, const char* s2) {
+  return pair<string, string>(s1, s2);
+}
 
-}                // end namespace
+}  // end namespace
 
-namespace {      // still the unnamed namespace — see below
+namespace {  // still the unnamed namespace — see below
 
-  HitMap * initializeCollisionMap()
-  {
-    HitMap *phm = new HitMap;
+HitMap* initializeCollisionMap() {
+  HitMap* phm = new HitMap;
 
-    (*phm)[makeStringPair("SpaceShip","Asteroid")] =
-      &shipAsteroid;
+  (*phm)[makeStringPair("SpaceShip", "Asteroid")] = &shipAsteroid;
 
-    (*phm)[makeStringPair("SpaceShip", "SpaceStation")] =
-      &shipStation;
+  (*phm)[makeStringPair("SpaceShip", "SpaceStation")] = &shipStation;
 
-    ...
+  ...
 
-    return phm;
-  }
+  return phm;
+}
 
-}                // end namespace
+}  // end namespace
 ```
 
 `lookup` must also be modified to work with the `pair<string, string>` objects that now comprise the first component of the collision map:
 
 ```cpp
-namespace {      // I explain this below — trust me
+namespace {  // I explain this below — trust me
 
-  HitFunctionPtr lookup(const string& class1,
-                             const string& class2)
-  {
-    static auto_ptr<HitMap>
-      collisionMap(initializeCollisionMap());
+HitFunctionPtr lookup(const string& class1, const string& class2) {
+  static auto_ptr<HitMap> collisionMap(initializeCollisionMap());
 
-    // see below for a description of make_pair
-    HitMap::iterator mapEntry=
-      collisionMap->find(make_pair(class1, class2));
+  // see below for a description of make_pair
+  HitMap::iterator mapEntry = collisionMap->find(make_pair(class1, class2));
 
-    if (mapEntry == collisionMap->end()) return 0;
+  if (mapEntry == collisionMap->end()) return 0;
 
-    return (*mapEntry).second;
-  }
+  return (*mapEntry).second;
+}
 
-}                // end namespace
+}  // end namespace
 ```
 
 This is almost exactly what we had before. The only real difference is the use of the `make_pair` function in this statement:
 
 ```cpp
-HitMap::iterator mapEntry=
-  collisionMap->find(make_pair(class1, class2));
+HitMap::iterator mapEntry = collisionMap->find(make_pair(class1, class2));
 ```
 
 `make_pair` is just a convenience function (template) in the standard library (see [Item 35](./item-35.md)) that saves us the trouble of specifying the types when constructing a `pair` object. We could just as well have written the statement like this:
 
 ```cpp
-HitMap::iterator mapEntry=
-  collisionMap->find(pair<string,string>(class1, class2));
+HitMap::iterator mapEntry
+    = collisionMap->find(pair<string, string>(class1, class2));
 ```
 
 This calls for more typing, however, and specifying the types for the `pair` is redundant (they’re the same as the types of `class1` and `class2`), so the `make_pair` form is more commonly used.
@@ -680,8 +624,7 @@ There is one final problem we must confront. (If, at this point, you are wonderi
 Suppose commercial and military ships behave identically when they collide with something. Then we’d expect to be able to use the same collision-processing functions we had before `CommercialShip` and `MilitaryShip` were added. In particular, if a `MilitaryShip` object and an `Asteroid` collided, we’d expect
 
 ```cpp
-void shipAsteroid(GameObject& spaceShip,
-                      GameObject& asteroid);
+void shipAsteroid(GameObject& spaceShip, GameObject& asteroid);
 ```
 
 to be called. It would not be. Instead, an `UnknownCollision` exception would be thrown. That’s because `lookup` would be asked to find a function corresponding to the type names “MilitaryShip” and “Asteroid,” and no such function would be found in `collisionMap`. Even though a `MilitaryShip` can be treated like a `SpaceShip`, `lookup` has no way of knowing that.
@@ -701,16 +644,14 @@ class CollisionMap {
 public:
   typedef void (*HitFunctionPtr)(GameObject&, GameObject&);
 
-  void addEntry(const string& type1,
-                   const string& type2,
-                   HitFunctionPtr collisionFunction,
-                   bool symmetric = true);         // see below
+  void addEntry(const string&  type1,
+                const string&  type2,
+                HitFunctionPtr collisionFunction,
+                bool           symmetric = true);  // see below
 
-  void removeEntry(const string& type1,
-                       const string& type2);
+  void removeEntry(const string& type1, const string& type2);
 
-  HitFunctionPtr lookup(const string& type1,
-                             const string& type2);
+  HitFunctionPtr lookup(const string& type1, const string& type2);
 
   // this function returns a reference to the one and only
   // map — see Item 26
@@ -729,24 +670,21 @@ This class lets us add entries to the map, remove them from it, and look up the 
 With the `CollisionMap` class, each client wishing to add an entry to the map does so directly:
 
 ```cpp
-  void shipAsteroid(GameObject& spaceShip,
-                        GameObject& asteroid);
-  CollisionMap::theCollisionMap().addEntry("SpaceShip",
-                                                    "Asteroid",
-                                                    &shipAsteroid);
+void shipAsteroid(GameObject& spaceShip, GameObject& asteroid);
+CollisionMap::theCollisionMap().addEntry("SpaceShip",
+                                         "Asteroid",
+                                         &shipAsteroid);
 
-  void shipStation(GameObject& spaceShip,
-                       GameObject& spaceStation);
-  CollisionMap::theCollisionMap().addEntry("SpaceShip",
-                                                    "SpaceStation",
-                                                    &shipStation);
+void shipStation(GameObject& spaceShip, GameObject& spaceStation);
+CollisionMap::theCollisionMap().addEntry("SpaceShip",
+                                         "SpaceStation",
+                                         &shipStation);
 
-  void asteroidStation(GameObject& asteroid,
-                            GameObject& spaceStation);
-  CollisionMap::theCollisionMap().addEntry("Asteroid",
-                                                   "SpaceStation",
-                                                   &asteroidStation);
-  ...
+void asteroidStation(GameObject& asteroid, GameObject& spaceStation);
+CollisionMap::theCollisionMap().addEntry("Asteroid",
+                                         "SpaceStation",
+                                         &asteroidStation);
+...
 ```
 
 Care must be taken to ensure that these map entries are added to the map before any collisions occur that would call the associated functions. One way to do this would be to have constructors in `GameObject` subclasses check to make sure the appropriate mappings had been added each time an object was created. Such an approach would exact a small performance penalty at runtime. An alternative would be to create a `RegisterCollisionFunction` class:
@@ -754,15 +692,14 @@ Care must be taken to ensure that these map entries are added to the map before 
 ```cpp
 class RegisterCollisionFunction {
 public:
-  RegisterCollisionFunction(
-               const string& type1,
-               const string& type2,
-               CollisionMap::HitFunctionPtr collisionFunction,
-               bool symmetric = true)
-  {
-    CollisionMap::theCollisionMap().addEntry(type1, type2,
-                                                   collisionFunction,
-                                                   symmetric);
+  RegisterCollisionFunction(const string&                type1,
+                            const string&                type2,
+                            CollisionMap::HitFunctionPtr collisionFunction,
+                            bool                         symmetric = true) {
+    CollisionMap::theCollisionMap().addEntry(type1,
+                                             type2,
+                                             collisionFunction,
+                                             symmetric);
   }
 };
 ```
@@ -770,19 +707,15 @@ public:
 Clients could then use global objects of this type to automatically register the functions they need:
 
 ```cpp
-RegisterCollisionFunction cf1("SpaceShip", "Asteroid",
-                                     &shipAsteroid);
+RegisterCollisionFunction cf1("SpaceShip", "Asteroid", &shipAsteroid);
 
-RegisterCollisionFunction cf2("SpaceShip", "SpaceStation",
-                                     &shipStation);
+RegisterCollisionFunction cf2("SpaceShip", "SpaceStation", &shipStation);
 
-RegisterCollisionFunction cf3("Asteroid", "SpaceStation",
-                                     &asteroidStation);
+RegisterCollisionFunction cf3("Asteroid", "SpaceStation", &asteroidStation);
 
 ...
 
-int main(int argc, char * argv[])
-{
+int main(int argc, char* argv[]) {
   ...
 }
 ```
@@ -790,27 +723,25 @@ int main(int argc, char * argv[])
 Because these objects are created before `main` is invoked, the functions their constructors register are also added to the map before `main` is called. If, later, a new derived class is added
 
 ```cpp
-class Satellite: public GameObject { ... };
+class Satellite : public GameObject {
+  ...
+};
 ```
 
 and one or more new collision-processing functions are written,
 
 ```cpp
-void satelliteShip(GameObject& satellite,
-                       GameObject& spaceShip);
+void satelliteShip(GameObject& satellite, GameObject& spaceShip);
 
-void satelliteAsteroid(GameObject& satellite,
-                            GameObject& asteroid);
+void satelliteAsteroid(GameObject& satellite, GameObject& asteroid);
 ```
 
 these new functions can be similarly added to the map without disturbing existing code:
 
 ```cpp
-RegisterCollisionFunction cf4("Satellite", "SpaceShip",
-                                     &satelliteShip);
+RegisterCollisionFunction cf4("Satellite", "SpaceShip", &satelliteShip);
 
-RegisterCollisionFunction cf5("Satellite", "Asteroid",
-                                     &satelliteAsteroid);
+RegisterCollisionFunction cf5("Satellite", "Asteroid", &satelliteAsteroid);
 ```
 
 This doesn’t change the fact that there’s no perfect way to implement multiple dispatch, but it does make it easy to provide data for a map-based implementation if we decide such an approach is the best match for our needs.

@@ -3,7 +3,7 @@
 与 C 一样，`C++` 使用布尔表达式短路求值法(short-circuit evaluation)。这表示一旦确定了布尔表达式的真假值，即使还有部分表达式没有被测试，布尔表达式也停止运算。例如：
 
 ~~~cpp
-char *p;
+char* p;
 ...
 if ((p != 0) && (strlen(p) > 10)) ...
 ~~~
@@ -31,12 +31,13 @@ if (expression1 && expression2) ...
 对于编译器来说，等同于下面代码之一：
 
 ~~~cpp
-if (expression1.operator&&(expression2)) ...
-                              // when operator&& is a
-                              // member function
-if (operator&&(expression1, expression2)) ...
-                              // when operator&& is a
-                              // global function
+if (expression1.operator&&(expression2))
+...
+    // when operator&& is a
+    // member function
+    if (operator&&(expression1, expression2))...
+    // when operator&& is a
+    // global function
 ~~~
 
 这好像没有什么不同，但是函数调用法与短路求值法是绝对不同的。首先当函数被调用时，需要运算其所有参数，所以调用函数 functions `operator&&` 和 `operator||`时，两个参数都需要计算，换言之，没有采用短路计算法。第二是 `C++` 语言规范没有定义函数参数的计算顺序，所以没有办法知道表达式 1 与表达式 2 哪一个先计算。完全可能与具有从左参数到右参数计算顺序的短路计算法相反。
@@ -47,16 +48,13 @@ if (operator&&(expression1, expression2)) ...
 
 ~~~cpp
 // reverse string s in place
-void reverse(char s[])
-{
-for (int i = 0, j = strlen(s)-1;
-     i < j;
-     ++i, --j)         // 啊! 逗号操作符!
-{
-  int c = s[i];
-  s[i] = s[j];
-  s[j] = c;
-}
+void reverse(char s[]) {
+  for (int i = 0, j = strlen(s) - 1; i < j; ++i, --j)  // 啊! 逗号操作符!
+  {
+    int c = s[i];
+    s[i]  = s[j];
+    s[j]  = c;
+  }
 }
 ~~~
 

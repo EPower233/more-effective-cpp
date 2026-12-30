@@ -9,7 +9,7 @@
 例如函数 f1 没有声明异常规格，这样的函数就可以抛出任意种类的异常：
 
 ~~~cpp
-extern void f1();                  // 可以抛出任意的异常
+extern void f1();  // 可以抛出任意的异常
 ~~~
 
 假设有一个函数 f2 通过它的异常规格来声明其只能抛出 int 类型的异常：
@@ -21,11 +21,10 @@ void f2() throw(int);
 f2 调用 f1 是非常合法的，即使 f1 可能抛出一个违反 f2 异常规格的异常：
 
 ~~~cpp
-void f2() throw(int)
-{
+void f2() throw(int) {
   ...
-  f1();                  // 即使f1可能抛出不是int类型的
-                         //异常，这也是合法的。
+  f1();  // 即使f1可能抛出不是int类型的
+         //异常，这也是合法的。
   ...
 }
 ~~~
@@ -36,9 +35,8 @@ void f2() throw(int)
 
 ~~~cpp
 // a poorly designed template wrt exception specifications
-template<class T>
-bool operator==(const T& lhs, const T& rhs) throw()
-{
+template <class T>
+bool operator==(const T& lhs, const T& rhs) throw() {
   return &lhs == &rhs;
 }
 ~~~
@@ -54,27 +52,26 @@ bool operator==(const T& lhs, const T& rhs) throw()
 ~~~cpp
 // 一个window系统回调函数指针
 //当一个window系统事件发生时
-typedef void (*CallBackPtr)(int eventXLocation,
-                            int eventYLocation,
-                            void *dataToPassBack);
+typedef void (*CallBackPtr)(int   eventXLocation,
+                            int   eventYLocation,
+                            void* dataToPassBack);
 //window系统类，含有回调函数指针，
 //该回调函数能被window系统客户注册
 class CallBack {
 public:
-  CallBack(CallBackPtr fPtr, void *dataToPassBack)
-  : func(fPtr), data(dataToPassBack) {}
-  void makeCallBack(int eventXLocation,
-                    int eventYLocation) const throw();
+  CallBack(CallBackPtr fPtr, void* dataToPassBack)
+      : func(fPtr), data(dataToPassBack) {}
+  void makeCallBack(int eventXLocation, int eventYLocation) const throw();
+
 private:
-  CallBackPtr func;               // function to call when
-                                  // callback is made
-   void *data;                    // data to pass to callback
-};                                // function
+  CallBackPtr func;  // function to call when
+                     // callback is made
+  void* data;        // data to pass to callback
+};  // function
 // 为了实现回调函数，我们调用注册函数，
 //事件的作标与注册数据做为函数参数。
-void CallBack::makeCallBack(int eventXLocation,
-                            int eventYLocation) const throw()
-{
+void CallBack::makeCallBack(int eventXLocation, int eventYLocation) const
+    throw() {
   func(eventXLocation, eventYLocation, data);
 }
 ~~~
@@ -84,29 +81,28 @@ void CallBack::makeCallBack(int eventXLocation,
 通过在程序在 CallBackPtr typedef 中采用更严格的异常规格来解决问题：
 
 ~~~cpp
-typedef void (*CallBackPtr)(int eventXLocation,
-                            int eventYLocation,
-                            void *dataToPassBack) throw();
+typedef void (*CallBackPtr)(int   eventXLocation,
+                            int   eventYLocation,
+                            void* dataToPassBack) throw();
 ~~~
 
 这样定义 typedef 后，如果注册一个可能会抛出异常的 callback 函数将是非法的：
 
 ~~~cpp
 // 一个没有异常规格的回调函数
-void callBackFcn1(int eventXLocation, int eventYLocation,
-                  void *dataToPassBack);
-void *callBackData;
+void callBackFcn1(int eventXLocation, int eventYLocation, void* dataToPassBack);
+void* callBackData;
 ...
 CallBack c1(callBackFcn1, callBackData);
-                               //错误！callBackFcn1可能
-                               // 抛出异常
+//错误！callBackFcn1可能
+// 抛出异常
 //带有异常规格的回调函数
-void callBackFcn2(int eventXLocation,
-                  int eventYLocation,
-                  void *dataToPassBack) throw();
+void     callBackFcn2(int   eventXLocation,
+                      int   eventYLocation,
+                      void* dataToPassBack) throw();
 CallBack c2(callBackFcn2, callBackData);
-                               // 正确，callBackFcn2
-                               // 没有异常规格
+// 正确，callBackFcn2
+// 没有异常规格
 ~~~
 
 传递函数指针时进行这种异常规格的检查，是语言的较新的特性，所以有可能你的编译器不支持这个特性。如果它们不支持，那就依靠你自己来确保不能犯这种错误。
@@ -118,10 +114,10 @@ CallBack c2(callBackFcn2, callBackData);
 虽然防止抛出 unexpected 异常是不现实的，但是 `C++` 允许你用其它不同的异常类型替换 unexpected 异常，你能够利用这个特性。例如你希望所有的 unexpected 异常都被替换为 UnexpectedException 对象。你能这样编写代码：
 
 ~~~cpp
-class UnexpectedException {};          // 所有的unexpected异常对象被
-                                       //替换为这种类型对象
-void convertUnexpected()               // 如果一个unexpected异常被
-{                                      // 抛出，这个函数被调用
+class UnexpectedException {};  // 所有的unexpected异常对象被
+                               //替换为这种类型对象
+void convertUnexpected()       // 如果一个unexpected异常被
+{                              // 抛出，这个函数被调用
   throw UnexpectedException();
 }
 ~~~
@@ -137,14 +133,14 @@ set_unexpected(convertUnexpected);
 另一种把 unexpected 异常转变成知名类型的方法是替换 unexpected 函数，让其重新抛出当前异常，这样异常将被替换为 bad\_exception。你可以这样编写：
 
 ~~~cpp
-void convertUnexpected()          // 如果一个unexpected异常被
-{                                 //抛出，这个函数被调用
-  throw;                          // 它只是重新抛出当前
-}                                 // 异常
+void convertUnexpected()  // 如果一个unexpected异常被
+{                         //抛出，这个函数被调用
+  throw;                  // 它只是重新抛出当前
+}  // 异常
 set_unexpected(convertUnexpected);
-                                  // 安装 convertUnexpected
-                                  // 做为unexpected
-                                  // 的替代品
+// 安装 convertUnexpected
+// 做为unexpected
+// 的替代品
 ~~~
 
 如果这么做，你应该在所有的异常规格里包含 bad\_exception（或它的基类，标准类 exception）。你将不必再担心如果遇到 unexpected 异常会导致程序运行终止。任何不听话的异常都将被替换为 bad\_exception，这个异常代替原来的异常继续传递。
@@ -152,19 +148,18 @@ set_unexpected(convertUnexpected);
 到现在你应该理解异常规格能导致大量的麻烦。编译器仅仅能部分地检测它们的使用是否一致，在模板中使用它们会有问题，一不注意它们就很容易被违反，并且在缺省的情况下它们被违反时会导致程序终止运行。异常规格还有一个缺点就是它们能导致 unexpected 被触发，即使一个 high-level 调用者准备处理被抛出的异常，比如下面这个几乎一字不差地来自从条款 [M11](./item-11.md) 例子：
 
 ~~~cpp
-class Session {                  // for modeling online
-public:                          // sessions
+class Session {  // for modeling online
+public:          // sessions
   ~Session();
   ...
+
 private:
-  static void logDestruction(Session *objAddr) throw();
+  static void logDestruction(Session* objAddr) throw();
 };
-Session::~Session()
-{
+Session::~Session() {
   try {
     logDestruction(this);
-  }
-  catch (...) {  }
+  } catch (...) {}
 }
 ~~~
 

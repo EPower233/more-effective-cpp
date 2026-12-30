@@ -15,14 +15,13 @@ private:
   CantBeInstantiated(const CantBeInstantiated&);
 
   ...
-
 };
 ```
 
 Having thus removed everybody’s right to create objects, we can selectively loosen the restriction. If, for example, we want to create a class for printers, but we also want to abide by the constraint that there is only one printer available to us, we can encapsulate the printer object inside a function so that everybody has access to the printer, but only a single printer object is created:
 
 ```cpp
-class PrintJob;                  // forward declaration
+class PrintJob;  // forward declaration
 
 class Printer {
 public:
@@ -32,18 +31,17 @@ public:
 
   ...
 
-friend Printer& thePrinter();
+  friend Printer& thePrinter();
+
 private:
   Printer();
   Printer(const Printer& rhs);
 
   ...
-
 };
 
-Printer& thePrinter()
-{
-  static Printer p;              // the single printer object
+Printer& thePrinter() {
+  static Printer p;  // the single printer object
   return p;
 }
 ```
@@ -57,12 +55,11 @@ class PrintJob {
 public:
   PrintJob(const string& whatToPrint);
   ...
-
 };
 
 string buffer;
 
-...                                  // put stuff in buffer
+...  // put stuff in buffer
 
 thePrinter().reset();
 thePrinter().submitJob(buffer);
@@ -80,11 +77,9 @@ private:
   Printer();
   Printer(const Printer& rhs);
   ...
-
 };
 
-Printer& Printer::thePrinter()
-{
+Printer& Printer::thePrinter() {
   static Printer p;
   return p;
 }
@@ -103,29 +98,28 @@ Syntactically, namespaces look much like classes, but there are no public, prote
 
 ```cpp
 namespace PrintingStuff {
-  class Printer {                  // this class is in the
-  public:                          // PrintingStuff namespace
-
-    void submitJob(const PrintJob& job);
-    void reset();
-    void performSelfTest();
-    ...
+class Printer {  // this class is in the
+public:          // PrintingStuff namespace
+  void submitJob(const PrintJob& job);
+  void reset();
+  void performSelfTest();
+  ...
 
   friend Printer& thePrinter();
-  private:
-    Printer();
-    Printer(const Printer& rhs);
-    ...
 
-  };
+private:
+  Printer();
+  Printer(const Printer& rhs);
+  ...
+};
 
-  Printer& thePrinter()            // so is this function
-  {
-    static Printer p;
-    return p;
-  }
-}                                  // this is the end of the
-                                   // namespace
+Printer& thePrinter()  // so is this function
+{
+  static Printer p;
+  return p;
+}
+}  // this is the end of the
+// namespace
 ```
 
 Given this namespace, clients can refer to `thePrinter` using a fullyqualified name (i.e., one that includes the name of the namespace),
@@ -143,9 +137,9 @@ using PrintingStuff::thePrinter;  // import the name
                                   // namespace "PrintingStuff"
                                   // into the current scope
 
-thePrinter().reset();             // now thePrinter can be
-thePrinter().submitJob(buffer);   // used as if it were a
-                                  // local name
+thePrinter().reset();            // now thePrinter can be
+thePrinter().submitJob(buffer);  // used as if it were a
+                                 // local name
 ```
 
 There are two subtleties in the implementation of `thePrinter` that are worth exploring. First, it’s important that the single `Printer` object be static in a <em>function</em> and not in a class. An object that’s static in a class is, for all intents and purposes, <em>always</em> constructed (and destructed), even if it’s never used. In contrast, an object that’s static in a function is created the first time through the function, so if the function is never called, the object is never created. (You do, however, pay for a check each time the function is called to see whether the object needs to be created.) One of the philosophical pillars on which C++ was built is the idea that you shouldn’t pay for things you don’t use, and defining an object like our printer as a static object in a function is one way of adhering to this philosophy. It’s a philosophy you should adhere to whenever you can.
@@ -155,8 +149,7 @@ There is another drawback to making the printer a class static versus a function
 The second subtlety has to do with the interaction of inlining and static objects inside functions. Look again at the code for the non-member version of `thePrinter`:
 
 ```cpp
-Printer& thePrinter()
-{
+Printer& thePrinter() {
   static Printer p;
   return p;
 }
@@ -173,9 +166,9 @@ But maybe you think this business of creating a function to return a reference t
 ```cpp
 class Printer {
 public:
-  class TooManyObjects{};         // exception class for use
-                                  // when too many objects
-                                  // are requested
+  class TooManyObjects {};  // exception class for use
+                            // when too many objects
+                            // are requested
   Printer();
   ~Printer();
 
@@ -184,9 +177,9 @@ public:
 private:
   static size_t numObjects;
 
-  Printer(const Printer& rhs);    // there is a limit of 1
-                                  // printer, so never allow
-};                                // copying
+  Printer(const Printer& rhs);  // there is a limit of 1
+                                // printer, so never allow
+};  // copying
 ```
 
 The idea is to use `numObjects` to keep track of how many `Printer` objects are in existence. This value will be incremented in the class constructor and decremented in its destructor. If an attempt is made to construct too many Printer objects, we throw an exception of type `TooManyObjects`:
@@ -221,16 +214,15 @@ This approach to limiting object creation is attractive for a couple of reasons.
 There is also a problem with this strategy. Suppose we have a special kind of printer, say, a color printer. The class for such printers would have much in common with our generic printer class, so of course we’d inherit from it:
 
 ```cpp
-class ColorPrinter: public Printer {
+class ColorPrinter : public Printer {
   ...
-
 };
 ```
 
 Now suppose we have one generic printer and one color printer in our system:
 
 ```cpp
-Printer p;
+Printer      p;
 ColorPrinter cp;
 ```
 
@@ -239,20 +231,18 @@ How many `Printer` objects result from these object definitions? The answer is t
 A similar problem occurs when `Printer` objects are contained inside other objects:
 
 ```cpp
-class CPFMachine {        // for machines that can
-private:                  // copy, print, and fax
-
-  Printer p;              // for printing capabilities
-  FaxMachine f;           // for faxing capabilities
-  CopyMachine c;          // for copying capabilities
+class CPFMachine {  // for machines that can
+private:            // copy, print, and fax
+  Printer     p;    // for printing capabilities
+  FaxMachine  f;    // for faxing capabilities
+  CopyMachine c;    // for copying capabilities
 
   ...
-
 };
 
-CPFMachine m1;            // fine
+CPFMachine m1;  // fine
 
-CPFMachine m2;            // throws TooManyObjects exception
+CPFMachine m2;  // throws TooManyObjects exception
 ```
 
 The problem is that `Printer` objects can exist in three different contexts: on their own, as base class parts of more derived objects, and embedded inside larger objects. The presence of these different contexts significantly muddies the waters regarding what it means to keep track of the “number of objects in existence,” because what you consider to be the existence of an object may not jibe with your compilers’.
@@ -265,8 +255,8 @@ The fact that you can’t derive from classes with private constructors leads to
 class FSA {
 public:
   // pseudo-constructors
-  static FSA * makeFSA();
-  static FSA * makeFSA(const FSA& rhs);
+  static FSA* makeFSA();
+  static FSA* makeFSA(const FSA& rhs);
   ...
 
 private:
@@ -275,11 +265,13 @@ private:
   ...
 };
 
-FSA * FSA::makeFSA()
-{ return new FSA(); }
+FSA* FSA::makeFSA() {
+  return new FSA();
+}
 
-FSA * FSA::makeFSA(const FSA& rhs)
-{ return new FSA(rhs); }
+FSA* FSA::makeFSA(const FSA& rhs) {
+  return new FSA(rhs);
+}
 ```
 
 Unlike the `thePrinter` function that always returned a reference to a single object, each `makeFSA` pseudo-constructor returns a pointer to a unique object. That’s what allows an unlimited number of `FSA` objects to be created.
@@ -293,8 +285,8 @@ auto_ptr<FSA> pfsa1(FSA::makeFSA());
 // indirectly call FSA copy constructor
 auto_ptr<FSA> pfsa2(FSA::makeFSA(*pfsa1));
 
-...               // use pfsa1 and pfsa2 as normal pointers,
-                  // but don't worry about deleting them
+...  // use pfsa1 and pfsa2 as normal pointers,
+     // but don't worry about deleting them
 ```
 
 ## Allowing Objects to Come and Go
@@ -367,24 +359,23 @@ If the notion of throwing an exception when too many objects are requested strik
 Clients use this `Printer` class just as they would any other class, except they must call the pseudo-constructor function instead of the real constructor:
 
 ```cpp
-Printer p1;                      // error! default ctor is
-                                 // private
+Printer p1;  // error! default ctor is
+             // private
 
-Printer *p2 =
-  Printer::makePrinter();        // fine, indirectly calls
-                                 // default ctor
+Printer* p2 = Printer::makePrinter();  // fine, indirectly calls
+                                       // default ctor
 
-Printer p3 = *p2;                // error! copy ctor is
-                                 // private
+Printer p3 = *p2;  // error! copy ctor is
+                   // private
 
-p2->performSelfTest();           // all other functions are
-p2->reset();                     // called as usual
+p2->performSelfTest();  // all other functions are
+p2->reset();            // called as usual
 
 ...
 
-delete p2;                       // avoid resource leak; this
-                                 // would be unnecessary if
-                                 // p2 were an auto_ptr
+delete p2;  // avoid resource leak; this
+            // would be unnecessary if
+            // p2 were an auto_ptr
 ```
 
 This technique is easily generalized to any number of objects. All we have to do is replace the hard-wired constant 1 with a class-specific value, then lift the restriction against copying objects. For example, the following revised implementation of our `Printer` class allows up to 10 `Printer` objects to exist:
@@ -392,51 +383,45 @@ This technique is easily generalized to any number of objects. All we have to do
 ```cpp
 class Printer {
 public:
-  class TooManyObjects{};
+  class TooManyObjects {};
 
   // pseudo-constructors
-  static Printer * makePrinter();
-  static Printer * makePrinter(const Printer& rhs);
+  static Printer* makePrinter();
+  static Printer* makePrinter(const Printer& rhs);
 
   ...
 
 private:
-  static size_t numObjects;
-  static const size_t maxObjects = 10;    // see below
+  static size_t       numObjects;
+  static const size_t maxObjects = 10;  // see below
 
   Printer();
   Printer(const Printer& rhs);
 };
 
 // Obligatory definitions of class statics
-size_t Printer::numObjects = 0;
+size_t       Printer::numObjects = 0;
 const size_t Printer::maxObjects;
 
-Printer::Printer()
-{
-  if (numObjects >= maxObjects) {
-    throw TooManyObjects();
-  }
+Printer::Printer() {
+  if (numObjects >= maxObjects) { throw TooManyObjects(); }
 
   ...
-
 }
 
-Printer::Printer(const Printer& rhs)
-{
-  if (numObjects >= maxObjects) {
-    throw TooManyObjects();
-  }
+Printer::Printer(const Printer& rhs) {
+  if (numObjects >= maxObjects) { throw TooManyObjects(); }
 
   ...
-
 }
 
-Printer * Printer::makePrinter()
-{ return new Printer; }
+Printer* Printer::makePrinter() {
+  return new Printer;
+}
 
-Printer * Printer::makePrinter(const Printer& rhs)
-{ return new Printer(rhs); }
+Printer* Printer::makePrinter(const Printer& rhs) {
+  return new Printer(rhs);
+}
 ```
 
 Don’t be surprised if your compilers get all upset about the declaration of `Printer`::`maxObjects` in the class definition above. In particular, be prepared for them to complain about the specification of 10 as an initial value for that variable. The ability to specify initial values for static `const` members (of integral type, e.g., `int`s, `char`s, enums, etc.) inside a class definition was added to C++ only relatively recently, so some compilers don’t yet allow it. If your compilers are as-yet-unupdated, pacify them by declaring `maxObjects` to be an enumerator inside a private anonymous enum,
@@ -444,9 +429,9 @@ Don’t be surprised if your compilers get all upset about the declaration of `P
 ```cpp
 class Printer {
 private:
-  enum { maxObjects = 10 };       // within this class,
-  ...                             // maxObjects is the
-};                                // constant 10
+  enum { maxObjects = 10 };  // within this class,
+  ...                        // maxObjects is the
+};  // constant 10
 ```
 
 or by initializing the constant static like a non-`const` static member:
@@ -454,10 +439,9 @@ or by initializing the constant static like a non-`const` static member:
 ```cpp
 class Printer {
 private:
-  static const size_t maxObjects;   // no initial value given
+  static const size_t maxObjects;  // no initial value given
 
   ...
-
 };
 
 // this goes in a single implementation file
@@ -475,10 +459,10 @@ We can easily come up with a base class for counting object instances and have c
 The counter in the `Printer` class is the static variable `numObjects`, so we need to move that variable into an instance-counting class. However, we also need to make sure that each class for which we’re counting instances has a <em>separate</em> counter. Use of a counting class <em>template</em> lets us automatically generate the appropriate number of counters, because we can make the counter a static member of the classes generated from the template:
 
 ```cpp
-template<class BeingCounted>
+template <class BeingCounted>
 class Counted {
 public:
-  class TooManyObjects{};         // for throwing exceptions
+  class TooManyObjects {};  // for throwing exceptions
 
   static size_t objectCount() { return numObjects; }
 
@@ -489,23 +473,24 @@ protected:
   ~Counted() { --numObjects; }
 
 private:
-  static size_t numObjects;
+  static size_t       numObjects;
   static const size_t maxObjects;
 
-  void init();                    // to avoid ctor code
-};                                // duplication
+  void init();  // to avoid ctor code
+};  // duplication
 
-template<class BeingCounted>
-Counted<BeingCounted>::Counted()
-{ init(); }
+template <class BeingCounted>
+Counted<BeingCounted>::Counted() {
+  init();
+}
 
-template<class BeingCounted>
-Counted<BeingCounted>::Counted(const Counted<BeingCounted>&)
-{ init(); }
+template <class BeingCounted>
+Counted<BeingCounted>::Counted(const Counted<BeingCounted>&) {
+  init();
+}
 
-template<class BeingCounted>
-void Counted<BeingCounted>::init()
-{
+template <class BeingCounted>
+void Counted<BeingCounted>::init() {
   if (numObjects >= maxObjects) throw TooManyObjects();
   ++numObjects;
 }
@@ -516,11 +501,11 @@ The classes generated from this template are designed to be used only as base cl
 We can now modify the `Printer` class to use the `Counted` template:
 
 ```cpp
-class Printer: private Counted<Printer> {
+class Printer : private Counted<Printer> {
 public:
   // pseudo-constructors
-  static Printer * makePrinter();
-  static Printer * makePrinter(const Printer& rhs);
+  static Printer* makePrinter();
+  static Printer* makePrinter(const Printer& rhs);
 
   ~Printer();
 
@@ -543,25 +528,24 @@ The fact that `Printer` uses the `Counted` template to keep track of how many `P
 Quite properly, most of what `Counted` does is hidden from `Printer`’s clients, but those clients might reasonably want to find out how many `Printer` objects exist. The `Counted` template offers the `objectCount` function to provide this information, but that function becomes private in `Printer` due to our use of private inheritance. To restore the public accessibility of that function, we employ a `using` declaration:
 
 ```cpp
-class Printer: private Counted<Printer> {
+class Printer : private Counted<Printer> {
 public:
   ...
-  using Counted<Printer>::objectCount;     // make this function
-                                           // public for clients
-  ...                                      // of Printer
+  using Counted<Printer>::objectCount;  // make this function
+                                        // public for clients
+  ...                                   // of Printer
 };
 ```
 
 This is perfectly legitimate, but if your compilers don’t yet support namespaces, they won’t allow it. If they don’t, you can use the older access declaration syntax:
 
 ```cpp
-class Printer: private Counted<Printer> {
+class Printer : private Counted<Printer> {
 public:
   ...
-  Counted<Printer>::objectCount;       // make objectCount
-                                       // public in Printer
+  Counted<Printer>::objectCount;  // make objectCount
+                                  // public in Printer
   ...
-
 };
 ```
 
@@ -581,7 +565,7 @@ What’s interesting here is not what you see, it’s what you don’t. No check
 Nifty or not, there’s one loose end that demands to be tied, and that’s the mandatory definitions of the statics inside `Counted`. It’s easy enough to take care of `numObjects` — we just put this in `Counted`’s implementation file:
 
 ```cpp
-template<class BeingCounted>               // defines numObjects
+template <class BeingCounted>              // defines numObjects
 size_t Counted<BeingCounted>::numObjects;  // and automatically
                                            // initializes it to 0
 ```

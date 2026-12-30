@@ -7,16 +7,16 @@ C＋＋编译器能够在两种数据类型之间进行隐式转换（implicit c
 有两种函数允许编译器进行这些的转换：单参数构造函数（single-argument constructors）和隐式类型转换运算符。单参数构造函数是指只用一个参数即可以调用的构造函数。该函数可以是只定义了一个参数，也可以是虽定义了多个参数但第一个参数以后的所有参数都有缺省值。以下有两个例子：
 
 ~~~cpp
-class Name {                                 // for names of things
+class Name {  // for names of things
 public:
-  Name(const string& s);                     // 转换 string 到
-                                             // Name
+  Name(const string& s);  // 转换 string 到
+                          // Name
   ...
 };
-class Rational {                             // 有理数类
+class Rational {  // 有理数类
 public:
-  Rational(int numerator = 0,                // 转换int到
-           int denominator = 1);             // 有理数类
+  Rational(int numerator   = 0,   // 转换int到
+           int denominator = 1);  // 有理数类
   ...
 };
 ~~~
@@ -27,17 +27,17 @@ public:
 class Rational {
 public:
   ...
-  operator double() const;                   // 转换Rational类成
-};                                           // double类型
+  operator double() const;  // 转换Rational类成
+};  // double类型
 ~~~
 
 在下面这种情况下，这个函数会被自动调用：
 
 ~~~cpp
-Rational r(1, 2);                            // r 的值是1/2
+Rational r(1, 2);  // r 的值是1/2
 
-double d = 0.5 * r;                          // 转换 r 到double,
-                                         // 然后做乘法
+double d = 0.5 * r;  // 转换 r 到double,
+                     // 然后做乘法
 ~~~
 
 以上这些说明只是一个复习，我真正想说的是为什么你不需要定义各种类型转换函数。
@@ -48,7 +48,7 @@ double d = 0.5 * r;                          // 转换 r 到double,
 
 ~~~cpp
 Rational r(1, 2);
-cout << r;                                    // 应该打印出"1/2"
+cout << r;  // 应该打印出"1/2"
 ~~~
 
 再假设你忘了为 Rational 对象定义 `operator<<`。你可能想打印操作将失败，因为没有合适的的 `operator<<`被调用。但是你错了。当编译器调用 `operator<<`时，会发现没有这样的函数存在，但是它会试图找到一个合适的隐式类型转换顺序以使得函数调用正常运行。类型转换顺序的规则定义是复杂的，但是在现在这种情况下，编译器会发现它们能调用 `Rational::operator` double 函数来把 r 转换为 double 类型。所以上述代码打印的结果是一个浮点数，而不是一个有理数。这简直是一个灾难，但是它表明了隐式类型转换的缺点：它们的存在将导致错误的发生。
@@ -59,8 +59,8 @@ cout << r;                                    // 应该打印出"1/2"
 class Rational {
 public:
   ...
-  double asDouble() const;                   //转变 Rational
-};                                       // 成double
+  double asDouble() const;  //转变 Rational
+};  // 成double
 ~~~
 
 这个成员函数能被显式调用：
@@ -68,10 +68,10 @@ public:
 ~~~cpp
 Rational r(1, 2);
 
-cout << r;                             // 错误! Rationa对象没有
-                                     // operator<<
-cout << r.asDouble();                   // 正确, 用double类型
-                                    //打印r
+cout << r;             // 错误! Rationa对象没有
+                       // operator<<
+cout << r.asDouble();  // 正确, 用double类型
+                       //打印r
 ~~~
 
 在多数情况下，这种显式转换函数的使用虽然不方便，但是函数被悄悄调用的情况不再会发生，这点损失是值得的。一般来说，越有经验的 `C++` 程序员就越喜欢避开类型转换运算符。例如在 `C++` 标准库（参见 Effective C＋＋条款 49 和 [M35](./item-35.md)）委员会工作的人员是在此领域最有经验的，他们加在库函数中的 string 类型没有包括隐式地从 string 转换成 C 风格的 char\*的功能，而是定义了一个成员函数 c\_str 用来完成这个转换，这是巧合么？我看不是。
@@ -81,7 +81,7 @@ cout << r.asDouble();                   // 正确, 用double类型
 举一个例子，一个 array 类模板，这些数组需要调用者确定边界的上限与下限：
 
 ~~~cpp
-template<class T>
+template <class T>
 class Array {
 public:
   Array(int lowBound, int highBound);
@@ -115,7 +115,7 @@ for (int i = 0; i < 10; ++i)
 
 ~~~cpp
 for (int i = 0; i < 10; ++i)
-  if (a == static_cast< Array<int> >(b[i]))   ...
+  if (a == static_cast<Array<int> >(b[i])) ...
 ~~~
 
 每一次循环都把 a 的内容与一个大小为 b\[i\]的临时数组（内容是未定义的）比较。这不仅不可能以正确的方法运行，而且还是效率低下的。因为每一次循环我们都必须建立和释放 `Array<int>` 对象（见条款 [M19](./item-19.md)）。
@@ -125,29 +125,30 @@ for (int i = 0; i < 10; ++i)
 容易的方法是利用一个最新编译器的特性，explicit 关键字。为了解决隐式类型转换而特别引入的这个特性，它的使用方法很好理解。构造函数用 explicit 声明，如果这样做，编译器会拒绝为了隐式类型转换而调用构造函数。显式类型转换依然合法：
 
 ~~~cpp
-template<class T>
+template <class T>
 class Array {
 public:
   ...
-  explicit Array(int size);           // 注意使用"explicit"
+  explicit Array(int size);  // 注意使用"explicit"
   ...
 };
-Array<int> a(10);                 // 正确, explicit 构造函数
-                               // 在建立对象时能正常使用
-Array<int> b(10);                // 也正确
-if (a == b[i]) ...                   // 错误! 没有办法
-                               // 隐式转换
-                               // int 到 Array<int>
-if (a == Array<int>(b[i])) ...        // 正确,显式从int到
-                               // Array<int>转换
-                               // （但是代码的逻辑
-                               // 不合理）
-if (a == static_cast< Array<int> >(b[i])) ...
-                               // 同样正确，同样
-                               // 不合理
-if (a == (Array<int>)b[i]) ...        //C风格的转换也正确，
-                               // 但是逻辑
-                               // 依旧不合理
+Array<int> a(10);  // 正确, explicit 构造函数
+                   // 在建立对象时能正常使用
+Array<int> b(10);  // 也正确
+if (a == b[i])
+...                                // 错误! 没有办法
+                                   // 隐式转换
+                                   // int 到 Array<int>
+    if (a == Array<int>(b[i]))...  // 正确,显式从int到
+                                   // Array<int>转换
+                                   // （但是代码的逻辑
+                                   // 不合理）
+    if (a == static_cast<Array<int> >(b[i]))...
+    // 同样正确，同样
+    // 不合理
+    if (a == (Array<int>)b[i])...  //C风格的转换也正确，
+                                   // 但是逻辑
+                                   // 依旧不合理
 ~~~
 
 在例子里使用了 `static_cast`（参见条款 [M2](./item-02.md)），两个“&gt;”字符间的空格不能漏掉，如果这样写语句：
@@ -165,19 +166,20 @@ if (a == static_cast<Array<int>>(b[i])) ...
 再来想一下数组模板，你需要用整形变量做为构造函数参数来确定数组大小，但是同时又必须防止从整数类型到临时数组对象的隐式类型转换。你要达到这个目的，先要建立一个新类 ArraySize。这个对象只有一个目的就是表示将要建立数组的大小。你必须修改 Array 的单参数构造函数，用一个 ArraySize 对象来代替 int。代码如下：
 
 ~~~cpp
-template<class T>
+template <class T>
 class Array {
 public:
-  class ArraySize {                    // 这个类是新的
+  class ArraySize {  // 这个类是新的
   public:
-    ArraySize(int numElements): theSize(numElements) {}
+    ArraySize(int numElements) : theSize(numElements) {}
     int size() const { return theSize; }
+
   private:
     int theSize;
   };
-Array(int lowBound, int highBound);
-  Array(ArraySize size);                  // 注意新的声明
-...
+  Array(int lowBound, int highBound);
+  Array(ArraySize size);  // 注意新的声明
+  ...
 };
 ~~~
 
@@ -194,14 +196,14 @@ Array<int> a(10);
 事实上你仍旧能够安心地构造 Array 对象，不过这样做能够使你避免类型转换。考虑一下以下代码：
 
 ~~~cpp
-bool operator==( const Array<int>& lhs,
-                 const Array<int>& rhs);
+bool       operator==(const Array<int>& lhs, const Array<int>& rhs);
 Array<int> a(10);
 Array<int> b(10);
 ...
 for (int i = 0; i < 10; ++i)
-  if (a == b[i]) ...                 // 哎呦! "a" 应该是 "a[i]";
-                               // 现在是一个错误。
+  if (a == b[i])
+...  // 哎呦! "a" 应该是 "a[i]";
+     // 现在是一个错误。
 ~~~
 
 为了调用 operator＝＝函数，编译器要求 `Array<int>` 对象在”==”右侧,但是不存在一个参数为 int 的单参数构造函数。而且编译器无法把 int 转换成一个临时 ArraySize 对象然后通过这个临时对象建立必须的 `Array<int>` 对象，因为这将调用两个用户定义（user-defined）的类型转换，一个从 int 到 ArraySize，一个从 ArraySize 到 `Array<int>`。这种转换顺序被禁止的，所以当试图进行比较时编译器肯定会产生错误。

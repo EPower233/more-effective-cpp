@@ -12,17 +12,17 @@ public:
   Session();
   ~Session();
   ...
+
 private:
-  static void logCreation(Session *objAddr);
-  static void logDestruction(Session *objAddr);
+  static void logCreation(Session* objAddr);
+  static void logDestruction(Session* objAddr);
 };
 ~~~
 
 函数 logCreation 和 logDestruction 被分别用于记录对象的建立与释放。我们因此可以这样编写 Session 的析构函数：
 
 ~~~cpp
-Session::~Session()
-{
+Session::~Session() {
   logDestruction(this);
 }
 ~~~
@@ -30,16 +30,12 @@ Session::~Session()
 一切看上去很好，但是如果 logDestruction 抛出一个异常，会发生什么事呢？异常没有被 Session 的析构函数捕获住，所以它被传递到析构函数的调用者那里。但是如果析构函数本身的调用就是源自于某些其它异常的抛出，那么 terminate 函数将被自动调用，彻底终止你的程序。这不是你所希望发生的事情。程序没有记录下释放对象的信息，这是不幸的，甚至是一个大麻烦。那么事态果真严重到了必须终止程序运行的地步了么？如果没有，你必须防止在 logDestruction 内抛出的异常传递到 Session 析构函数的外面。唯一的方法是用 try 和 catch blocks。一种很自然的做法会这样编写函数：
 
 ~~~cpp
-Session::~Session()
-{
+Session::~Session() {
   try {
     logDestruction(this);
-  }
-  catch (...) {
-    cerr  << "Unable to log destruction of Session object "
-          << "at address "
-          << this
-          << ".\n";
+  } catch (...) {
+    cerr << "Unable to log destruction of Session object "
+         << "at address " << this << ".\n";
   }
 }
 ~~~
@@ -49,12 +45,10 @@ Session::~Session()
 我们可以在 catch 中放入 try，但是这总得有一个限度，否则会陷入循环。因此我们在释放 Session 时必须忽略掉所有它抛出的异常：
 
 ~~~cpp
-Session::~Session()
-{
+Session::~Session() {
   try {
     logDestruction(this);
-  }
-  catch (...) {  }
+  } catch (...) {}
 }
 ~~~
 
@@ -63,16 +57,15 @@ catch 表面上好像没有做任何事情，这是一个假象，实际上它�
 不允许异常传递到析构函数外面还有第二个原因。如果一个异常被析构函数抛出而没有在函数内部捕获住，那么析构函数就不会完全运行（它会停在抛出异常的那个地方上）。如果析构函数不完全运行，它就无法完成希望它做的所有事情。例如，我们对 session 类做一个修改，在建立 session 时启动一个数据库事务（database transaction）,终止 session 时结束这个事务：
 
 ~~~cpp
-Session::Session()          // 为了简单起见，,
-{                           // 这个构造函数没有
-                            // 处理异常
+Session::Session()  // 为了简单起见，,
+{                   // 这个构造函数没有
+                    // 处理异常
   logCreation(this);
-  startTransaction();       // 启动 database transaction
+  startTransaction();  // 启动 database transaction
 }
-Session::~Session()
-{
+Session::~Session() {
   logDestruction(this);
-  endTransaction();         // 结束database transaction
+  endTransaction();  // 结束database transaction
 }
 ~~~
 

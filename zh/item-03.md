@@ -5,8 +5,12 @@
 假设你有一个类 BST（比如是搜索树对象）和继承自 BST 类的派生类 BalancedBST：
 
 ~~~cpp
-class BST { ... };
-class BalancedBST: public BST { ... };
+class BST {
+  ...
+};
+class BalancedBST : public BST {
+  ...
+};
 ~~~
 
 在一个真实的程序里，这样的类应该是模板类，但是在这个例子里并不重要，加上模板只会使得代码更难阅读。为了便于讨论，我们假设 BST 和 BalancedBST 只包含 int 类型数据。
@@ -14,13 +18,10 @@ class BalancedBST: public BST { ... };
 有这样一个函数，它能打印出 BST 类数组中每一个 BST 对象的内容：
 
 ~~~cpp
-void printBSTArray(ostream& s,
-                   const BST array[],
-                   int numElements)
-{
+void printBSTArray(ostream& s, const BST array[], int numElements) {
   for (int i = 0; i < numElements; ++i) {
-    s << array[i];          //假设BST类
-  }                         //重载了操作符<<
+    s << array[i];  //假设BST类
+  }  //重载了操作符<<
 }
 ~~~
 
@@ -29,7 +30,7 @@ void printBSTArray(ostream& s,
 ~~~cpp
 BST BSTArray[10];
 ...
-printBSTArray(cout, BSTArray, 10);          // 运行正常
+printBSTArray(cout, BSTArray, 10);  // 运行正常
 ~~~
 
 然而，请考虑一下，当你把含有 BalancedBST 对象的数组变量传递给 printBSTArray 函数时，会产生什么样的后果：
@@ -37,15 +38,13 @@ printBSTArray(cout, BSTArray, 10);          // 运行正常
 ~~~cpp
 BalancedBST bBSTArray[10];
 ...
-printBSTArray(cout, bBSTArray, 10);         // 还会运行正常么？
+printBSTArray(cout, bBSTArray, 10);  // 还会运行正常么？
 ~~~
 
 你的编译器将会毫无警告地编译这个函数，但是再看一下这个函数的循环代码：
 
 ~~~cpp
-for (int i = 0; i < numElements; ++i) {
-  s << array[i];
-}
+for (int i = 0; i < numElements; ++i) { s << array[i]; }
 ~~~
 
 这里的 `array[i]`只是一个指针算法的缩写：它所代表的是`*(array + i)`。我们知道 array 是一个指向数组起始地址的指针，但是 array 中各元素内存地址与数组的起始地址的间隔究竟有多大呢？它们的间隔是 i\*sizeof(一个在数组里的对象)，因为在 array 数组 `[0]` 到 `[i]` 间有 `i` 个对象。编译器为了建立正确遍历数组的执行代码，它必须能够确定数组中对象的大小，这对编译器来说是很容易做到的。参数 array 被声明为 BST 类型，所以 array 数组中每一个元素都是 BST 类型，因此每个元素与数组起始地址的间隔是 i\*sizeof(BST)。
@@ -56,22 +55,21 @@ for (int i = 0; i < numElements; ++i) {
 
 ~~~cpp
 //删除一个数组, 但是首先记录一个删除信息
-void deleteArray(ostream& logStream, BST array[])
-{
-  logStream << "Deleting array at address "
-            << static_cast<void*>(array) << '\n';
-delete [] array;
+void deleteArray(ostream& logStream, BST array[]) {
+  logStream << "Deleting array at address " << static_cast<void*>(array)
+            << '\n';
+  delete[] array;
 }
-BalancedBST *balTreeArray =                  // 建立一个BalancedBST对象数组
-  new BalancedBST[50];
+BalancedBST* balTreeArray =  // 建立一个BalancedBST对象数组
+    new BalancedBST[50];
 ...
-deleteArray(cout, balTreeArray);             // 记录这个删除操作
+deleteArray(cout, balTreeArray);  // 记录这个删除操作
 ~~~
 
 这里面也掩藏着你看不到的指针算法。当一个数组被删除时，每一个数组元素的析构函数也会被调用。当编译器遇到这样的代码：
 
 ~~~cpp
-delete [] array;
+delete[] array;
 ~~~
 
 它肯定象这样生成代码：

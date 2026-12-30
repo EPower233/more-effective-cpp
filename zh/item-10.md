@@ -5,36 +5,38 @@
 为了实现这个通信录，你可以这样设计：
 
 ~~~cpp
-class Image {                        // 用于图像数据
+class Image {  // 用于图像数据
 public:
   Image(const string& imageDataFileName);
   ...
 };
 
-class AudioClip {                    // 用于声音数据
+class AudioClip {  // 用于声音数据
 public:
   AudioClip(const string& audioDataFileName);
   ...
 };
 
-class PhoneNumber {         ... };   // 用于存储电话号码
-class BookEntry {                    // 通讯录中的条目
+class PhoneNumber {
+  ...
+};                 // 用于存储电话号码
+class BookEntry {  // 通讯录中的条目
 public:
-
   BookEntry(const string& name,
-            const string& address = "",
-            const string& imageFileName = "",
+            const string& address           = "",
+            const string& imageFileName     = "",
             const string& audioClipFileName = "");
   ~BookEntry();
-// 通过这个函数加入电话号码
+  // 通过这个函数加入电话号码
   void addPhoneNumber(const PhoneNumber& number);
-...
+  ...
+
 private:
-  string theName;                 // 人的姓名
-  string theAddress;              // 他们的地址
-  list<PhoneNumber> thePhones;    // 他的电话号码
-  Image *theImage;                // 他们的图像
-  AudioClip *theAudioClip;        // 他们的一段声音片段
+  string            theName;       // 人的姓名
+  string            theAddress;    // 他们的地址
+  list<PhoneNumber> thePhones;     // 他的电话号码
+  Image*            theImage;      // 他们的图像
+  AudioClip*        theAudioClip;  // 他们的一段声音片段
 };
 ~~~
 
@@ -47,18 +49,13 @@ BookEntry::BookEntry(const string& name,
                      const string& address,
                      const string& imageFileName,
                      const string& audioClipFileName)
-: theName(name), theAddress(address),
-  theImage(0), theAudioClip(0)
-{
-  if (imageFileName != "") {
-    theImage = new Image(imageFileName);
-  }
+    : theName(name), theAddress(address), theImage(0), theAudioClip(0) {
+  if (imageFileName != "") { theImage = new Image(imageFileName); }
   if (audioClipFileName != "") {
     theAudioClip = new AudioClip(audioClipFileName);
   }
 }
-BookEntry::~BookEntry()
-{
+BookEntry::~BookEntry() {
   delete theImage;
   delete theAudioClip;
 }
@@ -83,30 +80,27 @@ if (audioClipFileName != "") {
 `C++` 仅仅能删除被完全构造的对象（fully contructed objects）, 只有一个对象的构造函数完全运行完毕，这个对象才被完全地构造。所以如果一个 BookEntry 对象 b 做为局部对象建立，如下：
 
 ~~~cpp
-void testBookEntryClass()
-{
+void testBookEntryClass() {
   BookEntry b("Addison-Wesley Publishing Company",
               "One Jacob Way, Reading, MA 01867");
-...
+  ...
 }
 ~~~
 
 并且在构造 b 的过程中，一个异常被抛出，b 的析构函数不会被调用。而且如果你试图采取主动手段处理异常情况，即当异常发生时调用 delete，如下所示：
 
 ~~~cpp
-void testBookEntryClass()
-{
-  BookEntry *pb = 0;
+void testBookEntryClass() {
+  BookEntry* pb = 0;
   try {
     pb = new BookEntry("Addison-Wesley Publishing Company",
                        "One Jacob Way, Reading, MA 01867");
     ...
+  } catch (...) {  // 捕获所有异常
+    delete pb;     // 删除pb,当抛出异常时
+    throw;         // 传递异常给调用者
   }
-  catch (...) {                // 捕获所有异常
-     delete pb;                // 删除pb,当抛出异常时
-     throw;                    // 传递异常给调用者
-  }
-  delete pb;                   // 正常删除pb
+  delete pb;  // 正常删除pb
 }
 ~~~
 
@@ -118,24 +112,19 @@ void testBookEntryClass()
 
 ~~~cpp
 BookEntry::BookEntry(const string& name,
-                       const string& address,
-                       const string& imageFileName,
-                      const string& audioClipFileName)
-: theName(name), theAddress(address),
-  theImage(0), theAudioClip(0)
-{
-  try {                            // 这try block是新加入的
-    if (imageFileName != "") {
-      theImage = new Image(imageFileName);
-    }
-  if (audioClipFileName != "") {
+                     const string& address,
+                     const string& imageFileName,
+                     const string& audioClipFileName)
+    : theName(name), theAddress(address), theImage(0), theAudioClip(0) {
+  try {  // 这try block是新加入的
+    if (imageFileName != "") { theImage = new Image(imageFileName); }
+    if (audioClipFileName != "") {
       theAudioClip = new AudioClip(audioClipFileName);
     }
-  }
-  catch (...) {                      // 捕获所有异常
-    delete theImage;                 // 完成必要的清除代码
+  } catch (...) {     // 捕获所有异常
+    delete theImage;  // 完成必要的清除代码
     delete theAudioClip;
-    throw;                           // 继续传递异常
+    throw;  // 继续传递异常
   }
 }
 ~~~
@@ -147,33 +136,28 @@ BookEntry::BookEntry(const string& name,
 ~~~cpp
 class BookEntry {
 public:
-  ...                      // 同上
+  ...  // 同上
 private:
   ...
-  void cleanup();          // 通用清除代码
+  void cleanup();  // 通用清除代码
 };
-void BookEntry::cleanup()
-{
+void BookEntry::cleanup() {
   delete theImage;
   delete theAudioClip;
 }
 BookEntry::BookEntry(const string& name,
                      const string& address,
-                      const string& imageFileName,
-                       const string& audioClipFileName)
-: theName(name), theAddress(address),
-  theImage(0), theAudioClip(0)
-{
+                     const string& imageFileName,
+                     const string& audioClipFileName)
+    : theName(name), theAddress(address), theImage(0), theAudioClip(0) {
   try {
-    ...                   // 同上
-  }
-  catch (...)   {
-    cleanup();            // 释放资源
-    throw;                // 传递异常
+    ...  // 同上
+  } catch (...) {
+    cleanup();  // 释放资源
+    throw;      // 传递异常
   }
 }
-BookEntry::~BookEntry()
-{
+BookEntry::~BookEntry() {
   cleanup();
 }
 ~~~
@@ -183,11 +167,11 @@ BookEntry::~BookEntry()
 ~~~cpp
 class BookEntry {
 public:
-  ...                                  // 同上
+  ...  // 同上
 private:
   ...
-  Image * const theImage;              // 指针现在是
-  AudioClip * const theAudioClip;      // const类型
+  Image* const     theImage;      // 指针现在是
+  AudioClip* const theAudioClip;  // const类型
 };
 ~~~
 
@@ -199,14 +183,11 @@ BookEntry::BookEntry(const string& name,
                      const string& address,
                      const string& imageFileName,
                      const string& audioClipFileName)
-: theName(name), theAddress(address),
-  theImage(imageFileName != ""
-        ? new Image(imageFileName)
-        : 0),
-  theAudioClip(audioClipFileName != ""
-          ? new AudioClip(audioClipFileName)
-          : 0)
-{}
+    : theName(name),
+      theAddress(address),
+      theImage(imageFileName != "" ? new Image(imageFileName) : 0),
+      theAudioClip(audioClipFileName != "" ? new AudioClip(audioClipFileName)
+                                           : 0) {}
 ~~~
 
 这样做导致我们原先一直想避免的问题重新出现：如果 theAudioClip 初始化时一个异常被抛出，theImage 所指的对象不会被释放。而且我们不能通过在构造函数中增加 try 和 catch 语句来解决问题，因为 try 和 catch 是语句，而成员初始化表仅允许有表达式（这也是为什么我们必须在 theImage 和 theAudioClip 的初始化中使用?:以代替 if-then-else 的原因）。
@@ -216,41 +197,35 @@ BookEntry::BookEntry(const string& name,
 ~~~cpp
 class BookEntry {
 public:
-  ...                     // 同上
+  ...  // 同上
 private:
-  ...                     // 数据成员同上
-Image * initImage(const string& imageFileName);
-  AudioClip * initAudioClip(const string&
-                            audioClipFileName);
+  ...  // 数据成员同上
+  Image*     initImage(const string& imageFileName);
+  AudioClip* initAudioClip(const string& audioClipFileName);
 };
 BookEntry::BookEntry(const string& name,
                      const string& address,
                      const string& imageFileName,
                      const string& audioClipFileName)
-: theName(name), theAddress(address),
-  theImage(initImage(imageFileName)),
-  theAudioClip(initAudioClip(audioClipFileName))
-{}
+    : theName(name),
+      theAddress(address),
+      theImage(initImage(imageFileName)),
+      theAudioClip(initAudioClip(audioClipFileName)) {}
 // theImage 被首先初始化,所以即使这个初始化失败也
 // 不用担心资源泄漏，这个函数不用进行异常处理。
-Image * BookEntry::initImage(const string& imageFileName)
-{
+Image* BookEntry::initImage(const string& imageFileName) {
   if (imageFileName != "") return new Image(imageFileName);
   else return 0;
 }
 // theAudioClip被第二个初始化, 所以如果在theAudioClip
 // 初始化过程中抛出异常，它必须确保theImage的资源被释放。
 // 因此这个函数使用try...catch 。
-AudioClip * BookEntry::initAudioClip(const string&
-                                     audioClipFileName)
-{
+AudioClip* BookEntry::initAudioClip(const string& audioClipFileName) {
   try {
     if (audioClipFileName != "") {
       return new AudioClip(audioClipFileName);
-    }
-    else return 0;
-  }
-  catch (...)   {
+    } else return 0;
+  } catch (...) {
     delete theImage;
     throw;
   }
@@ -264,10 +239,10 @@ AudioClip * BookEntry::initAudioClip(const string&
 ~~~cpp
 class BookEntry {
 public:
-  ...                                      // 同上
+  ...  // 同上
 private:
   ...
-  const auto_ptr<Image> theImage;          // 它们现在是
+  const auto_ptr<Image>     theImage;      // 它们现在是
   const auto_ptr<AudioClip> theAudioClip;  // auto_ptr对象
 };
 ~~~
@@ -279,21 +254,17 @@ BookEntry::BookEntry(const string& name,
                      const string& address,
                      const string& imageFileName,
                      const string& audioClipFileName)
-: theName(name), theAddress(address),
-  theImage(imageFileName != ""
-        ? new Image(imageFileName)
-        : 0),
-  theAudioClip(audioClipFileName != ""
-          ? new AudioClip(audioClipFileName)
-          : 0)
-{}
+    : theName(name),
+      theAddress(address),
+      theImage(imageFileName != "" ? new Image(imageFileName) : 0),
+      theAudioClip(audioClipFileName != "" ? new AudioClip(audioClipFileName)
+                                           : 0) {}
 ~~~
 
 在这里，如果在初始化 theAudioClip 时抛出异常，theImage 已经是一个被完全构造的对象，所以它能被自动删除掉，就象 theName, theAddress 和 thePhones 一样。而且因为 theImage 和 theAudioClip 现在是包含在 BookEntry 中的对象，当 BookEntry 被删除时它们能被自动地删除。因此不需要手工删除它们所指向的对象。可以这样简化 BookEntry 的析构函数：
 
 ~~~cpp
-BookEntry::~BookEntry()
-{}                                      // nothing to do!
+BookEntry::~BookEntry() {}  // nothing to do!
 ~~~
 
 这表示你能完全去掉 BookEntry 的析构函数。

@@ -3,10 +3,9 @@
 当程序员之间进行交谈时，他们经常把仅仅需要一小段时间的变量称为临时变量。例如在下面这段 swap(交换)例程里：
 
 ~~~cpp
-template<class T>
-void swap(T& object1, T& object2)
-{
-  T temp = object1;
+template <class T>
+void swap(T& object1, T& object2) {
+  T temp  = object1;
   object1 = object2;
   object2 = temp;
 }
@@ -21,14 +20,13 @@ void swap(T& object1, T& object2)
 ~~~cpp
 // 返回ch在str中出现的次数
 size_t countChar(const string& str, char ch);
-char buffer[MAX_STRING_LEN];
-char c;
+char   buffer[MAX_STRING_LEN];
+char   c;
 // 读入到一个字符和字符串中，用setw
 // 避免缓存溢出，当读取一个字符串时
 cin >> c >> setw(MAX_STRING_LEN) >> buffer;
-cout << "There are " << countChar(buffer, c)
-     << " occurrences of the character " << c
-     << " in " << buffer << endl;
+cout << "There are " << countChar(buffer, c) << " occurrences of the character "
+     << c << " in " << buffer << endl;
 ~~~
 
 看一下 countChar 的调用。第一个被传送的参数是字符数组，但是对应函数的正被绑定的参数的类型是 const string&amp;。仅当消除类型不匹配后，才能成功进行这个调用，你的编译器很乐意替你消除它，方法是建立一个 string 类型的临时对象。通过以 buffer 做为参数调用 string 的构造函数来初始化这个临时对象。countChar 的参数 str 被绑定在这个临时的 string 对象上。当 countChar 返回时，临时对象自动释放。
@@ -38,15 +36,15 @@ cout << "There are " << countChar(buffer, c)
 仅当通过传值（by value）方式传递对象或传递常量引用（reference-to-const）参数时，才会发生这些类型转换。当传递一个非常量引用（reference-to-non-const）参数对象，就不会发生。考虑一下这个函数：
 
 ~~~cpp
-void uppercasify(string& str);               // 把str中所有的字符
-                                             // 改变成大写
+void uppercasify(string& str);  // 把str中所有的字符
+                                // 改变成大写
 ~~~
 
 在字符计数的例子里，能够成功传递 char 数组到 countChar 中，但是在这里试图用 char 数组调用 upeercasify 函数，则不会成功：
 
 ~~~cpp
 char subtleBookPlug[] = "Effective C++";
-uppercasify(subtleBookPlug);                // 错误!
+uppercasify(subtleBookPlug);  // 错误!
 ~~~
 
 没有为使调用成功而建立临时对象，为什么呢？
@@ -56,8 +54,7 @@ uppercasify(subtleBookPlug);                // 错误!
 建立临时对象的第二种环境是函数返回对象时。例如 `operator+` 必须返回一个对象，以表示它的两个操作数的和（参见 Effective `C++` 条款 23）。例如给定一个类型 Number，这种类型的 `operator+` 被这样声明：
 
 ~~~cpp
-const Number operator+(const Number& lhs,
-                       const Number& rhs);
+const Number operator+(const Number& lhs, const Number& rhs);
 ~~~
 
 这个函数的返回值是临时的，因为它没有被命名；它只是函数的返回值。你必须为每次调用 `operator+` 构造和释放这个对象而付出代价。（有关为什么返回值是 const 的详细解释，参见 Effective `C++` 条款 21）

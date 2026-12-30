@@ -18,9 +18,8 @@
 #include <iomanip>
 using namespace std;
 #endif
-const int VALUES = 30000;                 // # of values to read/write
-int main()
-{
+const int VALUES = 30000;  // # of values to read/write
+int       main() {
   double d;
   for (int n = 1; n <= VALUES; ++n) {
 #ifdef STDIO
@@ -28,11 +27,11 @@ int main()
     printf("%10.5f", d);
 #else
     cin >> d;
-    cout  << setw(10)                     // 设定field宽度
-          << setprecision(5)              // 设置小数位置
-          << setiosflags(ios::showpoint)  // keep trailing 0s
-          << setiosflags(ios::fixed)      // 使用这些设置
-          << d;
+    cout << setw(10)                     // 设定field宽度
+         << setprecision(5)              // 设置小数位置
+         << setiosflags(ios::showpoint)  // keep trailing 0s
+         << setiosflags(ios::fixed)      // 使用这些设置
+         << d;
 #endif
     if (n % 5 == 0) {
 #ifdef STDIO
@@ -49,21 +48,14 @@ int main()
 当把正整数的自然对数传给这个程序，它会这样输出：
 
 ~~~cpp
-0.00000   0.69315   1.09861   1.38629   1.60944
-1.79176   1.94591   2.07944   2.19722   2.30259
-2.39790   2.48491   2.56495   2.63906   2.70805
-2.77259   2.83321   2.89037   2.94444   2.99573
-3.04452   3.09104   3.13549   3.17805   3.21888
+0.00000 0.69315 1.09861 1.38629 1.60944 1.79176 1.94591 2.07944 2.19722 2.30259 2.39790 2.48491 2.56495 2.63906 2.70805 2.77259 2.83321 2.89037 2.94444 2.99573 3.04452 3.09104 3.13549 3.17805 3.21888
 ~~~
 
 这种输出表明了使用 iostreams 也能产生 fixed-format I/O。当然，
 
 ~~~cpp
-cout  << setw(10)
-      << setprecision(5)
-      << setiosflags(ios::showpoint)
-      << setiosflags(ios::fixed)
-      << d;
+cout << setw(10) << setprecision(5) << setiosflags(ios::showpoint)
+     << setiosflags(ios::fixed) << d;
 ~~~
 
 远不如 `printf("%10.5f", d);` 输入方便。但是操作符&lt;&lt;既是类型安全（type-safe）又可以扩展，而 printf 则不具有这两种优点。

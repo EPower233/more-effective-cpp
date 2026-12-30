@@ -1,0 +1,297 @@
+{
+  "slug": "more-effective-cpp",
+  "pages": {
+    "introduction.md": [
+      {
+        "zh": "fig-9",
+        "en": "p346-1",
+        "use": "en",
+        "zhCaption": "GameObject 的继承体系",
+        "enCaption": "The GameObject hierarchy",
+        "sha256": "8ef12188e6128722dec3d146f87c731beb1a8619e201ef05531b99101d5f9c9d"
+      }
+    ],
+    "item-09.md": [
+      {
+        "zh": "",
+        "en": "p386-1",
+        "use": "en",
+        "zhCaption": "Puppy 和 Kitten 从 ALA 派生",
+        "enCaption": "Puppy and Kitten derive from ALA",
+        "sha256": "de25836a057e45f08c1e0e5a7d1e1fbec708d48beeb7e37f2712e07c679160a7"
+      }
+    ],
+    "item-12.md": [
+      {
+        "zh": "",
+        "en": "p407-1",
+        "use": "en",
+        "zhCaption": "异常类的继承体系",
+        "enCaption": "The exception hierarchy",
+        "sha256": "5bba8c36c66b94e032aa46ef5c9d842daa6ae55e6c84ab742179f53a0acf77ae"
+      }
+    ],
+    "item-24.md": [
+      {
+        "zh": "fig-199",
+        "en": "p455-1",
+        "use": "en",
+        "zhCaption": "C1 的虚函数表",
+        "enCaption": "The virtual function table for C1",
+        "sha256": "fb7cdefa04ba90d0e4133e29110604a69dd45a15c3d7836cb24499533a644931"
+      },
+      {
+        "zh": "fig-203",
+        "en": "p455-2",
+        "use": "en",
+        "zhCaption": "C2 的虚函数表",
+        "enCaption": "The virtual function table for C2",
+        "sha256": "67784b7ff79f439212e463b6097362795888f87b0ae34a2d3cacce48111aca15"
+      },
+      {
+        "zh": "fig-207",
+        "en": "p457-1",
+        "use": "en",
+        "zhCaption": "对象中的数据成员和虚表指针",
+        "enCaption": "Data members and the virtual table pointer in an object",
+        "sha256": "3b6a89fb135cf3d3236331a8a657788deca1a79953508b52592a13c7adb3dc6f"
+      },
+      {
+        "zh": "fig-211",
+        "en": "p458-1",
+        "use": "en",
+        "zhCaption": "多个对象指向所属类的同一张虚函数表",
+        "enCaption": "Objects of the same class share one virtual function table",
+        "sha256": "2af195a1bcbdf6d4c77269475f3c0a7fdb65904f91b5cbcee4e0a93ba5b64b71"
+      },
+      {
+        "zh": "fig-215",
+        "en": "p460-1",
+        "use": "en",
+        "zhCaption": "A、B、C、D 的菱形继承",
+        "enCaption": "Diamond inheritance among A, B, C and D",
+        "sha256": "f0cba54d2af89d3184934823ec1e251b59a23a55dd7263d46ef6a484039b915d"
+      },
+      {
+        "zh": "fig-219",
+        "en": "p460-2",
+        "use": "en",
+        "zhCaption": "虚基类 A 的两个指针",
+        "enCaption": "Two pointers to the virtual base class A",
+        "sha256": "74f4d95567dea8c5e273a2e63914af143cfb9e0f73c4a77f007bf4a8567e81dc"
+      },
+      {
+        "zh": "fig-223",
+        "en": "p461-1",
+        "use": "en",
+        "zhCaption": "D 对象中的三个虚表指针与两个虚基类指针",
+        "enCaption": "Three virtual table pointers and two virtual base pointers in D",
+        "sha256": "433a1e9d33f0b6b47c3bcb692effc6afa566e33dc844ee5370f783db4c6b8951"
+      },
+      {
+        "zh": "fig-227",
+        "en": "p462-1",
+        "use": "en",
+        "zhCaption": "C1 的虚函数表与类型信息",
+        "enCaption": "The virtual function table and type information for C1",
+        "sha256": "460947a761b8680dbb68c4f1ed5958431aff023fb6cb2b45b1a2792ed3a7f277"
+      }
+    ],
+    "item-25.md": [
+      {
+        "zh": "fig-231",
+        "en": "p465-1",
+        "use": "en",
+        "zhCaption": "NewsLetter 包含的列表及其组件",
+        "enCaption": "The list and components of a NewsLetter",
+        "sha256": "6e78b79be0ed642c57988aecc2a56d2c80e461c4ac465ce5f7ccf8db1f6482ba"
+      }
+    ],
+    "item-27.md": [
+      {
+        "zh": "fig-277",
+        "en": "p491-1",
+        "use": "en",
+        "zhCaption": "程序地址空间的简化模型",
+        "enCaption": "A simplified model of a program’s address space",
+        "sha256": "81565e38e4bd75a975fd7cacdc55571455e32030a1180bb22f865608c1065320"
+      },
+      {
+        "zh": "fig-281",
+        "en": "p492-1",
+        "use": "en",
+        "zhCaption": "程序地址空间与静态对象",
+        "enCaption": "The address space with static objects included",
+        "sha256": "3f3662672a55b2c0934b42cd474f00a5e8ed70116fbf0c874e985afa3209b3c7"
+      }
+    ],
+    "item-28.md": [
+      {
+        "zh": "fig-309",
+        "en": "p514-1",
+        "use": "en",
+        "zhCaption": "Cassette 和 CD 从 MusicProduct 派生",
+        "enCaption": "Cassette and CD derive from MusicProduct",
+        "sha256": "86fec7d49c7d086bf3f78e92dbfa8f782c24e060b2f61b8b9ce6ef1e1c95274d"
+      },
+      {
+        "zh": "fig-317",
+        "en": "p519-1",
+        "use": "en",
+        "zhCaption": "MusicProduct 继承体系中从 Cassette 派生的 CasSingle",
+        "enCaption": "The MusicProduct hierarchy with CasSingle derived from Cassette",
+        "sha256": "d0f55a996d6473506264c5cae5de87cc4dec0d3aae2a48adc4353fc92d92af9d"
+      },
+      {
+        "zh": "fig-323",
+        "en": "p522-1",
+        "use": "en",
+        "zhCaption": "非常量与常量智能指针的继承关系",
+        "enCaption": "Inheritance between smart pointers to non-const and const objects",
+        "sha256": "df7cae2915ca3e773fe6a64d5bd1a872ec4668421e4bff5a9d881629cb34e82c"
+      }
+    ],
+    "item-29.md": [
+      {
+        "zh": "fig-329",
+        "en": "p525-1",
+        "use": "en",
+        "zhCaption": "五个字符串各自存储 Hello",
+        "enCaption": "Five strings each store a copy of Hello",
+        "sha256": "8aea26b6cdb906870874359d40a9ad6a6efdfe3f6b39f15331567d8f38df9267"
+      },
+      {
+        "zh": "fig-331",
+        "en": "p525-2",
+        "use": "en",
+        "zhCaption": "五个字符串共享 Hello",
+        "enCaption": "Five strings share one copy of Hello",
+        "sha256": "3b1864f3206117deefbd21e3fd39f6da2da380c4995185130ea168736baf0581"
+      },
+      {
+        "zh": "fig-335",
+        "en": "p526-1",
+        "use": "en",
+        "zhCaption": "五个字符串共享一个带引用计数的值",
+        "enCaption": "Five strings share a reference-counted value",
+        "sha256": "79b3e300874c917e0a1487be7e8aceafd2f7829bea7da3f62ce582816bfbfb94"
+      },
+      {
+        "zh": "fig-341",
+        "en": "p528-1",
+        "use": "en",
+        "zhCaption": "单一字符串的引用计数",
+        "enCaption": "The reference count for a single string",
+        "sha256": "8ff71eaa4070c10cf493ce4604bbe93c7b7790fd6f8007520d63a0a4d3bcc89c"
+      },
+      {
+        "zh": "fig-343",
+        "en": "p528-2",
+        "use": "en",
+        "zhCaption": "两个独立字符串及其引用计数",
+        "enCaption": "Two independent strings and their reference counts",
+        "sha256": "2ca23b88df83ff5fedd33efeb82e73d4aefa40bcf9fed1978f6977e29817d6ec"
+      },
+      {
+        "zh": "fig-347",
+        "en": "p529-1",
+        "use": "en",
+        "zhCaption": "两个字符串共享一个值",
+        "enCaption": "Two strings share one value",
+        "sha256": "26bcbad5ecb0dfd5beebe305eab59de4f3be3afe4bd7dc83a0bfeab59a1e5d42"
+      },
+      {
+        "zh": "fig-355",
+        "en": "p532-1",
+        "use": "en",
+        "zhCaption": "指针 p 指向字符串的字符数据",
+        "enCaption": "Pointer p points to the string’s character data",
+        "sha256": "d7f082adbf8dd0e48ecdb172abd7050d5c4c6d45450ffc2de7452be3b6462b53"
+      },
+      {
+        "zh": "fig-357",
+        "en": "p533-1",
+        "use": "en",
+        "zhCaption": "指针 p 仍指向两个字符串共享的字符数据",
+        "enCaption": "Pointer p still points to the character data shared by both strings",
+        "sha256": "2897dcc3904d546dcc4e51dd38a38280e68dddc03dd0a322059f01f3c11081c4"
+      },
+      {
+        "zh": "fig-379",
+        "en": "p544-1",
+        "use": "en",
+        "zhCaption": "String 的引用计数结构",
+        "enCaption": "Reference counting in String",
+        "sha256": "fa3da93041ebed6903d39efb1d49e0a9eb1e48a13ff233970b45bac844348f58"
+      },
+      {
+        "zh": "fig-391",
+        "en": "p549-1",
+        "use": "en",
+        "zhCaption": "Widget 继承 RCObject 时的直接引用计数",
+        "enCaption": "Direct reference counting when Widget inherits from RCObject",
+        "sha256": "a5249185e0e1ac88b8b0e43b2e0d9590124c4e28bf2b81b7852c2d160a529ab0"
+      },
+      {
+        "zh": "fig-393",
+        "en": "p549-2",
+        "use": "en",
+        "zhCaption": "通过 RCIPtr 和 CountHolder 间接实现引用计数",
+        "enCaption": "Indirect reference counting with RCIPtr and CountHolder",
+        "sha256": "5614b85f36295941998218aa95b36d40faaf0b07c3f090949c2c2e6dfe43d28f"
+      }
+    ],
+    "item-31.md": [
+      {
+        "zh": "fig-433",
+        "en": "p570-1",
+        "use": "en",
+        "zhCaption": "GameObject 的继承体系",
+        "enCaption": "The GameObject hierarchy",
+        "sha256": "cd57ce8f3ed6ac4c4e9c41e1bdf6b8dfa8717fb98e436e3e3c0e6ff8aa1edea3"
+      },
+      {
+        "zh": "fig-457",
+        "en": "p583-1",
+        "use": "en",
+        "zhCaption": "菱形继承与 D 对象的内存布局",
+        "enCaption": "Diamond inheritance and the memory layout of a D object",
+        "sha256": "e158c1bc3efc8ccb1ce83fc44fe7149f77c534a34be46318ba5614c638e9613a"
+      },
+      {
+        "zh": "fig-471",
+        "en": "p589-1",
+        "use": "en",
+        "zhCaption": "CommercialShip 和 MilitaryShip 从抽象类 SpaceShip 派生",
+        "enCaption": "CommercialShip and MilitaryShip derive from the abstract class SpaceShip",
+        "sha256": "db746fdbe2acb46244ea7b87cc0ba69abf18c67ba8ca65d820abcdb75bcf77f0"
+      }
+    ],
+    "item-33.md": [
+      {
+        "zh": "fig-489",
+        "en": "p599-1",
+        "use": "en",
+        "zhCaption": "Animal 的继承体系",
+        "enCaption": "The Animal hierarchy",
+        "sha256": "d908938e730255c328f1d12ee1ee13c560283a01e219ac566fd516b9da3dbcb5"
+      },
+      {
+        "zh": "fig-503",
+        "en": "p605-1",
+        "use": "en",
+        "zhCaption": "AbstractAnimal 的继承体系",
+        "enCaption": "The AbstractAnimal hierarchy",
+        "sha256": "6547fffa4498105a5644fb0232a4471c86f1df44970ea3b1823819e1b38e0eb4"
+      },
+      {
+        "zh": "fig-509",
+        "en": "p607-1",
+        "use": "en",
+        "zhCaption": "引入共同基类 A 前后的继承体系",
+        "enCaption": "The class hierarchy before and after introducing a common base A",
+        "sha256": "589dbd7ac34faed05b25cde8e5b2528bd7ad820bcc1c5285127cda014ab47148"
+      }
+    ]
+  }
+}

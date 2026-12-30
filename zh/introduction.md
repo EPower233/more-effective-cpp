@@ -29,9 +29,9 @@
 ~~~cpp
 void f(int);
 void f(bool);
-int x, y;
+int  x, y;
 ...
-f( x < y ); // 呼叫f(int)，但其实它应该呼叫f(bool)
+f(x < y);  // 呼叫f(int)，但其实它应该呼叫f(bool)
 ~~~
 
 一旦你改用真正支援 bool 的编译器，这种 enum 近似法可能会造成程式行为的改变。
@@ -41,7 +41,7 @@ f( x < y ); // 呼叫f(int)，但其实它应该呼叫f(bool)
 ~~~cpp
 typedef int bool;
 const bool false = 0;
-const bool true = 1;
+const bool true  = 1;
 ~~~
 
 这种手法相容於传统的 C/`C++` 语意。使用这种模拟法的程式，在移植到一个支援有 bool 型别的编译器平台之後，行为并不会改变。缺点则是无法在函式多载化（overloading）时区分 bool 和 int。以上两种近似法都有道理，请选择最适合你的一种。
@@ -73,14 +73,17 @@ const bool true = 1;
 Inheritance（继承机制）会引发「pointers（或 references）拥有两个不同型别」的议题，两个型别分别是静态型别（static type）和动态型别（dynamic type）。Pointer 或 reference 的「静态型别」是指其宣告时的型别，「动态型别」则由它们实际所指的物件来决定。下面是根据上图所写的一个例子：
 
 ~~~cpp
-GameObject *pgo = // pgo 的静态型别是GameObject*，
-new SpaceShip; // 动态型别是SpaceShip*
-Asteroid *pa = new Asteroid; // pa 的静态型别是Asteroid*，
-// 动态型别也是Asteroid*。
-pgo = pa; // pgo 的静态型别仍然（永远）是GameObject*，
-// 至於其动态型别如今是Asteroid*。
-GameObject& rgo = *pa; // rgo 的静态型别是GameObject，
-// 动态型别是Asteroid。
+GameObject* pgo = new SpaceShip;  // pgo 的静态型别是GameObject*，
+                                  // 动态型别是SpaceShip*
+
+Asteroid* pa = new Asteroid;      // pa 的静态型别是Asteroid*，
+                                  // 动态型别也是Asteroid*。
+
+pgo = pa;                         // pgo 的静态型别仍然（永远）是GameObject*，
+                                  // 至於其动态型别如今是Asteroid*。
+
+GameObject& rgo = *pa;            // rgo 的静态型别是GameObject，
+                                  // 动态型别是Asteroid。
 ~~~
 
 这些例子也示范了我喜欢的一种命名方式。pgo 是一个 pointer-to-GameObject；pa 是一个 pointer-to-Asteroid；rgo 是一个 reference-to-GameObject。我常常以此方式来为 pointer 和 reference 命名。
@@ -88,7 +91,9 @@ GameObject& rgo = *pa; // rgo 的静态型别是GameObject，
 我很喜欢两个参数名称：lhs 和 rhs，它们分别是"left-hand side" 和"right-hand side"的缩写。为了了解这些名称背後的基本原理，请考虑一个用来表示分数（rational numbers）的 class：
 
 ~~~cpp
-class Rational { ... };
+class Rational {
+  ...
+};
 ~~~
 
 如果我想要一个用以比较两个 Rational objects 的函式，我可能会这样宣告：
@@ -112,9 +117,11 @@ if (r1 == r2) ...
 当你配置记忆体而没有释放它，你就有了 memory leak（记忆体遗失）问题。Memory leaks 在 C 和 `C++` 中都有，但是在 `C++` 中，memory leaks 所遗失的还不只是记忆体，因为 `C++` 会在物件被产生时，自动呼叫 constructors，而 constructors 本身可能亦配有资源（resources）。举个例子，考虑以下程式码：
 
 ~~~cpp
-class Widget { ... }; // 某个class — 它是什么并不重要。
-Widget *pw = new Widget; // 动态配置一个Widget 物件。
-... // 假设pw 一直未被删除（deleted）。
+class Widget {
+  ...
+};                        // 某个class — 它是什么并不重要。
+Widget* pw = new Widget;  // 动态配置一个Widget 物件。
+...                       // 假设pw 一直未被删除（deleted）。
 ~~~
 
 这段码会遗失记忆体，因为 pw 所指的 Widget 物件从未被删除。如果 Widget constructor 配置了其他资源（例如 file descriptors, semaphores, window handles,database locks），这些资源原本应该在 Widget 物件被摧毁时释放，现在也像记忆体一样都遗失掉了。为了强调在 `C++` 中 memory leaks 往往也会遗失其他资源，我在书中常以 resource leaks 一词取代 memory leaks。

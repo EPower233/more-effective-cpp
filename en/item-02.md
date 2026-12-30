@@ -25,13 +25,13 @@ int firstNumber, secondNumber;
 
 ...
 
-double result = ((double)firstNumber)/secondNumber;
+double result = ((double)firstNumber) / secondNumber;
 ```
 
 With the new casts, you’d write it this way:
 
 ```cpp
-double result = static_cast<double>(firstNumber)/secondNumber;
+double result = static_cast<double>(firstNumber) / secondNumber;
 ```
 
 Now <em>there’s</em> a cast that’s easy to see, both for humans and for programs.
@@ -41,39 +41,43 @@ Now <em>there’s</em> a cast that’s easy to see, both for humans and for prog
 The other new C++ casts are used for more restricted purposes. `const_cast` is used to cast away the `const`ness or `volatile`ness of an expression. By using a `const_cast`, you emphasize (to both humans and compilers) that the only thing you want to change through the cast is the `const`ness or `volatile`ness of something. This meaning is enforced by compilers. If you try to employ `const_cast` for anything other than modifying the `const`ness or `volatile`ness of an expression, your cast will be rejected. Here are some examples:
 
 ```cpp
-class Widget { ... };
-class SpecialWidget: public Widget { ... };
+class Widget {
+  ...
+};
+class SpecialWidget : public Widget {
+  ...
+};
 
-void update(SpecialWidget *psw);
+void update(SpecialWidget* psw);
 
-SpecialWidget sw;                // sw is a non-const object,
-const SpecialWidget& csw = sw;   // but csw is a reference to
-                                 // it as a const object
+SpecialWidget        sw;        // sw is a non-const object,
+const SpecialWidget& csw = sw;  // but csw is a reference to
+                                // it as a const object
 
-update(&csw);                    // error! can't pass a const
-                                 // SpecialWidget* to a function
-                                 // taking a SpecialWidget*
+update(&csw);  // error! can't pass a const
+               // SpecialWidget* to a function
+               // taking a SpecialWidget*
 
 update(const_cast<SpecialWidget*>(&csw));
-                                 // fine, the constness of &csw is
-                                 // explicitly cast away (and
-                                 // csw — and sw — may now be
-                                 // changed inside update)
+// fine, the constness of &csw is
+// explicitly cast away (and
+// csw — and sw — may now be
+// changed inside update)
 
 update((SpecialWidget*)&csw);
-                                 // same as above, but using a
-                                 // harder-to-recognize C-style cast
+// same as above, but using a
+// harder-to-recognize C-style cast
 
-Widget *pw = new SpecialWidget;
+Widget* pw = new SpecialWidget;
 
-update(pw);                      // error! pw's type is Widget*, but
-                                 // update takes a SpecialWidget*
+update(pw);  // error! pw's type is Widget*, but
+             // update takes a SpecialWidget*
 
 update(const_cast<SpecialWidget*>(pw));
-                                 // error! const_cast can be used only
-                                 // to affect constness or volatileness,
-                                 // never to cast down the inheritance
-                                 // hierarchy
+// error! const_cast can be used only
+// to affect constness or volatileness,
+// never to cast down the inheritance
+// hierarchy
 ```
 
 By far the most common use of `const_cast` is to cast away the `const`ness of an object.
@@ -81,23 +85,23 @@ By far the most common use of `const_cast` is to cast away the `const`ness of an
 The second specialized type of cast, `dynamic_cast`, is used to perform <em>safe casts</em> down or across an inheritance hierarchy. That is, you use `dynamic_cast` to cast pointers or references to base class objects into pointers or references to derived or sibling base class objects in such a way that you can determine whether the casts succeeded.† Failed casts are indicated by a null pointer (when casting pointers) or an exception (when casting references):
 
 ```cpp
-Widget *pw;
+Widget* pw;
 
 ...
 
 update(dynamic_cast<SpecialWidget*>(pw));
-                                // fine, passes to update a pointer
-                                // to the SpecialWidget pw points to
-                                // if pw really points to one,
-                                // otherwise passes the null pointer
+// fine, passes to update a pointer
+// to the SpecialWidget pw points to
+// if pw really points to one,
+// otherwise passes the null pointer
 
 void updateViaRef(SpecialWidget& rsw);
 
 updateViaRef(dynamic_cast<SpecialWidget&>(*pw));
-                                // fine, passes to updateViaRef the
-                                // SpecialWidget pw points to if pw
-                                // really points to one, otherwise
-                                // throws an exception
+// fine, passes to updateViaRef the
+// SpecialWidget pw points to if pw
+// really points to one, otherwise
+// throws an exception
 ```
 
 `dynamic_cast`s are restricted to helping you navigate inheritance hierarchies. They cannot be applied to types lacking virtual functions (see also [Item 24](./item-24.md)), nor can they cast away `const`ness:
@@ -105,14 +109,14 @@ updateViaRef(dynamic_cast<SpecialWidget&>(*pw));
 ```cpp
 int firstNumber, secondNumber;
 ...
-double result = dynamic_cast<double>(firstNumber)/secondNumber;
-                                // error! int has no virtual functions
+double result = dynamic_cast<double>(firstNumber) / secondNumber;
+// error! int has no virtual functions
 
 const SpecialWidget sw;
 ...
 update(dynamic_cast<SpecialWidget*>(&sw));
-                                // error! dynamic_cast can't cast
-                                // away constness
+// error! dynamic_cast can't cast
+// away constness
 ```
 
 If you want to perform a cast on a type where inheritance is not involved, you probably want a `static_cast`. To cast `const`ness away, you always want a `const_cast`.
@@ -122,12 +126,12 @@ The last of the four new casting forms is `reinterpret_cast`. This operator is u
 The most common use of `reinterpret_cast` is to cast between function pointer types. For example, suppose you have an array of pointers to functions of a particular type:
 
 ```cpp
-typedef void (*FuncPtr)();      // a FuncPtr is a pointer
-                                // to a function taking no
-                                // args and returning void
+typedef void (*FuncPtr)();  // a FuncPtr is a pointer
+                            // to a function taking no
+                            // args and returning void
 
-FuncPtr funcPtrArray[10];       // funcPtrArray is an array
-                                // of 10 FuncPtrs
+FuncPtr funcPtrArray[10];  // funcPtrArray is an array
+                           // of 10 FuncPtrs
 ```
 
 Let us suppose you wish (for some unfathomable reason) to place a pointer to the following function into `funcPtrArray`:
@@ -139,14 +143,14 @@ int doSomething();
 You can’t do what you want without a cast, because `doSomething` has the wrong type for `funcPtrArray`. The functions in `funcPtrArray` return `void`, but `doSomething` returns an `int`:
 
 ```cpp
-funcPtrArray[0] = &doSomething;    // error! type mismatch
+funcPtrArray[0] = &doSomething;  // error! type mismatch
 ```
 
 A `reinterpret_cast` lets you force compilers to see things your way:
 
 ```cpp
-funcPtrArray[0] =                   // this compiles
-  reinterpret_cast<FuncPtr>(&doSomething);
+funcPtrArray[0] =  // this compiles
+    reinterpret_cast<FuncPtr>(&doSomething);
 ```
 
 Casting function pointers is not portable (C++ offers no guarantee that all function pointers are represented the same way), and in some cases such casts yield incorrect results (see [Item 31](./item-31.md)), so you should avoid casting function pointers unless your back’s to the wall and a knife’s at your throat. A sharp knife. A <em>very</em> sharp knife.
@@ -162,7 +166,7 @@ If your compilers lack support for the new casting forms, you can use traditiona
 You’d use the approximations like this:
 
 ```cpp
-double result = static_cast(double, firstNumber)/secondNumber;
+double result = static_cast(double, firstNumber) / secondNumber;
 
 update(const_cast(SpecialWidget*, &sw));
 

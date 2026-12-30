@@ -7,10 +7,10 @@ First, recognize that there is no such thing as a null reference. A reference mu
 “But wait,” you wonder, “what about underhandedness like this?”
 
 ```cpp
-char *pc = 0;                    // set pointer to null
+char* pc = 0;  // set pointer to null
 
-char& rc = *pc;                  // make reference refer to
-                                 // dereferenced null pointer
+char& rc = *pc;  // make reference refer to
+                 // dereferenced null pointer
 ```
 
 Well, this is evil, pure and simple. The results are undefined (compilers can generate output to do anything they like), and people who write this kind of code should be shunned until they agree to cease and desist. If you have to worry about things like this in your software, you’re probably best off avoiding references entirely. Either that or finding a better class of programmers to work with. We’ll henceforth ignore the possibility that a reference can be “null.”
@@ -18,36 +18,34 @@ Well, this is evil, pure and simple. The results are undefined (compilers can ge
 Because a reference must refer to an object, C++ requires that references be initialized:
 
 ```cpp
-string& rs;                      // error! References must
-                                 // be initialized
+string& rs;   // error! References must
+              // be initialized
 
 string s("xyzzy");
 
-string& rs = s;                  // okay, rs refers to s
+string& rs = s;  // okay, rs refers to s
 ```
 
 Pointers are subject to no such restriction:
 
 ```cpp
-string *ps;                      // uninitialized pointer:
-                                 // valid but risky
+string* ps;  // uninitialized pointer:
+             // valid but risky
 ```
 
 The fact that there is no such thing as a null reference implies that it can be more efficient to use references than to use pointers. That’s because there’s no need to test the validity of a reference before using it:
 
 ```cpp
-void printDouble(const double& rd)
-{
-    cout << rd;                   // no need to test rd; it
-}                                 // must refer to a double
+void printDouble(const double& rd) {
+  cout << rd;  // no need to test rd; it
+}  // must refer to a double
 ```
 
 Pointers, on the other hand, should generally be tested against null:
 
 ```cpp
-void printDouble(const double *pd)
-{
-  if (pd) { // check for null pointer
+void printDouble(const double* pd) {
+  if (pd) {  // check for null pointer
     cout << *pd;
   }
 }
@@ -59,16 +57,16 @@ Another important difference between pointers and references is that pointers ma
 string s1("Nancy");
 string s2("Clancy");
 
-string& rs = s1;                 // rs refers to s1
+string& rs = s1;  // rs refers to s1
 
-string *ps = &s1;                // ps points to s1
+string* ps = &s1;  // ps points to s1
 
-rs = s2;                         // rs still refers to s1,
-                                 // but s1's value is now
-                                 // "Clancy"
+rs = s2;  // rs still refers to s1,
+          // but s1's value is now
+          // "Clancy"
 
-ps = &s2;                        // ps now points to s2;
-                                 // s1 is unchanged
+ps = &s2;  // ps now points to s2;
+           // s1 is unchanged
 ```
 
 In general, you should use a pointer whenever you need to take into account the possibility that there’s nothing to refer to (in which case you can set the pointer to null) or whenever you need to be able to refer to different things at different times (in which case you can change where the pointer points). You should use a reference whenever you know there will always be an object to refer to and you also know that once you’re referring to that object, you’ll never want to refer to anything else.
@@ -76,12 +74,12 @@ In general, you should use a pointer whenever you need to take into account the 
 There is one other situation in which you should use a reference, and that’s when you’re implementing certain operators. The most common example is `operator[]`. This operator typically needs to return something that can be used as the target of an assignment:
 
 ```cpp
-vector<int> v(10);   // create an int vector of size 10;
-                     // vector is a template in the
-                     // standard C++ library (see Item 35)
+vector<int> v(10);  // create an int vector of size 10;
+                    // vector is a template in the
+                    // standard C++ library (see Item 35)
 
-v[5] = 10;           // the target of this assignment is
-                     // the return value of operator[]
+v[5] = 10;  // the target of this assignment is
+            // the return value of operator[]
 ```
 
 If `operator[]` returned a pointer, this last statement would have to be written this way:

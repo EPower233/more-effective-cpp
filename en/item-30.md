@@ -5,24 +5,22 @@ Though your in-laws may be one-dimensional, the world, in general, is not. Unfor
 This much is legal:
 
 ```cpp
-int data[10][20];               // 2D array: 10 by 20
+int data[10][20];  // 2D array: 10 by 20
 ```
 
 The corresponding construct using variables as dimension sizes, however, is not:
 
 ```cpp
-void processInput(int dim1, int dim2)
-{
-  int data[dim1][dim2];           // error! array dimensions
-  ...                             // must be known during
-}                                 // compilation
+void processInput(int dim1, int dim2) {
+  int data[dim1][dim2];  // error! array dimensions
+  ...                    // must be known during
+}  // compilation
 ```
 
 It’s not even legal for a heap-based allocation:
 
 ```cpp
-int *data =
-  new int[dim1][dim2];          // error!
+int* data = new int[dim1][dim2];  // error!
 ```
 
 ## Implementing Two-Dimensional Arrays
@@ -30,26 +28,23 @@ int *data =
 Multidimensional arrays are as useful in C++ as they are in any other language, so it’s important to come up with a way to get decent support for them. The usual way is the standard one in C++: create a class to represent the objects we need but that are missing in the language proper. Hence we can define a class template for two-dimensional arrays:
 
 ```cpp
-template<class T>
+template <class T>
 class Array2D {
 public:
   Array2D(int dim1, int dim2);
   ...
-
 };
 ```
 
 Now we can define the arrays we want:
 
 ```cpp
-Array2D<int> data(10, 20);             // fine
+Array2D<int> data(10, 20);  // fine
 
-Array2D<float> *data =
-  new Array2D<float>(10, 20);          // fine
+Array2D<float>* data = new Array2D<float>(10, 20);  // fine
 
-void processInput(int dim1, int dim2)
-{
-  Array2D<int> data(dim1, dim2);       // fine
+void processInput(int dim1, int dim2) {
+  Array2D<int> data(dim1, dim2);  // fine
   ...
 }
 ```
@@ -65,16 +60,14 @@ but how do we declare the indexing operator in `Array2D` to let us do this?
 Our first impulse might be to declare `operator[][]` functions, like this:
 
 ```cpp
-template<class T>
+template <class T>
 class Array2D {
 public:
-
   // declarations that won't compile
-  T& operator[][](int index1, int index2);
+  T&       operator[][](int index1, int index2);
   const T& operator[][](int index1, int index2) const;
 
   ...
-
 };
 ```
 
@@ -83,16 +76,14 @@ We’d quickly learn to rein in such impulses, however, because there is no such
 If you can stomach the syntax, you might follow the lead of the many programming languages that use parentheses to index into arrays. To use parentheses, you just overload `operator()`:
 
 ```cpp
-template<class T>
+template <class T>
 class Array2D {
 public:
-
   // declarations that will compile
-  T& operator()(int index1, int index2);
+  T&       operator()(int index1, int index2);
   const T& operator()(int index1, int index2) const;
 
   ...
-
 };
 ```
 
@@ -111,7 +102,7 @@ int data[10][20];
 
 ...
 
-cout << data[3][6];             // fine
+cout << data[3][6];  // fine
 ```
 
 What gives?
@@ -121,21 +112,19 @@ What gives is that the variable `data` is not really a two-dimensional array at 
 We can play the same game with our `Array2D` class by overloading `operator[]` to return an object of a new class, `Array1D`. We can then overload `operator[]` again in `Array1D` to return an element in our original two-dimensional array:
 
 ```cpp
-template<class T>
+template <class T>
 class Array2D {
 public:
   class Array1D {
   public:
-    T& operator[](int index);
+    T&       operator[](int index);
     const T& operator[](int index) const;
     ...
-
   };
 
-  Array1D operator[](int index);
+  Array1D       operator[](int index);
   const Array1D operator[](int index) const;
   ...
-
 };
 ```
 
@@ -146,7 +135,7 @@ Array2D<float> data(10, 20);
 
 ...
 
-cout << data[3][6];             // fine
+cout << data[3][6];  // fine
 ```
 
 Here, `data[3]` yields an `Array1D` object and the `operator[]` invocation on that object yields the float in position (3, 6) of the original two-dimensional array.
@@ -164,17 +153,17 @@ Consider a reference-counted string type that supports `operator[]`. Such a type
 A string type supporting `operator[]` allows clients to write code like this:
 
 ```cpp
-String s1, s2;                  // a string-like class; the
-                                // use of proxies keeps this
-                                // class from conforming to
-                                // the standard string
-...                             // interface
+String s1, s2;  // a string-like class; the
+                // use of proxies keeps this
+                // class from conforming to
+                // the standard string
+...             // interface
 
-cout << s1[5];                  // read s1
+cout << s1[5];  // read s1
 
-s2[5] = 'x';                    // write s2
+s2[5] = 'x';  // write s2
 
-s1[3] = s2[8];                  // write s1, read s2
+s1[3] = s2[8];  // write s1, read s2
 ```
 
 Note that `operator[]` can be called in two different contexts: to read a character or to write a character. Reads are known as <em>rvalue</em> usages; writes are known as <em>lvalue</em> usages. (The terms come from the field of compilers, where an lvalue goes on the left-hand side of an assignment and an rvalue goes on the right-hand side.) In general, using an object as an lvalue means using it such that it might be modified, and using it as an rvalue means using it such that it cannot be modified.
@@ -186,10 +175,9 @@ We’d like to distinguish between lvalue and rvalue usage of `operator[]` becau
 ```cpp
 class String {
 public:
-  const char& operator[](int index) const;      // for reads
-  char& operator[](int index);                  // for writes
+  const char& operator[](int index) const;  // for reads
+  char&       operator[](int index);        // for writes
   ...
-
 };
 ```
 
@@ -200,15 +188,15 @@ String s1, s2;
 
 ...
 
-cout << s1[5];               // calls non-const operator[],
-                             // because s1 isn't const
+cout << s1[5];  // calls non-const operator[],
+                // because s1 isn't const
 
-s2[5] = 'x';                 // also calls non-const
-                             // operator[]: s2 isn't const
+s2[5] = 'x';  // also calls non-const
+              // operator[]: s2 isn't const
 
-s1[3] = s2[8];               // both calls are to non-const
-                             // operator[], because both s1
-                             // and s2 are non-const objects
+s1[3] = s2[8];  // both calls are to non-const
+                // operator[], because both s1
+                // and s2 are non-const objects
 ```
 
 Overloading `operator[]`, then, fails to distinguish reads from writes.
@@ -230,32 +218,30 @@ We will see the code for this in a moment, but first it is important to understa
 Here are the class definitions for a reference-counted `String` class using a proxy class to distinguish between lvalue and rvalue usages of `operator[]`:
 
 ```cpp
-class String {                                    // reference-counted strings;
-public:                                           // see Item 29 for details
-
-  class CharProxy {                               // proxies for string chars
+class String {       // reference-counted strings;
+public:              // see Item 29 for details
+  class CharProxy {  // proxies for string chars
   public:
-    CharProxy(String& str, int index);            // creation
+    CharProxy(String& str, int index);  // creation
 
-    CharProxy& operator=(const CharProxy& rhs);   // lvalue
-    CharProxy& operator=(char c);                 // uses
+    CharProxy& operator=(const CharProxy& rhs);  // lvalue
+    CharProxy& operator=(char c);                // uses
 
-    operator char() const;                        // rvalue
-                                                  // use
+    operator char() const;  // rvalue
+                            // use
   private:
-    String& theString;                            // string this proxy pertains to
+    String& theString;  // string this proxy pertains to
 
-    int charIndex;                                // char within that string
-                                                  // this proxy stands for
+    int charIndex;  // char within that string
+                    // this proxy stands for
   };
 
   // continuation of String class
-  const CharProxy
-    operator[](int index) const;                  // for const Strings
-  CharProxy operator[](int index);                // for non-const Strings
+  const CharProxy operator[](int index) const;  // for const Strings
+  CharProxy       operator[](int index);        // for non-const Strings
   ...
 
-friend class CharProxy;
+  friend class CharProxy;
 
 private:
   RCPtr<StringValue> value;
@@ -265,16 +251,16 @@ private:
 Other than the addition of the `CharProxy` class (which we’ll examine below), the only difference between this `String` class and the final `String` class in [Item 29](./item-29.md) is that both `operator[]` functions now return `CharProxy` objects. Clients of `String` can generally ignore this, however, and program as if the `operator[]` functions returned characters (or references to characters — see [Item 1](./item-01.md)) in the usual manner:
 
 ```cpp
-String s1, s2;                 // reference-counted strings
-                               // using proxies
+String s1, s2;  // reference-counted strings
+                // using proxies
 ...
 
-cout << s1[5];                 // still legal, still works
+cout << s1[5];  // still legal, still works
 
-s2[5] = 'x';                   // also legal, also works
+s2[5] = 'x';  // also legal, also works
 
-s1[3] = s2[8];                 // of course it's legal,
-                               // of course it works
+s1[3] = s2[8];  // of course it's legal,
+                // of course it works
 ```
 
 What’s interesting is not that this works. What’s interesting is <em>how</em> it works.
@@ -306,13 +292,11 @@ calls the assignment operator for two `CharProxy` objects, and inside that opera
 “Yeah, yeah, yeah,” you grumble, “show me.” Okay. Here’s the code for `String`’s `operator[]` functions:
 
 ```cpp
-const String::CharProxy String::operator[](int index) const
-{
+const String::CharProxy String::operator[](int index) const {
   return CharProxy(const_cast<String&>(*this), index);
 }
 
-String::CharProxy String::operator[](int index)
-{
+String::CharProxy String::operator[](int index) {
   return CharProxy(*this, index);
 }
 ```
@@ -327,14 +311,13 @@ Each proxy returned by an `operator[]` function remembers which string it pertai
 
 ```cpp
 String::CharProxy::CharProxy(String& str, int index)
-: theString(str), charIndex(index) {}
+    : theString(str), charIndex(index) {}
 ```
 
 Conversion of a proxy to an rvalue is straightforward — we just return a copy of the character represented by the proxy:
 
 ```cpp
-String::CharProxy::operator char() const
-{
+String::CharProxy::operator char() const {
   return theString.value->data[charIndex];
 }
 ```
@@ -344,9 +327,7 @@ If you’ve forgotten the relationship among a `String` object, its `value` memb
 We thus turn to implementation of `CharProxy`’s assignment operators, which is where we must deal with the fact that a character represented by a proxy is being used as the target of an assignment, i.e., as an lvalue. We can implement `CharProxy`’s conventional assignment operator as follows:
 
 ```cpp
-String::CharProxy&
-String::CharProxy::operator=(const CharProxy& rhs)
-{
+String::CharProxy& String::CharProxy::operator=(const CharProxy& rhs) {
   // if the string is sharing a value with other String objects,
   // break off a separate copy of the value for this string only
   if (theString.value->isShared()) {
@@ -355,8 +336,7 @@ String::CharProxy::operator=(const CharProxy& rhs)
 
   // now make the assignment: assign the value of the char
   // represented by rhs to the char represented by *this
-  theString.value->data[charIndex] =
-    rhs.theString.value->data[rhs.charIndex];
+  theString.value->data[charIndex] = rhs.theString.value->data[rhs.charIndex];
 
   return *this;
 }
@@ -367,8 +347,7 @@ If you compare this with the implementation of the non-`const String`::`operator
 The second `CharProxy` assignment operator is almost identical:
 
 ```cpp
-String::CharProxy& String::CharProxy::operator=(char c)
-{
+String::CharProxy& String::CharProxy::operator=(char c) {
   if (theString.value->isShared()) {
     theString.value = new StringValue(theString.value->data);
   }
@@ -390,7 +369,7 @@ Consider again the code fragment from [Item 29](./item-29.md) that motivated our
 ```cpp
 String s1 = "Hello";
 
-char *p = &s1[1];               // error!
+char* p = &s1[1];  // error!
 ```
 
 The expression `s1[1]` returns a `CharProxy`, so the type of the expression on the right-hand side of the “`=`” is `CharProxy*`. There is no conversion from a `CharProxy*` to a `char*`, so the initialization of `p` fails to compile. In general, taking the address of a proxy yields a different type of pointer than does taking the address of a real object.
@@ -400,12 +379,11 @@ To eliminate this difficulty, you’ll need to overload the address-of operators
 ```cpp
 class String {
 public:
-
   class CharProxy {
   public:
     ...
-    char * operator&();
-    const char * operator&() const;
+    char*       operator&();
+    const char* operator&() const;
     ...
   };
 
@@ -416,8 +394,7 @@ public:
 These functions are easy to implement. The `const` function just returns a pointer to a `const` version of the character represented by the proxy:
 
 ```cpp
-const char * String::CharProxy::operator&() const
-{
+const char* String::CharProxy::operator&() const {
   return &(theString.value->data[charIndex]);
 }
 ```
@@ -425,8 +402,7 @@ const char * String::CharProxy::operator&() const
 The non-`const` function is a bit more work, because it returns a pointer to a character that may be modified. This is analogous to the behavior of the non-`const` version of `String`::`operator[]` in [Item 29](./item-29.md), and the implementation is equally analogous:
 
 ```cpp
-char * String::CharProxy::operator&()
-{
+char* String::CharProxy::operator&() {
   // make sure the character to which this function returns
   // a pointer isn't shared by any other String objects
   if (theString.value->isShared()) {
@@ -447,19 +423,19 @@ Much of this code is common to other `CharProxy` member functions, so I know you
 A second difference between `char`s and the `CharProxy`s that stand for them becomes apparent if we have a template for reference-counted arrays that use proxy classes to distinguish lvalue and rvalue invocations of `operator[]`:
 
 ```cpp
-template<class T>                // reference-counted array
-class Array {                    // using proxies
+template <class T>  // reference-counted array
+class Array {       // using proxies
 public:
   class Proxy {
   public:
     Proxy(Array<T>& array, int index);
     Proxy& operator=(const T& rhs);
-    operator T() const;
+           operator T() const;
     ...
   };
 
   const Proxy operator[](int index) const;
-  Proxy operator[](int index);
+  Proxy       operator[](int index);
   ...
 };
 ```
@@ -471,11 +447,11 @@ Array<int> intArray;
 
 ...
 
-intArray[5] = 22;                // fine
+intArray[5] = 22;  // fine
 
-intArray[5] += 5;                // error!
+intArray[5] += 5;  // error!
 
-++intArray[5];                   // error!
+++intArray[5];  // error!
 ```
 
 As expected, use of `operator[]` as the target of a simple assignment succeeds, but use of `operator[]` on the left-hand side of a call to `operator+=` or `operator++` fails. That’s because `operator[]` returns a proxy, and there is no `operator+=` or `operator++` for `Proxy` objects. A similar situation exists for other operators that require lvalues, including `operator*=`, `operator<<=`, `operator--`, etc. If you want these operators to work with `operator[]` functions that return proxies, you must define each of these functions for the `Array<T>`::`Proxy` class. That’s a lot of work, and you probably don’t want to do it. Unfortunately, you either do the work or you do without. Them’s the breaks.
@@ -497,9 +473,9 @@ Array<Rational> array;
 This is how we’d expect to be able to use such arrays, but, alas, we’d be disappointed:
 
 ```cpp
-cout << array[4].numerator();             // error!
+cout << array[4].numerator();  // error!
 
-int denom = array[22].denominator();      // error!
+int denom = array[22].denominator();  // error!
 ```
 
 By now the difficulty is predictable; `operator[]` returns a proxy for a rational number, not an actual `Rational` object. But the `numerator` and `denominator` member functions exist only for `Rational`s, not their proxies. Hence the complaints by your compilers. To make proxies behave like the objects they stand for, you must overload each function applicable to the real objects so it applies to proxies, too.
@@ -507,13 +483,13 @@ By now the difficulty is predictable; `operator[]` returns a proxy for a rationa
 Yet another situation in which proxies fail to replace real objects is when being passed to functions that take references to non-`const` objects:
 
 ```cpp
-void swap(char& a, char& b);    // swaps the value of a and b
+void swap(char& a, char& b);  // swaps the value of a and b
 
-String s = "+C+";               // oops, should be "C++"
+String s = "+C+";  // oops, should be "C++"
 
-swap(s[0], s[1]);               // this should fix the
-                                // problem, but it won't
-                                // compile
+swap(s[0], s[1]);  // this should fix the
+                   // problem, but it won't
+                   // compile
 ```
 
 `String`::`operator[]` returns a `CharProxy`, but `swap` demands that its arguments be of type `char&`. A `CharProxy` may be implicitly converted into a `char`, but there is no conversion function to a `char&`. Furthermore, the `char` to which it may be converted can’t be bound to `swap`’s `char&` parameters, because that `char` is a temporary object (it’s `operator` `char`’s return value) and, as [Item 19](./item-19.md) explains, there are good reasons for refusing to bind temporary objects to non-`const` reference parameters.
@@ -525,7 +501,6 @@ class TVStation {
 public:
   TVStation(int channel);
   ...
-
 };
 void watchTV(const TVStation& station, float hoursToWatch);
 ```
@@ -533,8 +508,8 @@ void watchTV(const TVStation& station, float hoursToWatch);
 Thanks to implicit type conversion from `int` to `TVStation` (see [Item 5](./item-05.md)), we could then do this:
 
 ```cpp
-watchTV(10, 2.5);               // watch channel 10 for
-                                // 2.5 hours
+watchTV(10, 2.5);  // watch channel 10 for
+                   // 2.5 hours
 ```
 
 Using the template for reference-counted arrays that use proxy classes to distinguish lvalue and rvalue invocations of `operator[]`, however, we could not do this:
@@ -544,9 +519,9 @@ Array<int> intArray;
 
 intArray[4] = 10;
 
-watchTV(intArray[4], 2.5);      // error! no conversion
-                                // from Proxy<int> to
-                                // TVStation
+watchTV(intArray[4], 2.5);  // error! no conversion
+                            // from Proxy<int> to
+                            // TVStation
 ```
 
 Given the problems that accompany implicit type conversions, it’s hard to get too choked up about this. In fact, a better design for the `TVStation` class would declare its constructor `explicit`, in which case even the first call to `watchTV` would fail to compile. For all the details on implicit type conversions and how `explicit` affects them, see [Item 5](./item-05.md).

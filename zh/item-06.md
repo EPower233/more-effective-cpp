@@ -5,21 +5,21 @@
 然而有一个句法上的问题，重载函数间的区别决定于它们的参数类型上的差异，但是不论是 increment 或 decrement 的前缀还是后缀都只有一个参数。为了解决这个语言问题，`C++` 规定后缀形式有一个 int 类型参数，当函数被调用时，编译器传递一个 0 做为 int 参数的值给该函数：
 
 ~~~cpp
-class UPInt {                            // "unlimited precision int"
+class UPInt {  // "unlimited precision int"
 public:
-  UPInt& operator++();                   // ++ 前缀
-  const UPInt operator++(int);              // ++ 后缀
-  UPInt& operator--();                    // -- 前缀
-  const UPInt operator--(int);              // -- 后缀
-  UPInt& operator+=(int);                // += 操作符，UPInts
-                                      // 与ints 相运算
+  UPInt&      operator++();     // ++ 前缀
+  const UPInt operator++(int);  // ++ 后缀
+  UPInt&      operator--();     // -- 前缀
+  const UPInt operator--(int);  // -- 后缀
+  UPInt&      operator+=(int);  // += 操作符，UPInts
+                                // 与ints 相运算
   ...
 };
 UPInt i;
-++i;                                     // 调用 i.operator++();
-i++;                                     // 调用 i.operator++(0);
---i;                                     // 调用 i.operator--();
-i--;                                     // 调用 i.operator--(0);
+++i;  // 调用 i.operator++();
+i++;  // 调用 i.operator++(0);
+--i;  // 调用 i.operator--();
+i--;  // 调用 i.operator--(0);
 ~~~
 
 这个规范有一些古怪，不过你会习惯的。而尤其要注意的是：这些操作符前缀与后缀形式返回值类型是不同的。前缀形式返回一个引用，后缀形式返回一个 const 类型。下面我们将讨论++ 操作符的前缀与后缀形式，这些说明也同样适用于--操作符。
@@ -28,17 +28,15 @@ i--;                                     // 调用 i.operator--(0);
 
 ~~~cpp
 // 前缀形式：增加然后取回值
-UPInt& UPInt::operator++()
-{
-  *this += 1;                             // 增加
-  return *this;                           // 取回值
+UPInt& UPInt::operator++() {
+  *this += 1;    // 增加
+  return *this;  // 取回值
 }
 // postfix form: fetch and increment
-const UPInt UPInt::operator++(int)
-{
-  UPInt oldValue = *this;                 // 取回值
-  ++(*this);        // 增加
-  return oldValue;                          // 返回被取回的值
+const UPInt UPInt::operator++(int) {
+  UPInt oldValue = *this;  // 取回值
+  ++(*this);               // 增加
+  return oldValue;         // 返回被取回的值
 }
 ~~~
 
@@ -48,7 +46,7 @@ const UPInt UPInt::operator++(int)
 
 ~~~cpp
 UPInt i;
-i++++;                                     // 两次increment后缀
+i++ ++;  // 两次increment后缀
 ~~~
 
 这组代码与下面的代码相同：
@@ -63,13 +61,13 @@ i.operator++(0).operator++(0);
 
 ~~~cpp
 int i;
-i++++;                                       // 错误!
+i++ ++;  // 错误!
 ~~~
 
 第二个原因是使用两次后缀 increment 所产生的结果与调用者期望的不一致。如上所示，第二次调用 `operator++` 改变的值是第一次调用返回对象的值，而不是原始对象的值。因此如果：
 
 ~~~cpp
-i++++;
+i++ ++;
 ~~~
 
 是合法的，i 将仅仅增加了一次。这与人的直觉相违背，使人迷惑（对于 int 类型和 UPInt 都是一样）,所以最好禁止这么做。
@@ -77,7 +75,7 @@ i++++;
 `C++` 禁止 int 类型这么做，同时你也必须禁止你自己写的类有这样的行为。最容易的方法是让后缀 increment 返回 const 对象。当编译器遇到这样的代码：
 
 ~~~cpp
-i++++;                                       // same as
+i++ ++;  // same as
 i.operator++(0).operator++(0);
 ~~~
 

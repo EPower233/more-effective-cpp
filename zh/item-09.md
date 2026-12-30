@@ -7,17 +7,17 @@ Ok，你不用对所有的指针说再见，但是你需要对用来操纵局部
 完成这个程序一个合理的方法是定义一个抽象类，ALA（"Adorable Little Animal")，然后为小狗和小猫建立派生类。一个虚拟函数 processAdoption 分别对各个种类的动物进行处理：
 
 ~~~cpp
- class ALA {
+class ALA {
 public:
   virtual void processAdoption() = 0;
   ...
 };
-class Puppy: public ALA {
+class Puppy : public ALA {
 public:
   virtual void processAdoption();
   ...
 };
-class Kitten: public ALA {
+class Kitten : public ALA {
 public:
   virtual void processAdoption();
   ...
@@ -29,18 +29,17 @@ public:
 ~~~cpp
 // 从s中读去动物信息, 然后返回一个指针
 // 指向新建立的某种类型对象
-ALA * readALA(istream& s);
+ALA* readALA(istream& s);
 ~~~
 
 你的程序的关键部分就是这个函数，如下所示：
 
 ~~~cpp
-void processAdoptions(istream& dataSource)
-{
-  while (dataSource) {                  // 还有数据时,继续循环
-    ALA *pa = readALA(dataSource);      //得到下一个动物
-    pa->processAdoption();             //处理收容动物
-    delete pa;                         //删除readALA返回的对象
+void processAdoptions(istream& dataSource) {
+  while (dataSource) {              // 还有数据时,继续循环
+    ALA* pa = readALA(dataSource);  //得到下一个动物
+    pa->processAdoption();          //处理收容动物
+    delete pa;                      //删除readALA返回的对象
   }
 }
 ~~~
@@ -52,20 +51,18 @@ void processAdoptions(istream& dataSource)
 堵塞泄漏很容易 ：
 
 ~~~cpp
-void processAdoptions(istream& dataSource)
-{
+void processAdoptions(istream& dataSource) {
   while (dataSource) {
-    ALA *pa = readALA(dataSource);
-  try {
+    ALA* pa = readALA(dataSource);
+    try {
       pa->processAdoption();
-  }
-  catch (...) {              // 捕获所有异常
-    delete pa;               // 避免内存泄漏
-                             // 当异常抛出时
-    throw;                   // 传送异常给调用者
-  }
-  delete pa;                 // 避免资源泄漏
-}                           // 当没有异常抛出时
+    } catch (...) {  // 捕获所有异常
+      delete pa;     // 避免内存泄漏
+                     // 当异常抛出时
+      throw;         // 传送异常给调用者
+    }
+    delete pa;  // 避免资源泄漏
+  }  // 当没有异常抛出时
 }
 ~~~
 
@@ -80,13 +77,13 @@ void processAdoptions(istream& dataSource)
 写出这样一个类并不困难，但是我们不需要自己去写。标准 `C++` 库函数包含一个类模板，叫做 auto\_ptr，这正是我们想要的。每一个 auto\_ptr 类的构造函数里，让一个指针指向一个堆对象（heap object），并且在它的析构函数里删除这个对象。下面所示的是 auto\_ptr 类的一些重要的部分：
 
 ~~~cpp
-template<class T>
+template <class T>
 class auto_ptr {
 public:
-  auto_ptr(T *p = 0): ptr(p) {}        // 保存ptr，指向对象
-  ~auto_ptr() { delete ptr; }          // 删除ptr指向的对象
+  auto_ptr(T* p = 0) : ptr(p) {}  // 保存ptr，指向对象
+  ~auto_ptr() { delete ptr; }     // 删除ptr指向的对象
 private:
-  T *ptr;                              // raw ptr to object
+  T* ptr;  // raw ptr to object
 };
 ~~~
 
@@ -95,8 +92,7 @@ auto\_ptr 类的完整代码是非常有趣的，上述简化的代码实现不�
 使用 auto\_ptr 对象代替 raw 指针，processAdoptions 如下所示：
 
 ~~~cpp
-void processAdoptions(istream& dataSource)
-{
+void processAdoptions(istream& dataSource) {
   while (dataSource) {
     auto_ptr<ALA> pa(readALA(dataSource));
     pa->processAdoption();
@@ -126,9 +122,9 @@ void displayInfo(const Information& info)
 //一个类，获取和释放一个window 句柄
 class WindowHandle {
 public:
-   WindowHandle(WINDOW_HANDLE handle): w(handle) {}
+  WindowHandle(WINDOW_HANDLE handle) : w(handle) {}
   ~WindowHandle() { destroyWindow(w); }
-   operator WINDOW_HANDLE() { return w; }        // see below
+  operator WINDOW_HANDLE() { return w; }  // see below
 private:
   WINDOW_HANDLE w;
   // 下面的函数被声明为私有，防止建立多个WINDOW_HANDLE拷贝

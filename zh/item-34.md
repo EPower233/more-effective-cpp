@@ -19,13 +19,13 @@ void drawLine(int x1, int y1, int x2, int y2);
 代码体中通常也是调用 drawLine。每个这样的调用都被编译器转换为调用名变换后的函数，所以写下的是
 
 ~~~cpp
-drawLine(a, b, c, d);          // call to unmangled function name
+drawLine(a, b, c, d);  // call to unmangled function name
 ~~~
 
 obj 文件中调用的是:
 
 ~~~cpp
-xyzzy(a, b, c, d);             // call to mangled function mame
+xyzzy(a, b, c, d);  // call to mangled function mame
 ~~~
 
 但如果 drawLine 是一个 C 函数，obj 文件（或者是动态链接库之类的文件）中包含的编译后的 drawLine 函数仍然叫 drawLine；没有名变换动作。当你试图将 obj 文件链接为程序时，将得到一个错误，因为链接程序在寻找一个叫 xyzzy 的函数，而没有这样的函数存在。
@@ -37,8 +37,7 @@ xyzzy(a, b, c, d);             // call to mangled function mame
 ~~~cpp
 // declare a function called drawLine; don't mangle
 // its name
-extern "C"
-void drawLine(int x1, int y1, int x2, int y2);
+extern "C" void drawLine(int x1, int y1, int x2, int y2);
 ~~~
 
 不要以为有一个 extern 'C'，那么就应该同样有一个 extern 'Pascal'和 extern'FORTRAN'。没有，至少在 `C++` 标准中没有。不要将 extern 'C'看作是申明这个函数是用 C 语言写的，应该看作是申明在个函数应该被当作好象 C 写的一样而进行调用。（使用术语就是，extern 'C'意思是这个函数有 C 链接，但这个意思表达实在不怎么清晰。不管如何，它总意味着一件事：名变换被禁止了。）
@@ -61,12 +60,12 @@ extern "C" void simulate(int iterations);
 经常，你有一堆函数不想进行名变换，为每一个函数添加 extern 'C'是痛苦的。幸好，这没必要。extern 'C'可以对一组函数生效，只要将它们放入一对大括号中：
 
 ~~~cpp
-extern "C" {                           // disable name mangling for
-                                       // all the following functions
-  void drawLine(int x1, int y1, int x2, int y2);
-  void twiddleBits(unsigned char bits);
-  void simulate(int iterations);
-  ...
+extern "C" {  // disable name mangling for
+              // all the following functions
+void drawLine(int x1, int y1, int x2, int y2);
+void twiddleBits(unsigned char bits);
+void simulate(int iterations);
+...
 }
 ~~~
 
@@ -76,10 +75,10 @@ extern "C" {                           // disable name mangling for
 #ifdef __cplusplus
 extern "C" {
 #endif
-  void drawLine(int x1, int y1, int x2, int y2);
-  void twiddleBits(unsigned char bits);
-  void simulate(int iterations);
-  ...
+void drawLine(int x1, int y1, int x2, int y2);
+void twiddleBits(unsigned char bits);
+void simulate(int iterations);
+...
 #ifdef __cplusplus
 }
 #endif
@@ -109,9 +108,9 @@ int main(int argc, char *argv[])
 有时看起来用 C 写 `main()`更有意义－－比如程序的大部分是 C 的，`C++` 部分只是一个支持库。然而，这个 `C++` 库很可能含有静态对象（即使现在没有，以后可能会有－－参见 Item [M32](./item-32.md)），所以用 `C++` 写 `main()`仍然是个好主意。这并不意味着你需要重写你的 C 代码。只要将 C 写的 `main()`改名为 `realMain()`，然后用 `C++` 版本的 `main()`调用 `realMain()`：
 
 ~~~cpp
-extern "C"                                // implement this
-int realMain(int argc, char *argv[]);     // function in C
-int main(int argc, char *argv[])          // write this in C++
+extern "C"                                 // implement this
+    int realMain(int argc, char* argv[]);  // function in C
+int     main(int argc, char* argv[])       // write this in C++
 {
   return realMain(argc, argv);
 }
@@ -128,8 +127,8 @@ int main(int argc, char *argv[])          // write this in C++
 说比做容易。看一下这个粗糙（但很方便）的 strdup 函数，它并不在 C 和 `C++` 标准（运行库）中，却很常见：
 
 ~~~cpp
-char * strdup(const char *ps);         // return a copy of the
-                                       // string pointed to by ps
+char* strdup(const char* ps);  // return a copy of the
+                               // string pointed to by ps
 ~~~
 
 要想没有内存泄漏，strdup 的调用着必须释放在 `strdup()`中分配的内存。但这内存这么释放？用 delete？用 free？如果你调用的 strdup 来自于 C 函数库中，那么是后者。如果它是用 `C++` 写的，那么恐怕是前者。在调用 strdup 后所需要做的操作，在不同的操作系统下不同，在不同的编译器下也不同。要减少这种可移植性问题，尽可能避免调用那些既不在标准运行库中（参见 Item E49 和 Item [M35](./item-35.md)）也没有固定形式（在大多数计算机平台下）的函数。

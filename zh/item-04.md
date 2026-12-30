@@ -19,25 +19,23 @@ public:
 因为 EquipmentPiece 类没有一个缺省构造函数，所以在三种情况下使用它，就会遇到问题。第一中情况是建立数组时。一般来说，没有一种办法能在建立对象数组时给构造函数传递参数。所以在通常情况下，不可能建立 EquipmentPiece 对象数组：
 
 ~~~cpp
-EquipmentPiece bestPieces[10];           // 错误！没有正确调用
-                                         // EquipmentPiece 构造函数
- EquipmentPiece *bestPieces =
-  new EquipmentPiece[10];                // 错误！与上面的问题一样
+EquipmentPiece bestPieces[10];                        // 错误！没有正确调用
+                                                      // EquipmentPiece 构造函数
+EquipmentPiece* bestPieces = new EquipmentPiece[10];  // 错误！与上面的问题一样
 ~~~
 
 不过还是有三种方法能回避开这个限制。对于使用非堆数组（non-heap arrays）（即不在堆中给数组分配内存。译者注）的一种解决方法是在数组定义时提供必要的参数：
 
 ~~~cpp
-int ID1, ID2, ID3, ..., ID10;            // 存储设备ID号的
-                                         // 变量
+int ID1, ID2, ID3, ..., ID10;  // 存储设备ID号的
+                               // 变量
 ...
-EquipmentPiece bestPieces[] = {          // 正确, 提供了构造
-  EquipmentPiece(ID1),                   // 函数的参数
-  EquipmentPiece(ID2),
-  EquipmentPiece(ID3),
-  ...,
-  EquipmentPiece(ID10)
-};
+EquipmentPiece bestPieces[] = {  // 正确, 提供了构造
+    EquipmentPiece(ID1),         // 函数的参数
+    EquipmentPiece(ID2),
+    EquipmentPiece(ID3),
+    ...,
+    EquipmentPiece(ID10)};
 ~~~
 
 不过很遗憾，这种方法不能用在堆数组(heap arrays)的定义上。
@@ -45,18 +43,17 @@ EquipmentPiece bestPieces[] = {          // 正确, 提供了构造
 一个更通用的解决方法是利用指针数组来代替一个对象数组：
 
 ~~~cpp
-typedef EquipmentPiece* PEP;             //  PEP 指针指向
-                                         //一个EquipmentPiece对象
+typedef EquipmentPiece* PEP;  //  PEP 指针指向
+                              //一个EquipmentPiece对象
 
-PEP bestPieces[10];                      // 正确, 没有调用构造函数
-PEP *bestPieces = new PEP[10];           // 也正确
+PEP  bestPieces[10];            // 正确, 没有调用构造函数
+PEP* bestPieces = new PEP[10];  // 也正确
 ~~~
 
 在指针数组里的每一个指针被重新赋值，以指向一个不同的 EquipmentPiece 对象：
 
 ~~~cpp
-for (int i = 0; i < 10; ++i)
-  bestPieces[i] = new EquipmentPiece( ID Number );
+for (int i = 0; i < 10; ++i) bestPieces[i] = new EquipmentPiece(ID Number);
 ~~~
 
 不过这中方法有两个缺点，第一你必须删除数组里每个指针所指向的对象。如果你忘了，就会发生内存泄漏。第二增加了内存分配量，因为正如你需要空间来容纳 EquipmentPiece 对象一样，你也需要空间来容纳指针。
@@ -67,16 +64,13 @@ for (int i = 0; i < 10; ++i)
 // 为大小为10的数组 分配足够的内存
 // EquipmentPiece 对象; 详细情况请参见条款M8
 // operator new[] 函数
-void *rawMemory =
-  operator new[](10*sizeof(EquipmentPiece));
+void* rawMemory = operator new[](10 * sizeof(EquipmentPiece));
 // make bestPieces point to it so it can be treated as an
 // EquipmentPiece array
-EquipmentPiece *bestPieces =
-  static_cast<EquipmentPiece*>(rawMemory);
+EquipmentPiece* bestPieces = static_cast<EquipmentPiece*>(rawMemory);
 // construct the EquipmentPiece objects in the memory
 // 使用"placement new" (参见条款M8)
-for (int i = 0; i < 10; ++i)
-  new (&bestPieces[i]) EquipmentPiece( ID Number );
+for (int i = 0; i < 10; ++i) new (&bestPieces[i]) EquipmentPiece(ID Number);
 ~~~
 
 注意你仍旧得为每一个 EquipmentPiece 对象提供构造函数参数。这个技术（和指针数组的主意一样）允许你在没有缺省构造函数的情况下建立一个对象数组。它没有绕过对构造函数参数的需求，实际上也做不到。如果能做到的话，就不能保证对象被正确初始化。
@@ -86,8 +80,7 @@ for (int i = 0; i < 10; ++i)
 ~~~cpp
 // 以与构造bestPieces对象相反的顺序
 // 解构它。
-for (int i = 9; i >= 0; --i)
-  bestPieces[i].~EquipmentPiece();
+for (int i = 9; i >= 0; --i) bestPieces[i].~EquipmentPiece();
 // deallocate the raw memory
 operator delete[](rawMemory);
 ~~~
@@ -95,8 +88,8 @@ operator delete[](rawMemory);
 如果你忘记了这个要求而使用了普通的数组删除方法，那么你程序的运行将是不可预测的。这是因为：直接删除一个不是用 new 操作符来分配的内存指针，其结果没有被定义。
 
 ~~~cpp
-delete [] bestPieces;                    // 没有定义! bestPieces
-                                    //不是用new操作符分配的。
+delete[] bestPieces;  // 没有定义! bestPieces
+                      //不是用new操作符分配的。
 ~~~
 
 有关 new、placement new 和它们如何与构造函数、析构函数一起使用的更多信息，请见条款 [M8](./item-08.md)。
@@ -104,19 +97,19 @@ delete [] bestPieces;                    // 没有定义! bestPieces
 对于类里没有定义缺省构造函数所造成的第二个问题是它们无法在许多基于模板（template-based）的容器类里使用。因为实例化一个模板时，模板的类型参数应该提供一个缺省构造函数，这是一个常见的要求。这个要求总是来自于模板内部，被建立的模板参数类型数组里。例如一个数组模板类：
 
 ~~~cpp
-template<class T>
+template <class T>
 class Array {
 public:
   Array(int size);
   ...
+
 private:
-  T *data;
+  T* data;
 };
-template<class T>
-Array<T>::Array(int size)
-{
-  data = new T[size];                    // 为每个数组元素
-  ...                                    //依次调用 T::T()
+template <class T>
+Array<T>::Array(int size) {
+  data = new T[size];  // 为每个数组元素
+  ...                  //依次调用 T::T()
 }
 ~~~
 
@@ -129,17 +122,18 @@ Array<T>::Array(int size)
 ~~~cpp
 class EquipmentPiece {
 public:
-  EquipmentPiece(  int IDNumber = UNSPECIFIED);
+  EquipmentPiece(int IDNumber = UNSPECIFIED);
   ...
+
 private:
-  static const int   UNSPECIFIED;        // 其值代表ID值不确定。
+  static const int UNSPECIFIED;  // 其值代表ID值不确定。
 };
 ~~~
 
 这允许这样建立 EquipmentPiece 对象
 
 ~~~cpp
-EquipmentPiece e;                         //这样合法
+EquipmentPiece e;  //这样合法
 ~~~
 
 这样的修改使得其他成员函数变得复杂，因为不再能确保 EquipmentPiece 对象进行了有意义的初始化。假设它建立一个因没有 ID 而没有意义的 EquipmentPiece 对象，那么大多数成员函数必须检测 ID 是否存在。如果不存在 ID，它们将必须指出怎么犯的错误。不过通常不明确应该怎么去做，很多代码的实现什么也没有提供：只是抛出一个异常或调用一个函数终止程序。当这种情形发生时，很难说提供缺省构造函数而放弃了一种保证机制的做法是否能提高软件的总体质量。

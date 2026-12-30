@@ -3,7 +3,7 @@
 Like C, C++ employs short-circuit evaluation of boolean expressions. This means that once the truth or falsehood of an expression has been determined, evaluation of the expression ceases, even if some parts of the expression haven’t yet been examined. For example, in this case,
 
 ```cpp
-char *p;
+char* p;
 
 ...
 
@@ -13,12 +13,11 @@ if ((p != 0) && (strlen(p) > 10)) ...
 there is no need to worry about invoking `strlen` on `p` if it’s a null pointer, because if the test of `p` against 0 fails, `strlen` will never be called. Similarly, given
 
 ```cpp
-int rangeCheck(int index)
-{
-  if ((index < lowerBound) || (index > upperBound)) ...
+int rangeCheck(int index) {
+  if ((index < lowerBound) || (index > upperBound))
+    ...
 
-  ...
-
+        ...
 }
 ```
 
@@ -35,12 +34,13 @@ if (expression1 && expression2) ...
 looks to compilers like one of these:
 
 ```cpp
-if (expression1.operator&&(expression2)) ...
-                                // when operator&& is a
-                                // member function
-if (operator&&(expression1, expression2)) ...
-                                // when operator&& is a
-                                // global function
+if (expression1.operator&&(expression2))
+...
+    // when operator&& is a
+    // member function
+    if (operator&&(expression1, expression2))...
+    // when operator&& is a
+    // global function
 ```
 
 This may not seem like that big a deal, but function call semantics differ from short-circuit semantics in two crucial ways. First, when a function call is made, <em>all</em> parameters must be evaluated, so when calling the functions `operator&&` and `operator||`, <em>both</em> parameters are evaluated. There is, in other words, no short circuit. Second, the language specification leaves undefined the order of evaluation of parameters to a function call, so there is no way of knowing whether `expression1` or `expression2` will be evaluated first. This stands in stark contrast to short-circuit evaluation, which <em>always</em> evaluates its arguments in left-to-right order.
@@ -53,16 +53,13 @@ The comma operator is used to form <em>expressions</em>, and you’re most likel
 
 ```cpp
 // reverse string s in place
-void reverse(char s[])
-{
-
-  for (int i = 0, j = strlen(s)-1;
-        i < j;
-        ++i, --j)                 // aha! the comma operator!
+void reverse(char s[]) {
+  for (int i = 0, j = strlen(s) - 1; i < j;
+       ++i, --j)  // aha! the comma operator!
   {
     int c = s[i];
-    s[i] = s[j];
-    s[j] = c;
+    s[i]  = s[j];
+    s[j]  = c;
   }
 }
 ```

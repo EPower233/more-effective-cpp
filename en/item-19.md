@@ -3,10 +3,9 @@
 When programmers speak amongst themselves, they often refer to variables that are needed for only a short while as “temporaries.” For example, in this `swap` routine,
 
 ```cpp
-template<class T>
-void swap(T& object1, T& object2)
-{
-  T temp = object1;
+template <class T>
+void swap(T& object1, T& object2) {
+  T temp  = object1;
   object1 = object2;
   object2 = temp;
 }
@@ -29,9 +28,8 @@ char c;
 // overflowing buffer when reading the string
 cin >> c >> setw(MAX_STRING_LEN) >> buffer;
 
-cout << "There are " << countChar(buffer, c)
-      << " occurrences of the character " << c
-      << " in " << buffer << endl;
+cout << "There are " << countChar(buffer, c) << " occurrences of the character "
+     << c << " in " << buffer << endl;
 ```
 
 Look at the call to `countChar`. The first argument passed is a `char` array, but the corresponding function parameter is of type `const string&`. This call can succeed only if the type mismatch can be eliminated, and your compilers will be happy to eliminate it by creating a temporary object of type `string`. That temporary object is initialized by calling the `string` constructor with `buffer` as its argument. The `str` parameter of `countChar` is then bound to this temporary `string` object. When the statement containing the call to `countChar` finishes executing, the temporary object is automatically destroyed.
@@ -41,8 +39,8 @@ Conversions such as these are convenient (though dangerous — see [Item 5](./it
 These conversions occur only when passing objects by value or when passing to a reference-to-`const` parameter. They do not occur when passing an object to a reference-to-non-`const` parameter. Consider this function:
 
 ```cpp
-void uppercasify(string& str);     // changes all chars in
-                                   // str to upper case
+void uppercasify(string& str);  // changes all chars in
+                                // str to upper case
 ```
 
 In the character-counting example, a `char` array could be successfully passed to `countChar`, but here, trying to call `uppercasify` with a `char` array fails:
@@ -50,7 +48,7 @@ In the character-counting example, a `char` array could be successfully passed t
 ```cpp
 char subtleBookPlug[] = "Effective C++";
 
-uppercasify(subtleBookPlug);       // error!
+uppercasify(subtleBookPlug);  // error!
 ```
 
 No temporary is created to make the call succeed. Why not?
@@ -60,8 +58,7 @@ Suppose a temporary were created. Then the temporary would be passed to `upperca
 The second set of circumstances under which temporary objects are created is when a function returns an object. For instance, `operator+` must return an object that represents the sum of its operands. Given a type `Number`, for example, `operator+` for that type would be declared like this:
 
 ```cpp
-const Number operator+(const Number& lhs,
-                            const Number& rhs);
+const Number operator+(const Number& lhs, const Number& rhs);
 ```
 
 The return value of this function is a temporary, because it has no name: it’s just the function’s return value. You must pay to construct and destruct this object each time you call `operator+`. (For an explanation of why the return value is `const`, see [Item 6](./item-06.md).)

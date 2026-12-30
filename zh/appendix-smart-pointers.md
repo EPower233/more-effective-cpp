@@ -31,35 +31,36 @@ template 等术语，皆保留不译。
 假设有一个 class C，一个指标 pmf ，用以指向 C 的无叁数 member function，以及一个指标 pc，用以指向 C object。以下运算式：
 
 ~~~cpp
-(pc->*pmf)();   // 在 *pc 身上唤起 member function *pmf。
+(pc->*pmf)();  // 在 *pc 身上唤起 member function *pmf。
 ~~~
 
 会在「pc 所指的那个 object」身上唤起 pmf 所指的那个 member function。一如程式列表一所示，一个指向 member functions 的指标，其行为类似指向一般函式的指标，只是语法稍稍复杂些而已。透过这种方式来写码，环绕 pc-&gt;\*pmf 的小括号是必要的，因为编译器会把以下式子：
 
 ~~~cpp
-pc->*pmf();   // 错误！
+pc->*pmf();  // 错误！
 ~~~
 
 视为：
 
 ~~~cpp
-pc->*(pmf()); // 错误！
+pc->*(pmf());  // 错误！
 ~~~
 
 ## 程式列表一
 
 ~~~cpp
-class Wombat {          // wombats 是澳洲特产的一种有袋动物，
-public:                 // 看起来有点像狗。
-    int dig();          // 传回 depth dug
-    int sleep();        // 传回 time slept
+class Wombat {  // wombats 是澳洲特产的一种有袋动物，
+public:         // 看起来有点像狗。
+  int dig();    // 传回 depth dug
+  int sleep();  // 传回 time slept
 };
-typedef int (Wombat::*PWMF)(); // PWMF：一个指向 Wombat member function 的指标。
-Wombat *pw = new Wombat;
-PWMF pmf = &Wombat::dig;   // 令 pmf 指向 Wombat::dig
-(pw->*pmf)();              // 这和 pw->dig(); 相同。
-pmf = &Wombat::sleep;      // 令 pmf 指向 Wombat::sleep
-(pw->*pmf)();              // 这和 pw->sleep(); 相同。
+typedef int (
+    Wombat::*PWMF)();  // PWMF：一个指向 Wombat member function 的指标。
+Wombat* pw  = new Wombat;
+PWMF    pmf = &Wombat::dig;  // 令 pmf 指向 Wombat::dig
+(pw->*pmf)();                // 这和 pw->dig(); 相同。
+pmf = &Wombat::sleep;        // 令 pmf 指向 Wombat::sleep
+(pw->*pmf)();                // 这和 pw->sleep(); 相同。
 ~~~
 
 ## 为支援 `operator->*` 而做的设计
@@ -93,16 +94,16 @@ public:
 ~~~cpp
 class PMFC {
 public:
-    ...
-    return type operator()() const;
-    ...
+  ...
+  return type operator()() const;
+  ...
 };
-template<typename T>
+template <typename T>
 class SP {
 public:
-   ...
-    const PMFC operator->*( return type (T::*pmf)() ) const;
-    ...
+  ...
+  const PMFC operator->*(return type(T::* pmf)()) const;
+  ...
 };
 ~~~
 
@@ -138,17 +139,17 @@ public:
 ## 程式列表五
 
 ~~~cpp
-template<typename ObjectType,        // 提供 mem func 的那个 class。
-         typename ReturnType,        // mem func 的回传型别。
-         typename MemFuncPtrType>    // mem func 的完整标记。
+template <typename ObjectType,      // 提供 mem func 的那个 class。
+          typename ReturnType,      // mem func 的回传型别。
+          typename MemFuncPtrType>  // mem func 的完整标记。
 class PMFC {
 public:
-    typedef std::pair<ObjectType*, MemFuncPtrType> CallInfo;
-    PMFC(const CallInfo& info): callInfo(info) {}
-    ReturnType operator()() const
-        { return (callInfo.first->*callInfo.second)(); }
+  typedef std::pair<ObjectType*, MemFuncPtrType> CallInfo;
+  PMFC(const CallInfo& info) : callInfo(info) {}
+  ReturnType operator()() const { return (callInfo.first->*callInfo.second)(); }
+
 private:
-    CallInfo callInfo;
+  CallInfo callInfo;
 };
 ~~~
 
@@ -166,14 +167,16 @@ private:
 template <typename T>
 class SP {
 public:
-    SP(T *p): ptr(p) {}
-    template <typename ReturnType>
-        const PMFC<T, ReturnType, ReturnType (T::*)()>
-            operator->*(ReturnType (T::*pmf)()) const
-                { return std::make_pair(ptr, pmf); }
-    ...
+  SP(T* p) : ptr(p) {}
+  template <typename ReturnType>
+  const PMFC<T, ReturnType, ReturnType (T::*)()> operator->*(
+      ReturnType (T::*pmf)()) const {
+    return std::make_pair(ptr, pmf);
+  }
+  ...
+
 private:
-    T* ptr;
+  T* ptr;
 };
 ~~~
 
@@ -183,33 +186,34 @@ private:
 #include <iostream>
 #include <utility>
 using namespace std;
-template<typename ObjectType, typename ReturnType, typename MemFuncPtrType>
-class PMFC { ... };              // 一如以往
-template <typename T>            // 一如以往
-class SP { ... };
+template <typename ObjectType, typename ReturnType, typename MemFuncPtrType>
+class PMFC {
+  ...
+};                     // 一如以往
+template <typename T>  // 一如以往
+class SP {
+  ...
+};
 class Wombat {
 public:
-    int dig()
-    {
-        cout << "Digging..." << endl;
-        return 1;
-    }
-    int sleep()
-    {
-        cout << "Sleeping..." << endl;
-        return 5;
-    }
+  int dig() {
+    cout << "Digging..." << endl;
+    return 1;
+  }
+  int sleep() {
+    cout << "Sleeping..." << endl;
+    return 5;
+  }
 };
-int main()
-{                                     // 一如以往，PWMF 是个指标，
-    typedef int (Wombat::*PWMF)();    // 指向一个 Wombat member function
-    SP<Wombat> pw = new Wombat;
-    PWMF pmf = &Wombat::dig;   // 令 pmf 指向 Wombat::dig
-    (pw->*pmf)();              // 唤起我们的 operator->*;
-                               // 印出 "Digging..."
-    pmf = &Wombat::sleep;      // 令 pmf 指向 Wombat::sleep
-    (pw->*pmf)();              // 唤起我们的 operator->*;
-}                              // 印出 "Sleeping..."
+int main() {                      // 一如以往，PWMF 是个指标，
+  typedef int (Wombat::*PWMF)();  // 指向一个 Wombat member function
+  SP<Wombat> pw  = new Wombat;
+  PWMF       pmf = &Wombat::dig;  // 令 pmf 指向 Wombat::dig
+  (pw->*pmf)();                   // 唤起我们的 operator->*;
+                                  // 印出 "Digging..."
+  pmf = &Wombat::sleep;           // 令 pmf 指向 Wombat::sleep
+  (pw->*pmf)();                   // 唤起我们的 operator->*;
+}  // 印出 "Sleeping..."
 ~~~
 
 是的，我发现了，这份程式码会出现资源漏洞（resource leak），因为被 new 出来的 Wombat 从未被 delete。此外，这份程式码使用了一个 using directive（也就是 using namespace std;），而其实使用 using declarations 也就够了。请试着把焦点放在 `SP::operator`-&gt;\* 和 PMFC 的互动上，不要太拘泥如此小节。如果你了解 (pw-&gt; \*pmf)() 的行为由来，毫无问题你的实力必可轻易修正上例关於编程风格上的缺失。
@@ -238,12 +242,14 @@ int main()
 template <typename T>
 class SP {
 public:
-    ...                     // 如前
-    template <typename ReturnType>
-        const PMFC<T, ReturnType, ReturnType (T::*)() const>  // 加上 const
-            operator->*(ReturnType (T::*pmf)() const) const   // 加上 const
-                { return std::make_pair(ptr, pmf); }
-    ...                     // 如前
+  ...  // 如前
+  template <typename ReturnType>
+  const PMFC<T, ReturnType, ReturnType (T::*)() const>  // 加上 const
+  operator->*(ReturnType (T::*pmf)() const) const       // 加上 const
+  {
+    return std::make_pair(ptr, pmf);
+  }
+  ...  // 如前
 };
 ~~~
 
@@ -257,36 +263,39 @@ public:
 template <typename ObjectType, typename ReturnType, typename MemFuncPtrType>
 class PMFC {
 public:
-    typedef pair<ObjectType*, MemFuncPtrType> CallInfo;
-    PMFC(const CallInfo& info)
-   : callInfo(info) {}
-    // 支援 0 个叁数
-    ReturnType operator()() const
-        { return (callInfo.first->*callInfo.second)(); }
-    // 支援 1 个叁数
-    template<typename Param1Type>
-    ReturnType operator()(Param1Type p1) const
-            { return (callInfo.first->*callInfo.second)(p1); }
+  typedef pair<ObjectType*, MemFuncPtrType> CallInfo;
+  PMFC(const CallInfo& info) : callInfo(info) {}
+  // 支援 0 个叁数
+  ReturnType operator()() const { return (callInfo.first->*callInfo.second)(); }
+  // 支援 1 个叁数
+  template <typename Param1Type>
+  ReturnType operator()(Param1Type p1) const {
+    return (callInfo.first->*callInfo.second)(p1);
+  }
+
 private:
-    CallInfo callInfo;
+  CallInfo callInfo;
 };
 template <typename T>
 class SP {
 public:
-    SP(T *p): ptr(p) {}
-    // 支援 0 个叁数
-    template <typename ReturnType>
-        const PMFC<T, ReturnType, ReturnType (T::*)()>
-            operator->*(ReturnType (T::*pmf)()) const
-                { return std::make_pair(ptr, pmf); }
-    // 支援 1 个叁数
-    template <typename ReturnType, typename Param1Type>
-        const PMFC<T, ReturnType, ReturnType (T::*)(Param1Type)>
-            operator->*(ReturnType (T::*pmf)(Param1Type)) const
-                { return std::make_pair(ptr, pmf); }
-    ...
+  SP(T* p) : ptr(p) {}
+  // 支援 0 个叁数
+  template <typename ReturnType>
+  const PMFC<T, ReturnType, ReturnType (T::*)()> operator->*(
+      ReturnType (T::*pmf)()) const {
+    return std::make_pair(ptr, pmf);
+  }
+  // 支援 1 个叁数
+  template <typename ReturnType, typename Param1Type>
+  const PMFC<T, ReturnType, ReturnType (T::*)(Param1Type)> operator->*(
+      ReturnType (T::*pmf)(Param1Type)) const {
+    return std::make_pair(ptr, pmf);
+  }
+  ...
+
 private:
-    T* ptr;
+  T* ptr;
 };
 ~~~
 
@@ -299,23 +308,26 @@ private:
 ## 程式列表十
 
 ~~~cpp
-template <typename T>   // 这是一个 base class，用来包装智能指标
-class SmartPtrBase {    // 对 operator->* 的支援。
+template <typename T>  // 这是一个 base class，用来包装智能指标
+class SmartPtrBase {   // 对 operator->* 的支援。
 public:
-    SmartPtrBase(T *initVal): ptr(initVal) {}
-    // 支援 0 个叁数。
-    template <typename ReturnType>
-        const PMFC<T, ReturnType, ReturnType (T::*)()>
-            operator->*(ReturnType (T::*pmf)()) const
-                { return std::make_pair(ptr, pmf); }
-    // 支援 1 个叁数。
-    template <   typename ReturnType, typename Param1Type>
-        const PMFC<T, ReturnType, ReturnType (T::*)(Param1Type)>
-            operator->*(ReturnType (T::*pmf)(Param1Type)) const
-                { return make_pair(ptr, pmf); }
-    ...
+  SmartPtrBase(T* initVal) : ptr(initVal) {}
+  // 支援 0 个叁数。
+  template <typename ReturnType>
+  const PMFC<T, ReturnType, ReturnType (T::*)()> operator->*(
+      ReturnType (T::*pmf)()) const {
+    return std::make_pair(ptr, pmf);
+  }
+  // 支援 1 个叁数。
+  template <typename ReturnType, typename Param1Type>
+  const PMFC<T, ReturnType, ReturnType (T::*)(Param1Type)> operator->*(
+      ReturnType (T::*pmf)(Param1Type)) const {
+    return make_pair(ptr, pmf);
+  }
+  ...
+
 protected:
-    T* ptr;
+  T* ptr;
 };
 ~~~
 
@@ -325,12 +337,12 @@ protected:
 
 ~~~cpp
 template <typename T>
-class SP: private SmartPtrBase<T> {
+class SP : private SmartPtrBase<T> {
 public:
-    SP(T *p ): SmartPtrBase<T>(p) {}
-    using SmartPtrBase<T>::operator->*;    // 让「private 继承而来的
-                                           // operator->* templates」成为 public。
-    // 智能指标的一般函式放在这儿。operator->* 机能则是藉由继承机制获得。
+  SP(T* p) : SmartPtrBase<T>(p) {}
+  using SmartPtrBase<T>::operator->*;  // 让「private 继承而来的
+                                       // operator->* templates」成为 public。
+  // 智能指标的一般函式放在这儿。operator->* 机能则是藉由继承机制获得。
 };
 ~~~
 
@@ -375,27 +387,27 @@ Mark Rodgers 建议程式列表十二所列的那些 templates，它们用来接
 ## 程式列表十二
 
 ~~~cpp
-template <typename T>                       // traits class
+template <typename T>  // traits class
 struct MemFuncTraits {};
-template <typename R, typename O>           // partial specialization
-struct MemFuncTraits<R (O::*)()> {          // for zero-parameter
-    typedef R ReturnType;                   // non-const member
-    typedef O ObjectType;                   // functions
+template <typename R, typename O>   // partial specialization
+struct MemFuncTraits<R (O::*)()> {  // for zero-parameter
+  typedef R ReturnType;             // non-const member
+  typedef O ObjectType;             // functions
 };
-template <typename R, typename O>           // partial specialization
-struct MemFuncTraits<R (O::*)() const> {    // for zero-parameter
-    typedef R ReturnType;                   // const member
-    typedef O ObjectType;                   // functions
+template <typename R, typename O>         // partial specialization
+struct MemFuncTraits<R (O::*)() const> {  // for zero-parameter
+  typedef R ReturnType;                   // const member
+  typedef O ObjectType;                   // functions
 };
 template <typename R, typename O, typename P1>  // partial specialization
 struct MemFuncTraits<R (O::*)(P1)> {            // for one-parameter
-    typedef R ReturnType;                       // non-const member
-    typedef O ObjectType;                       // functions
+  typedef R ReturnType;                         // non-const member
+  typedef O ObjectType;                         // functions
 };
-template <typename R, typename O, typename P1> // partial specialization
-struct MemFuncTraits<R (O::*)(P1) const> {     // for one-parameter
-    typedef R ReturnType;                      // const member
-    typedef O ObjectType;                      // functions
+template <typename R, typename O, typename P1>  // partial specialization
+struct MemFuncTraits<R (O::*)(P1) const> {      // for one-parameter
+  typedef R ReturnType;                         // const member
+  typedef O ObjectType;                         // functions
 };
 ~~~
 
@@ -407,9 +419,9 @@ struct MemFuncTraits<R (O::*)(P1) const> {     // for one-parameter
 template <typename MemFuncPtrType>
 class PMFC {
 public:
-    typedef typename MemFuncTraits<MemFuncPtrType>::ObjectType ObjectType;
-    typedef typename MemFuncTraits<MemFuncPtrType>::ReturnType ReturnType;
-    ...                 // 一如以往
+  typedef typename MemFuncTraits<MemFuncPtrType>::ObjectType ObjectType;
+  typedef typename MemFuncTraits<MemFuncPtrType>::ReturnType ReturnType;
+  ...  // 一如以往
 };
 ~~~
 
@@ -417,9 +429,9 @@ public:
 
 ~~~cpp
 template <typename MemFuncPtrType>
-const PMFC<MemFuncPtrType>
-operator->*(MemFuncPtrType pmf) const
-{ return std::make_pair(ptr, pmf); }
+const PMFC<MemFuncPtrType> operator->*(MemFuncPtrType pmf) const {
+  return std::make_pair(ptr, pmf);
+}
 ~~~
 
 陈崴注 1：完整程式码如下，并附个人测试心得：
@@ -431,7 +443,7 @@ operator->*(MemFuncPtrType pmf) const
 using namespace std;
 // partial specialization 技术只有 GCC 和 BCB 支援。VC6 失败。
 template <typename T>
-struct MemFuncTraits { };
+struct MemFuncTraits {};
 template <typename R, typename O>
 struct MemFuncTraits<R (O::*)()> {
   typedef R ReturnType;
@@ -457,32 +469,37 @@ class PMFC {
 public:
   typedef typename MemFuncTraits<MemFuncPtrType>::ObjectType ObjectType;
   typedef typename MemFuncTraits<MemFuncPtrType>::ReturnType ReturnType;
-  typedef std::pair<ObjectType*, MemFuncPtrType> CallInfo;
-  PMFC(const CallInfo& info) : _callinfo(info) { }
+  typedef std::pair<ObjectType*, MemFuncPtrType>             CallInfo;
+  PMFC(const CallInfo& info) : _callinfo(info) {}
   // support for 0 parameter
-  ReturnType operator()() const
-    { return (_callinfo.first->*_callinfo.second)(); }
+  ReturnType operator()() const {
+    return (_callinfo.first->*_callinfo.second)();
+  }
   // support for 1 parameter
   template <typename Param1Type>
-    ReturnType operator()(Param1Type p1) const
-      { return (_callinfo.first->*_callinfo.second)(p1); }
+  ReturnType operator()(Param1Type p1) const {
+    return (_callinfo.first->*_callinfo.second)(p1);
+  }
+
 private:
   CallInfo _callinfo;
 };
 template <typename T>
 class SmartPtrBase {
 public:
-  SmartPtrBase(T *p) : ptr(p) { }
+  SmartPtrBase(T* p) : ptr(p) {}
   template <typename MemFuncPtrType>
-    const PMFC<MemFuncPtrType> operator->*(MemFuncPtrType pmf) const
-      {  return std::make_pair(ptr, pmf); }
+  const PMFC<MemFuncPtrType> operator->*(MemFuncPtrType pmf) const {
+    return std::make_pair(ptr, pmf);
+  }
+
 private:
   T* ptr;  // dumb pointer
 };
 template <typename T>
-class SP : public SmartPtrBase<T> {   // (1) 原文采用 private 继承，GCC 失败。注
+class SP : public SmartPtrBase<T> {  // (1) 原文采用 private 继承，GCC 失败。注
 public:
-  SP(T *p) : SmartPtrBase<T>(p) { }
+  SP(T* p) : SmartPtrBase<T>(p) {}
   using SmartPtrBase<T>::operator->*;  // (2) 在 G++ 中可编译但无作用
   // normal smart pointer functions would go here.
 };
@@ -498,25 +515,36 @@ Frequently Reported Bugs in GCC 2.95 (http://gcc.gnu.org/bugs.html)
 */
 class Wombat {
 public:
-  int dig() { cout << "Digging..." << endl;  return 1; }
-  int sleep() { cout << "Sleeping..." << endl;  return 5; }
-  int eat() const { cout << "Eatting..." << endl;  return 7; }
-  int move(int op) { cout << "Moving..." << endl;  return 9; }
+  int dig() {
+    cout << "Digging..." << endl;
+    return 1;
+  }
+  int sleep() {
+    cout << "Sleeping..." << endl;
+    return 5;
+  }
+  int eat() const {
+    cout << "Eatting..." << endl;
+    return 7;
+  }
+  int move(int op) {
+    cout << "Moving..." << endl;
+    return 9;
+  }
 };
-typedef int(Wombat::*PWMF)();
-typedef int(Wombat::*PWMFC)() const;
-typedef int(Wombat::*PWMF1)(int);
-void main()
-{
-  SP<Wombat> pw = new Wombat;
-  PWMF pmf = &Wombat::dig;
-  (pw->*pmf)();               // Digging...
+typedef int (Wombat::*PWMF)();
+typedef int (Wombat::*PWMFC)() const;
+typedef int (Wombat::*PWMF1)(int);
+void main() {
+  SP<Wombat> pw  = new Wombat;
+  PWMF       pmf = &Wombat::dig;
+  (pw->*pmf)();  // Digging...
   pmf = &Wombat::sleep;
-  (pw->*pmf)();               // Sleeping...
+  (pw->*pmf)();  // Sleeping...
   PWMFC pmfc = &Wombat::eat;
-  (pw->*pmfc)();              // Eatting...
+  (pw->*pmfc)();  // Eatting...
   PWMF1 pmf1 = &Wombat::move;
-  (pw->*pmf1)(2);             // Eatting...
+  (pw->*pmf1)(2);  // Eatting...
 }
 ~~~
 

@@ -12,9 +12,9 @@ public:
   C1();
   virtual ~C1();
   virtual void f1();
-  virtual int f2(char c) const;
+  virtual int  f2(char c) const;
   virtual void f3(const string& s);
-  void f4() const;
+  void         f4() const;
   ...
 };
 ~~~
@@ -32,12 +32,12 @@ C1 的 virtual table 数组看起来如下图所示：
 如果有一个 C2 类继承自 C1，重新定义了它继承的一些虚函数，并加入了它自己的一些虚函数，
 
 ~~~cpp
-class C2: public C1 {
+class C2 : public C1 {
 public:
-  C2();                                      // 非虚函数
-  virtual ~C2();                             // 重定义函数
-  virtual void f1();                         // 重定义函数
-  virtual void f5(char *str);                // 新的虚函数
+  C2();                        // 非虚函数
+  virtual ~C2();               // 重定义函数
+  virtual void f1();           // 重定义函数
+  virtual void f5(char* str);  // 新的虚函数
   ...
 };
 ~~~
@@ -85,8 +85,7 @@ Virtual table 只实现了虚拟函数的一半机制，如果只有这些是没
 考虑这段这段程序代码：
 
 ~~~cpp
-void makeACall(C1 *pC1)
-{
+void makeACall(C1* pC1) {
   pC1->f1();
 }
 ~~~
@@ -108,10 +107,10 @@ pC1->f1();
 生成的代码就是这样的
 
 ~~~cpp
-(*pC1->vptr[i])(pC1);            //调用被vtbl中第i个单元指
-                                 // 向的函数，而pC1->vptr
-                                 //指向的是vtbl；pC1被做为
-                                 // this指针传递给函数。
+(*pC1->vptr[i])(pC1);  //调用被vtbl中第i个单元指
+                       // 向的函数，而pC1->vptr
+                       //指向的是vtbl；pC1被做为
+                       // this指针传递给函数。
 ~~~
 
 这几乎与调用非虚函数效率一样。在大多数计算机上它多执行了很少的一些指令。调用虚函数所需的代价基本上与通过函数指针调用函数一样。虚函数本身通常不是性能的瓶颈。
@@ -125,10 +124,18 @@ pC1->f1();
 例如考虑下面这幅图，我经常称它为“恐怖的多继承菱形”（the dreaded multiple inheritance diamond）
 
 ~~~cpp
-class A { ... };
-class B: virtual public A { ... };
-class C: virtual public A { ... };
-class D: public B, public C { ... };
+class A {
+  ...
+};
+class B : virtual public A {
+  ...
+};
+class C : virtual public A {
+  ...
+};
+class D : public B, public C {
+  ...
+};
 ~~~
 
 <div id="fig-zh-item-24-fig-215" class="book-figure">

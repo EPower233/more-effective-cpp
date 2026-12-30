@@ -7,72 +7,69 @@ Items [M9](./item-09.md)、[M10](./item-10.md)、E26、E31 和 E32 证明了 aut
 这是有专门接口申明的 auto\_ptr 模板：
 
 ~~~cpp
-template<class T>
+template <class T>
 class auto_ptr {
 public:
-  explicit auto_ptr(T *p = 0);              // Item M5 有“explicitfor”
-                                            // 的描述
-  template<class U>                         // 拷贝构造函数成员模板
-  auto_ptr(auto_ptr<U>& rhs);               //  （见Item M28）：
-                                            // 用另一个类型兼容的
-                                            // auto_ptr对象
-                                            // 初始化一个新的auto_ptr对象
+  explicit auto_ptr(T* p = 0);  // Item M5 有“explicitfor”
+                                // 的描述
+  template <class U>            // 拷贝构造函数成员模板
+  auto_ptr(auto_ptr<U>& rhs);   //  （见Item M28）：
+                                // 用另一个类型兼容的
+                                // auto_ptr对象
+                                // 初始化一个新的auto_ptr对象
   ~auto_ptr();
-  template<class U>                         // 赋值操作成员模板
-  auto_ptr<T>&                              // （见Item M28）：
-  operator=(auto_ptr<U>& rhs);              // 用另一个类型兼容的
-                                            // auto_ptr对象给它赋值
-  T& operator*() const;                     // 见Item M28
-  T* operator->() const;                    // 见Item M28
-  T* get() const;                           // 返回包容指针的
-                                            // 当前值
-  T* release();                             // 放弃包容指针的
-                                            // 所有权，
-                                            // 并返回其当前值
-  void reset(T *p = 0);                     // 删除包容指针，
-                                            // 获得指针p的所有权
+  template <class U>            // 赋值操作成员模板
+  auto_ptr<T>&                  // （见Item M28）：
+  operator=(auto_ptr<U>& rhs);  // 用另一个类型兼容的
+                                // auto_ptr对象给它赋值
+  T& operator*() const;         // 见Item M28
+  T* operator->() const;        // 见Item M28
+  T* get() const;               // 返回包容指针的
+                                // 当前值
+  T* release();                 // 放弃包容指针的
+                                // 所有权，
+                                // 并返回其当前值
+  void reset(T* p = 0);         // 删除包容指针，
+                                // 获得指针p的所有权
 private:
-  T *pointee;
-template<class U>                           // 让所有的auto_ptr类
-friend class auto_ptr<U>;                   // 成为友元
+  T* pointee;
+  template <class U>         // 让所有的auto_ptr类
+  friend class auto_ptr<U>;  // 成为友元
 };
-template<class T>
-inline auto_ptr<T>::auto_ptr(T *p)
-: pointee(p)
-{}
-template<class T>
-  inline auto_ptr<T>::auto_ptr(auto_ptr<U>& rhs)
-  : pointee(rhs.release())
-  {}
-template<class T>
-inline auto_ptr<T>::~auto_ptr()
-{ delete pointee; }
-template<class T>
-  template<class U>
-  inline auto_ptr<T>& auto_ptr<T>::operator=(auto_ptr<U>& rhs)
-  {
-    if (this != &rhs) reset(rhs.release());
-    return *this;
-  }
-template<class T>
-inline T& auto_ptr<T>::operator*() const
-{ return *pointee; }
-template<class T>
-inline T* auto_ptr<T>::operator->() const
-{ return pointee; }
-template<class T>
-inline T* auto_ptr<T>::get() const
-{ return pointee; }
-template<class T>
-inline T* auto_ptr<T>::release()
-{
-  T *oldPointee = pointee;
-  pointee = 0;
+template <class T>
+inline auto_ptr<T>::auto_ptr(T* p) : pointee(p) {}
+template <class T>
+inline auto_ptr<T>::auto_ptr(auto_ptr<U>& rhs) : pointee(rhs.release()) {}
+template <class T>
+inline auto_ptr<T>::~auto_ptr() {
+  delete pointee;
+}
+template <class T>
+template <class U>
+inline auto_ptr<T>& auto_ptr<T>::operator=(auto_ptr<U>& rhs) {
+  if (this != &rhs) reset(rhs.release());
+  return *this;
+}
+template <class T>
+inline T& auto_ptr<T>::operator*() const {
+  return *pointee;
+}
+template <class T>
+inline T* auto_ptr<T>::operator->() const {
+  return pointee;
+}
+template <class T>
+inline T* auto_ptr<T>::get() const {
+  return pointee;
+}
+template <class T>
+inline T* auto_ptr<T>::release() {
+  T* oldPointee = pointee;
+  pointee       = 0;
   return oldPointee;
 }
-template<class T>
-inline void auto_ptr<T>::reset(T *p)
-{
+template <class T>
+inline void auto_ptr<T>::reset(T* p) {
   if (pointee != p) {
     delete pointee;
     pointee = p;
@@ -83,39 +80,38 @@ inline void auto_ptr<T>::reset(T *p)
 这是所有函数定义在类定义体内的 auto\_ptr 模板。如你所见，它不会搞乱大脑：
 
 ~~~cpp
-template<class T>
+template <class T>
 class auto_ptr {
 public:
-  explicit auto_ptr(T *p = 0): pointee(p) {}
-  template<class U>
-  auto_ptr(auto_ptr<U>& rhs): pointee(rhs.release()) {}
+  explicit auto_ptr(T* p = 0) : pointee(p) {}
+  template <class U>
+  auto_ptr(auto_ptr<U>& rhs) : pointee(rhs.release()) {}
   ~auto_ptr() { delete pointee; }
-  template<class U>
-  auto_ptr<T>& operator=(auto_ptr<U>& rhs)
-  {
+  template <class U>
+  auto_ptr<T>& operator=(auto_ptr<U>& rhs) {
     if (this != &rhs) reset(rhs.release());
     return *this;
   }
   T& operator*() const { return *pointee; }
   T* operator->() const { return pointee; }
   T* get() const { return pointee; }
-  T* release()
-  {
-    T *oldPointee = pointee;
-    pointee = 0;
+  T* release() {
+    T* oldPointee = pointee;
+    pointee       = 0;
     return oldPointee;
   }
-  void reset(T *p = 0)
-  {
+  void reset(T* p = 0) {
     if (pointee != p) {
       delete pointee;
       pointee = p;
     }
   }
-  private:
-    T *pointee;
-  template<class U> friend class auto_ptr<U>;
-  };
+
+private:
+  T* pointee;
+  template <class U>
+  friend class auto_ptr<U>;
+};
 ~~~
 
 如果你所用的编译器还不支持“explicit”，可以安全地用#define 取消它的存在：

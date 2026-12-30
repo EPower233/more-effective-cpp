@@ -19,13 +19,13 @@ public:
   ...
 };
 
-class Puppy: public ALA {
+class Puppy : public ALA {
 public:
   virtual void processAdoption();
   ...
 };
 
-class Kitten: public ALA {
+class Kitten : public ALA {
 public:
   virtual void processAdoption();
   ...
@@ -37,19 +37,18 @@ You’ll need a function that can read information from a file and produce eithe
 ```cpp
 // read animal information from s, then return a pointer
 // to a newly allocated object of the appropriate type
-ALA * readALA(istream& s);
+ALA* readALA(istream& s);
 ```
 
 The heart of your program is likely to be a function that looks something like this:
 
 ```cpp
-void processAdoptions(istream& dataSource)
-{
-  while (dataSource) {                  // while there's data
-    ALA *pa = readALA(dataSource);      // get next animal
-    pa->processAdoption();              // process adoption
-    delete pa;                          // delete object that
-  }                                     // readALA returned
+void processAdoptions(istream& dataSource) {
+  while (dataSource) {              // while there's data
+    ALA* pa = readALA(dataSource);  // get next animal
+    pa->processAdoption();          // process adoption
+    delete pa;                      // delete object that
+  }  // readALA returned
 }
 ```
 
@@ -60,24 +59,22 @@ Now consider what would happen if `pa->processAdoption` threw an exception. `pro
 Plugging the leak is easy enough,
 
 ```cpp
-void processAdoptions(istream& dataSource)
-{
+void processAdoptions(istream& dataSource) {
   while (dataSource) {
-    ALA *pa = readALA(dataSource);
+    ALA* pa = readALA(dataSource);
 
     try {
       pa->processAdoption();
+    } catch (...) {  // catch all exceptions
+
+      delete pa;  // avoid resource leak when an
+                  // exception is thrown
+
+      throw;  // propagate exception to caller
     }
-    catch (...) {            // catch all exceptions
 
-      delete pa;             // avoid resource leak when an
-                             // exception is thrown
-
-      throw;                 // propagate exception to caller
-    }
-
-    delete pa;               // avoid resource leak when no
-  }                          // exception is thrown
+    delete pa;  // avoid resource leak when no
+  }  // exception is thrown
 }
 ```
 
@@ -90,14 +87,14 @@ The solution is to replace the pointer `pa` with an object that <em>acts like</e
 It’s not difficult to write a class for such objects, but we don’t need to. The standard C++ library contains a class template called `auto_ptr` that does just what we want. Each `auto_ptr` class takes a pointer to a heap object in its constructor and deletes that object in its destructor. Boiled down to these essential functions, `auto_ptr` looks like this:
 
 ```cpp
-template<class T>
+template <class T>
 class auto_ptr {
 public:
-  auto_ptr(T *p = 0): ptr(p) {}      // save ptr to object
-  ~auto_ptr() { delete ptr; }        // delete ptr to object
+  auto_ptr(T* p = 0) : ptr(p) {}  // save ptr to object
+  ~auto_ptr() { delete ptr; }     // delete ptr to object
 
 private:
-  T *ptr;                            // raw ptr to object
+  T* ptr;  // raw ptr to object
 };
 ```
 
@@ -106,8 +103,7 @@ The standard version of `auto_ptr` is much fancier, and this stripped-down imple
 Using an `auto_ptr` object instead of a raw pointer, `processAdoptions` looks like this:
 
 ```cpp
-void processAdoptions(istream& dataSource)
-{
+void processAdoptions(istream& dataSource) {
   while (dataSource) {
     auto_ptr<ALA> pa(readALA(dataSource));
     pa->processAdoption();
@@ -142,10 +138,10 @@ The solution is the same as it was before. Create a class whose constructor and 
 // class for acquiring and releasing a window handle
 class WindowHandle {
 public:
-  WindowHandle(WINDOW_HANDLE handle): w(handle) {}
+  WindowHandle(WINDOW_HANDLE handle) : w(handle) {}
   ~WindowHandle() { destroyWindow(w); }
 
-  operator WINDOW_HANDLE() { return w; }     // see below
+  operator WINDOW_HANDLE() { return w; }  // see below
 
 private:
   WINDOW_HANDLE w;

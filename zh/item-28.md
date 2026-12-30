@@ -14,22 +14,22 @@
 
 ~~~cpp
 //灵巧指针对象模板
-template<class T>
+template <class T>
 class SmartPtr {
 public:
-  SmartPtr(T* realPtr = 0);          // 建立一个灵巧指针
-                                     // 指向dumb pointer所指的
-                                     // 对象。未初始化的指针
-                                     // 缺省值为0(null)
-  SmartPtr(const SmartPtr& rhs);     // 拷贝一个灵巧指针
-  ~SmartPtr();                       // 释放灵巧指针
+  SmartPtr(T* realPtr = 0);       // 建立一个灵巧指针
+                                  // 指向dumb pointer所指的
+                                  // 对象。未初始化的指针
+                                  // 缺省值为0(null)
+  SmartPtr(const SmartPtr& rhs);  // 拷贝一个灵巧指针
+  ~SmartPtr();                    // 释放灵巧指针
   // make an assignment to a smart ptr
   SmartPtr& operator=(const SmartPtr& rhs);
-  T* operator->() const;             // dereference一个灵巧指针
-                                     // 以访问所指对象的成员
-  T& operator*() const;              // dereference 灵巧指针
+  T*        operator->() const;  // dereference一个灵巧指针
+                                 // 以访问所指对象的成员
+  T& operator*() const;          // dereference 灵巧指针
 private:
-  T *pointee;                        // 灵巧指针所指的对象
+  T* pointee;  // 灵巧指针所指的对象
 };
 ~~~
 
@@ -38,41 +38,38 @@ private:
 进入灵巧指针实现的细节之前，应该研究一下用户如何使用灵巧指针。考虑一下，存在一个分布式系统（即其上的对象一些在本地，一些在远程）。相对于访问远程对象，访问本地对象通常总是又简单而又速度快，因为远程访问需要远程过程调用（RPC），或其它一些联系远距离计算机的方法。对于编写程序代码的用户来说，采用不同的方法分别处理本地对象与远程对象是一件很烦人的事情。让所有的对象看起来都位于一个地方会更方便。灵巧指针可以让程序库实现这样的梦想。
 
 ~~~cpp
-template<class T>                    // 指向位于分布式 DB（数据库）
-class DBPtr {                        // 中对象的灵巧指针模板
-public:                              //
-  DBPtr(T *realPtr = 0);             // 建立灵巧指针，指向
-                                     // 由一个本地dumb pointer
-                                     // 给出的DB 对象
-  DBPtr(DataBaseID id);              // 建立灵巧指针，
-                                     // 指向一个DB对象，
-                                     // 具有惟一的DB识别符
-  ...                                // 其它灵巧指针函数
-};                                   //同上
-class Tuple {                        // 数据库元组类
+template <class T>        // 指向位于分布式 DB（数据库）
+class DBPtr {             // 中对象的灵巧指针模板
+public:                   //
+  DBPtr(T* realPtr = 0);  // 建立灵巧指针，指向
+                          // 由一个本地dumb pointer
+                          // 给出的DB 对象
+  DBPtr(DataBaseID id);   // 建立灵巧指针，
+                          // 指向一个DB对象，
+                          // 具有惟一的DB识别符
+  ...                     // 其它灵巧指针函数
+};  //同上
+class Tuple {  // 数据库元组类
 public:
   ...
-  void displayEditDialog();          // 显示一个图形对话框，
-                                     // 允许用户编辑元组。
-                                     // user to edit the tuple
-  bool isValid() const;              // 返回*this是否通过了
-};                                   // 合法性验证
+  void displayEditDialog();  // 显示一个图形对话框，
+                             // 允许用户编辑元组。
+                             // user to edit the tuple
+  bool isValid() const;      // 返回*this是否通过了
+};  // 合法性验证
 // 这个类模板用于在修改T对象时进行日志登记。
 // 有关细节参见下面的叙述：
-template<class T>
+template <class T>
 class LogEntry {
 public:
   LogEntry(const T& objectToBeModified);
   ~LogEntry();
 };
-void editTuple(DBPtr<Tuple>& pt)
-{
-  LogEntry<Tuple> entry(*pt);        // 为这个编辑操作登记日志
-                                     // 有关细节参见下面的叙述
+void editTuple(DBPtr<Tuple>& pt) {
+  LogEntry<Tuple> entry(*pt);  // 为这个编辑操作登记日志
+                               // 有关细节参见下面的叙述
   // 重复显示编辑对话框，直到提供了合法的数值。
-  do {
-    pt->displayEditDialog();
-  } while (pt->isValid() == false);
+  do { pt->displayEditDialog(); } while (pt->isValid() == false);
 }
 ~~~
 
@@ -91,14 +88,15 @@ void editTuple(DBPtr<Tuple>& pt)
 看一下标准 `C++` 类库中 auto\_ptr 模板。这如条款 [M9](./item-09.md) 所解释的，一个 auto\_ptr 对象是一个指向堆对象的灵巧指针，直到 auto\_ptr 被释放。auto\_ptr 的析构函数删除其指向的对象时，会发生什么事情呢？auto\_ptr 模板的实现如下：
 
 ~~~cpp
-template<class T>
+template <class T>
 class auto_ptr {
 public:
-  auto_ptr(T *ptr = 0): pointee(ptr) {}
+  auto_ptr(T* ptr = 0) : pointee(ptr) {}
   ~auto_ptr() { delete pointee; }
   ...
+
 private:
-  T *pointee;
+  T* pointee;
 };
 ~~~
 
@@ -106,11 +104,11 @@ private:
 
 ~~~cpp
 auto_ptr<TreeNode> ptn1(new TreeNode);
-auto_ptr<TreeNode> ptn2 = ptn1;      // 调用拷贝构造函数
-                                     //会发生什么情况？
+auto_ptr<TreeNode> ptn2 = ptn1;  // 调用拷贝构造函数
+                                 //会发生什么情况？
 auto_ptr<TreeNode> ptn3;
-ptn3 = ptn2;                         // 调用 operator=;
-                                     // 会发生什么情况?
+ptn3 = ptn2;  // 调用 operator=;
+              // 会发生什么情况?
 ~~~
 
 如果我们只拷贝内部的 dumb pointer，会导致两个 auto\_ptr 指向一个相同的对象。这是一个灾难，因为当释放 quto\_ptr 时每个 auto\_ptr 都会删除它们所指的对象。这意味着一个对象会被我们删除两次。这种两次删除的结果将是不可预测的（通常是灾难性的）。
@@ -120,30 +118,28 @@ ptn3 = ptn2;                         // 调用 operator=;
 如果 quto\_ptr 禁止拷贝和赋值，就可以消除这个问题，但是采用“当 auto\_ptr 被拷贝和赋值时，对象所有权随之被传递”的方法，是一个更具灵活性的解决方案：
 
 ~~~cpp
-template<class T>
+template <class T>
 class auto_ptr {
 public:
   ...
-  auto_ptr(auto_ptr<T>& rhs);        // 拷贝构造函数
-  auto_ptr<T>&                       // 赋值
-  operator=(auto_ptr<T>& rhs);       // 操作符
+  auto_ptr(auto_ptr<T>& rhs);   // 拷贝构造函数
+  auto_ptr<T>&                  // 赋值
+  operator=(auto_ptr<T>& rhs);  // 操作符
   ...
 };
-template<class T>
-auto_ptr<T>::auto_ptr(auto_ptr<T>& rhs)
-{
-  pointee = rhs.pointee;             // 把*pointee的所有权
-                                     // 传递到 *this
-  rhs.pointee = 0;                   // rhs不再拥有
-}                                    // 任何东西
-template<class T>
-auto_ptr<T>& auto_ptr<T>::operator=(auto_ptr<T>& rhs)
-{
-  if (this == &rhs)                  // 如果这个对象自我赋值
-    return *this;                    // 什么也不要做
-  delete pointee;                    // 删除现在拥有的对象
-  pointee = rhs.pointee;             // 把*pointee的所有权
-  rhs.pointee = 0;                   // 从 rhs 传递到 *this
+template <class T>
+auto_ptr<T>::auto_ptr(auto_ptr<T>& rhs) {
+  pointee = rhs.pointee;  // 把*pointee的所有权
+                          // 传递到 *this
+  rhs.pointee = 0;        // rhs不再拥有
+}  // 任何东西
+template <class T>
+auto_ptr<T>& auto_ptr<T>::operator=(auto_ptr<T>& rhs) {
+  if (this == &rhs)           // 如果这个对象自我赋值
+    return *this;             // 什么也不要做
+  delete pointee;             // 删除现在拥有的对象
+  pointee     = rhs.pointee;  // 把*pointee的所有权
+  rhs.pointee = 0;            // 从 rhs 传递到 *this
   return *this;
 }
 ~~~
@@ -154,13 +150,13 @@ auto_ptr<T>& auto_ptr<T>::operator=(auto_ptr<T>& rhs)
 
 ~~~cpp
 // 这个函数通常会导致灾难发生
-void printTreeNode(ostream& s, auto_ptr<TreeNode> p)
-{ s << *p; }
-int main()
-{
+void printTreeNode(ostream& s, auto_ptr<TreeNode> p) {
+  s << *p;
+}
+int main() {
   auto_ptr<TreeNode> ptn(new TreeNode);
   ...
-  printTreeNode(cout, ptn);          //通过传值方式传递auto_ptr
+  printTreeNode(cout, ptn);  //通过传值方式传递auto_ptr
   ...
 }
 ~~~
@@ -171,9 +167,9 @@ int main()
 
 ~~~cpp
 // 这个函数的行为更直观一些
-void printTreeNode(ostream& s,
-                   const auto_ptr<TreeNode>& p)
-{ s << *p; }
+void printTreeNode(ostream& s, const auto_ptr<TreeNode>& p) {
+  s << *p;
+}
 ~~~
 
 在函数里，p 是一个引用，而不是一个对象，所以不会调用拷贝构造函数初始化 p。当 ptn 被传递到上面这个 printTreeNode 时，它还保留着所指对象的所有权，调用 printTreeNode 以后还可以安全地使用 ptn。所以通过 const 引用传递 auto\_ptr 可以避免传值所产生的风险。（“引用传递”替代“传值”的其他原因参见 Effective `C++` 条款 22）。
@@ -187,12 +183,9 @@ void printTreeNode(ostream& s,
 灵巧指针的析构函数通常是这样的：
 
 ~~~cpp
-template<class T>
-SmartPtr<T>::~SmartPtr()
-{
-  if (*this owns *pointee) {
-    delete pointee;
-  }
+template <class T>
+SmartPtr<T>::~SmartPtr() {
+  if (*this owns * pointee) { delete pointee; }
 }
 ~~~
 
@@ -203,9 +196,8 @@ SmartPtr<T>::~SmartPtr()
 让我们把注意力转向灵巧指针的核心部分，`operator*`和 `operator->` 函数。前者返回所指的对象。理论上，这很简单：
 
 ~~~cpp
-template<class T>
-T& SmartPtr<T>::operator*() const
-{
+template <class T>
+T& SmartPtr<T>::operator*() const {
   perform "smart pointer" processing;
   return *pointee;
 }
@@ -220,12 +212,9 @@ T& SmartPtr<T>::operator*() const
 `operator->` 的情况与 `operator*`是相同的，但是在分析 `operator->` 之前，让我们先回忆一下这个函数调用的与众不同的含义。再考虑 editTuple 函数，其使用一个指向 Tuple 对象的灵巧指针：
 
 ~~~cpp
-void editTuple(DBPtr<Tuple>& pt)
-{
+void editTuple(DBPtr<Tuple>& pt) {
   LogEntry<Tuple> entry(*pt);
-  do {
-    pt->displayEditDialog();
-  } while (pt->isValid() == false);
+  do { pt->displayEditDialog(); } while (pt->isValid() == false);
 }
 ~~~
 
@@ -244,9 +233,8 @@ pt->displayEditDialog();
 这意味着不论 `operator->` 返回什么，它必须在返回结果上使用 member-selection operator(成员选择操作符)（-&gt;）。因此 `operator->` 仅能返回两种东西：一个指向某对象的 dumb pointer 或另一个灵巧指针。多数情况下，你想返回一个普通 dumb pointer。在此情况下，你这样实现 `operator->` :
 
 ~~~cpp
-template<class T>
-T* SmartPtr<T>::operator->() const
-{
+template <class T>
+T* SmartPtr<T>::operator->() const {
   perform "smart pointer" processing;
   return pointee;
 }
@@ -263,9 +251,10 @@ T* SmartPtr<T>::operator->() const
 ~~~cpp
 SmartPtr<TreeNode> ptn;
 ...
-if (ptn == 0) ...                    // error!
-if (ptn) ...                         // error!
-if (!ptn) ...                        // error!
+if (ptn == 0)
+...               // error!
+    if (ptn)...   // error!
+    if (!ptn)...  // error!
 ~~~
 
 这是一个严重的限制。
@@ -273,35 +262,37 @@ if (!ptn) ...                        // error!
 在灵巧指针类里加入一个 isNull 成员函数是一件很容易的事，但是没有解决当测试 NULL 时灵巧指针的行为与 dumb pointer 不相似的问题。另一种方法是提供隐式类型转换操作符，允许编译上述的测试。一般应用于这种目的的类型转换是 void\* ：
 
 ~~~cpp
-template<class T>
+template <class T>
 class SmartPtr {
 public:
   ...
-  operator void*();                  // 如果灵巧指针为null，
-  ...                                // 返回0， 否则返回
-};                                   // 非0。
+  operator void*();  // 如果灵巧指针为null，
+  ...                // 返回0， 否则返回
+};  // 非0。
 SmartPtr<TreeNode> ptn;
 ...
-if (ptn == 0) ...                    // 现在正确
-if (ptn) ...                         // 也正确
-if (!ptn) ...                        // 正确
+if (ptn == 0)
+...               // 现在正确
+    if (ptn)...   // 也正确
+    if (!ptn)...  // 正确
 ~~~
 
 这与 iostream 类中提供的类型转换相同，所以可以这样编写代码：
 
 ~~~cpp
 ifstream inputFile("datafile.dat");
-if (inputFile) ...                   // 测试inputFile是否已经被
-                                     // 成功地打开。
+if (inputFile)
+...  // 测试inputFile是否已经被
+     // 成功地打开。
 ~~~
 
 象所有的类型转换函数一样，它有一个缺点：在一些情况下虽然大多数程序员希望它调用失败，但是函数确实能够成功地被调用（参见条款 [M5](./item-05.md)）。特别是它允许灵巧指针与完全不同的类型之间进行比较：
 
 ~~~cpp
-SmartPtr<Apple> pa;
+SmartPtr<Apple>  pa;
 SmartPtr<Orange> po;
 ...
-if (pa == po) ...                    // 这能够被成功编译!
+if (pa == po) ...  // 这能够被成功编译!
 ~~~
 
 即使在 `SmartPtr<Apple>` 和 `SmartPtr<Orange>` 之间没有 `operator=` 函数，也能够编译，因为灵巧指针被隐式地转换为 void\*指针，而对于内建指针类型有内建的比较函数。这种进行隐式类型转换的行为特性很危险。（再回看一下条款 [M5](./item-05.md),必须反反复复地阅读，做到耳熟能详。）
@@ -311,12 +302,12 @@ if (pa == po) ...                    // 这能够被成功编译!
 有一种两全之策可以提供合理的测试 null 值的语法形式，同时把不同类型的灵巧指针之间进行比较的可能性降到最低。这就是在灵巧指针类中重载 `operator!`，当且仅当灵巧指针是一个空指针时，`operator!`返回 true：
 
 ~~~cpp
-template<class T>
+template <class T>
 class SmartPtr {
 public:
   ...
-  bool operator!() const;            // 当且仅当灵巧指针是
-  ...                                // 空值，返回true。
+  bool operator!() const;  // 当且仅当灵巧指针是
+  ...                      // 空值，返回true。
 };
 ~~~
 
@@ -325,28 +316,28 @@ public:
 ~~~cpp
 SmartPtr<TreeNode> ptn;
 ...
-if (!ptn) {                          // 正确
-  ...                                // ptn 是空值
-}
-else {
-  ...                                // ptn不是空值
+if (!ptn) {  // 正确
+  ...        // ptn 是空值
+} else {
+  ...  // ptn不是空值
 }
 ~~~
 
 但是这样就不正确了：
 
 ~~~cpp
-if (ptn == 0) ...                    // 仍然错误
-if (ptn) ...                         // 也是错误的
+if (ptn == 0)
+...              // 仍然错误
+    if (ptn)...  // 也是错误的
 ~~~
 
 仅在这种情况下会存在不同类型之间进行比较：
 
 ~~~cpp
-SmartPtr<Apple> pa;
+SmartPtr<Apple>  pa;
 SmartPtr<Orange> po;
 ...
-if (!pa == !po) ...                 // 能够编译
+if (!pa == !po) ...  // 能够编译
 ~~~
 
 幸好程序员不会经常这样编写代码。有趣的是，iostream 库的实现除了提供 void\*隐式的类型转换，也有 `operator!`函数，不过这两个函数通常测试的流状态有些不同。（在 `C++` 类库标准中（参见 Effective `C++` 条款 49 和本书条款 [M35](./item-35.md)），void\*隐式的类型转换已经被 bool 类型的转换所替代，operator bool 总是返回与 `operator!`相反的值。）
@@ -356,10 +347,12 @@ if (!pa == !po) ...                 // 能够编译
 有时你要在一个程序里或已经使用 dumb 指针的程序库中添加灵巧指针。例如，你的分布式数据库系统原来不是分布式的，所以可能有一些老式的库函数没有使用灵巧指针：
 
 ~~~cpp
-class Tuple { ... };                 // 同上
-void normalize(Tuple *pt);           // 把*pt 放入
-                                     // 范式中; 注意使用的
-                                     // 是dumb指针
+class Tuple {
+  ...
+};                          // 同上
+void normalize(Tuple* pt);  // 把*pt 放入
+                            // 范式中; 注意使用的
+                            // 是dumb指针
 ~~~
 
 考虑一下，如果你试图用指向 Tuple 的灵巧指针作参数调用 normalize，会出现什么情况：
@@ -367,13 +360,13 @@ void normalize(Tuple *pt);           // 把*pt 放入
 ~~~cpp
 DBPtr<Tuple> pt;
 ...
-normalize(pt);                       // 错误!
+normalize(pt);  // 错误!
 ~~~
 
 这种调用不能够编译，因为不能把 `DBPtr<Tuple>` 转换成 Tuple\*。你可以这样做，从而使该该函数正常运行：
 
 ~~~cpp
-normalize(&*pt);                     // 繁琐, 但合法
+normalize(&*pt);  // 繁琐, 但合法
 ~~~
 
 不过我觉得你会讨厌这种调用方式。
@@ -381,7 +374,7 @@ normalize(&*pt);                     // 繁琐, 但合法
 在灵巧指针模板中增加指向 T 的 dumb 指针的隐式类型转换操作符，可以让以上函数调用成功运行：
 
 ~~~cpp
-template<class T>                   // 同上
+template <class T>  // 同上
 class DBPtr {
 public:
   ...
@@ -390,16 +383,17 @@ public:
 };
 DBPtr<Tuple> pt;
 ...
-normalize(pt);                       // 能够运行
+normalize(pt);  // 能够运行
 ~~~
 
 并且这个函数也消除了测试空值的问题：
 
 ~~~cpp
-if (pt == 0) ...                     // 正确, 把pt转变成
-                                     // Tuple*
-if (pt) ...                          // 同上
-if (!pt) ...                         // 同上 (reprise)
+if (pt == 0)
+...              // 正确, 把pt转变成
+                 // Tuple*
+    if (pt)...   // 同上
+    if (!pt)...  // 同上 (reprise)
 ~~~
 
 然而，它也有类型转换函数所具有的缺点（几乎总是这样，看条款 [M5](./item-05.md)）。它使得用户能够很容易地直接访问 dumb 指针，绕过了“类指针（pointer-like）”对象所提供的“灵巧”特性:
@@ -420,16 +414,15 @@ void processTuple(DBPtr<Tuple>& pt)
 ~~~cpp
 class TupleAccessors {
 public:
-  TupleAccessors(const Tuple *pt);   // pt identifies the
-  ...                                // tuple whose accessors
-};                                   // we care about
+  TupleAccessors(const Tuple* pt);  // pt identifies the
+  ...                               // tuple whose accessors
+};  // we care about
 ~~~
 
 通常，TupleAccessors 的单参数构造函数也可以作为从 Tuple\*到 TupleAccessors 的类型转换操作符（参见条款 [M5](./item-05.md)）。现在考虑一下用于合并两个 TupleAccessors 对象内信息的函数：
 
 ~~~cpp
-TupleAccessors merge(const TupleAccessors& ta1,
-                     const TupleAccessors& ta2);
+TupleAccessors merge(const TupleAccessors& ta1, const TupleAccessors& ta2);
 ~~~
 
 因为一个 Tuple\*可以被隐式地转换为 TupleAccessors，用两个 dumb Tuple\*调用 merge 函数，可以正常运行：
@@ -437,8 +430,8 @@ TupleAccessors merge(const TupleAccessors& ta1,
 ~~~cpp
 Tuple *pt1, *pt2;
 ...
-merge(pt1, pt2);                     // 正确, 两个指针被转换为
-                                     // TupleAccessors objects
+merge(pt1, pt2);  // 正确, 两个指针被转换为
+                  // TupleAccessors objects
 ~~~
 
 如果用灵巧指针 `DBPtr<Tuple>` 进行调用，编译就会失败：
@@ -446,8 +439,8 @@ merge(pt1, pt2);                     // 正确, 两个指针被转换为
 ~~~cpp
 DBPtr<Tuple> pt1, pt2;
 ...
-merge(pt1, pt2);                 // 错误!不能把 pt1 和
-                                 // pt2转换称TupleAccessors对象
+merge(pt1, pt2);  // 错误!不能把 pt1 和
+                  // pt2转换称TupleAccessors对象
 ~~~
 
 因为从 `DBPtr<Tuple>` 到 TupleAccessors 的转换要调用两次用户定义类型转换（一次从 `DBPtr<Tuple>` 到 Tuple\*，一次从 Tuple\*到 TupleAccessors），编译器不会进行这种序列的转换。
@@ -484,18 +477,18 @@ delete pt;
 class MusicProduct {
 public:
   MusicProduct(const string& title);
-  virtual void play() const = 0;
+  virtual void play() const         = 0;
   virtual void displayTitle() const = 0;
   ...
 };
-class Cassette: public MusicProduct {
+class Cassette : public MusicProduct {
 public:
   Cassette(const string& title);
   virtual void play() const;
   virtual void displayTitle() const;
   ...
 };
-class CD: public MusicProduct {
+class CD : public MusicProduct {
 public:
   CD(const string& title);
   virtual void play() const;
@@ -507,8 +500,7 @@ public:
 再接着假设，我们有一个函数，给它一个 MusicProduct 对象，它能显示产品名，并播放它：
 
 ~~~cpp
-void displayAndPlay(const MusicProduct* pmp, int numTimes)
-{
+void displayAndPlay(const MusicProduct* pmp, int numTimes) {
   for (int i = 1; i <= numTimes; ++i) {
     pmp->displayTitle();
     pmp->play();
@@ -519,8 +511,8 @@ void displayAndPlay(const MusicProduct* pmp, int numTimes)
 这个函数能够这样使用：
 
 ~~~cpp
-Cassette *funMusic = new Cassette("Alapalooza");
-CD *nightmareMusic = new CD("Disco Hits of the 70s");
+Cassette* funMusic       = new Cassette("Alapalooza");
+CD*       nightmareMusic = new CD("Disco Hits of the 70s");
 displayAndPlay(funMusic, 10);
 displayAndPlay(nightmareMusic, 0);
 ~~~
@@ -528,12 +520,11 @@ displayAndPlay(nightmareMusic, 0);
 这并没有什么值得惊讶的东西，但是当我们用灵巧指针替代 dumb 指针，会发生什么呢：
 
 ~~~cpp
-void displayAndPlay(const SmartPtr<MusicProduct>& pmp,
-                    int numTimes);
+void displayAndPlay(const SmartPtr<MusicProduct>& pmp, int numTimes);
 SmartPtr<Cassette> funMusic(new Cassette("Alapalooza"));
-SmartPtr<CD> nightmareMusic(new CD("Disco Hits of the 70s"));
-displayAndPlay(funMusic, 10);         // 错误!
-displayAndPlay(nightmareMusic, 0);    // 错误!
+SmartPtr<CD>       nightmareMusic(new CD("Disco Hits of the 70s"));
+displayAndPlay(funMusic, 10);       // 错误!
+displayAndPlay(nightmareMusic, 0);  // 错误!
 ~~~
 
 既然灵巧指针这么聪明，为什么不能编译这些代码呢？
@@ -545,19 +536,19 @@ displayAndPlay(nightmareMusic, 0);    // 错误!
 ~~~cpp
 class SmartPtr<Cassette> {
 public:
-  operator SmartPtr<MusicProduct>()
-  { return SmartPtr<MusicProduct>(pointee); }
+  operator SmartPtr<MusicProduct>() { return SmartPtr<MusicProduct>(pointee); }
   ...
+
 private:
-  Cassette *pointee;
+  Cassette* pointee;
 };
 class SmartPtr<CD> {
 public:
-  operator SmartPtr<MusicProduct>()
-  { return SmartPtr<MusicProduct>(pointee); }
+  operator SmartPtr<MusicProduct>() { return SmartPtr<MusicProduct>(pointee); }
   ...
+
 private:
-  CD *pointee;
+  CD* pointee;
 };
 ~~~
 
@@ -566,14 +557,14 @@ private:
 如果你能让编译器为你编写所有的类型转换函数，这会节省很多时间。感谢最近的语言扩展，让你能够做到，这个扩展能声明（非虚）成员函数模板（通常就叫成员模板（member template）），你能使用它来生成灵巧指针类型转换函数，如下：
 
 ~~~cpp
-template<class T>                    // 模板类，指向T的
-class SmartPtr {                     // 灵巧指针
+template <class T>  // 模板类，指向T的
+class SmartPtr {    // 灵巧指针
 public:
   SmartPtr(T* realPtr = 0);
   T* operator->() const;
   T& operator*() const;
-  template<class newType>             // 模板成员函数
-  operator SmartPtr<newType>()        // 为了实现隐式类型转换.
+  template <class newType>      // 模板成员函数
+  operator SmartPtr<newType>()  // 为了实现隐式类型转换.
   {
     return SmartPtr<newType>(pointee);
   }
@@ -586,12 +577,11 @@ public:
 举一个例子会有所帮助。让我们回到 CDs、cassettes、music 产品的继承层次上来。我们先前已经知道下面这段代码不能被编译，因为编译器不能把指向 CD 的灵巧指针转换为指向 music 产品的灵巧指针：
 
 ~~~cpp
-void displayAndPlay(const SmartPtr<MusicProduct>& pmp,
-                    int howMany);
+void displayAndPlay(const SmartPtr<MusicProduct>& pmp, int howMany);
 SmartPtr<Cassette> funMusic(new Cassette("Alapalooza"));
-SmartPtr<CD> nightmareMusic(new CD("Disco Hits of the 70s"));
-displayAndPlay(funMusic, 10);         // 以前是一个错误
-displayAndPlay(nightmareMusic, 0);    // 以前是一个错误
+SmartPtr<CD>       nightmareMusic(new CD("Disco Hits of the 70s"));
+displayAndPlay(funMusic, 10);       // 以前是一个错误
+displayAndPlay(nightmareMusic, 0);  // 以前是一个错误
 ~~~
 
 修改了灵巧指针类，包含了隐式类型转换操作符的成员函数模板以后，这个代码就可以成功运行了。拿如下调用举例，看看为什么能够成功运行：
@@ -603,8 +593,7 @@ displayAndPlay(funMusic, 10);
 funMusic 对象的类型是 `SmartPtr<Cassette>`。函数 displayAndPlay 期望的参数是 `SmartPtr<MusicProduct>` 地对象。编译器侦测到类型不匹配，于是寻找把 funMusic 转换成 `SmartPtr<MusicProduct>` 对象的方法。它在 `SmartPtr<MusicProduct>` 类里寻找带有 `SmartPtr<Cassette>` 类型参数的单参数构造函数（参见条款 [M5](./item-05.md)），但是没有找到。然后它们又寻找成员函数模板，以实例化产生这样的函数。它们在 `SmartPtr<Cassette>` 发现了模板，把 newType 绑定到 MusicProduct 上，生成了所需的函数。实例化函数，生成这样的代码：
 
 ~~~cpp
-SmartPtr<Cassette>::  operator SmartPtr<MusicProduct>()
-{
+SmartPtr<Cassette>::operator SmartPtr<MusicProduct>() {
   return SmartPtr<MusicProduct>(pointee);
 }
 ~~~
@@ -624,14 +613,14 @@ SmartPtr<Cassette>::  operator SmartPtr<MusicProduct>()
 现在考虑这段代码：
 
 ~~~cpp
-template<class T>                    // 同上, 包括作为类型
-class SmartPtr { ... };              // 转换操作符的成员模板
-void displayAndPlay(const SmartPtr<MusicProduct>& pmp,
-                    int howMany);
-void displayAndPlay(const SmartPtr<Cassette>& pc,
-                    int howMany);
+template <class T>  // 同上, 包括作为类型
+class SmartPtr {
+  ...
+};  // 转换操作符的成员模板
+void displayAndPlay(const SmartPtr<MusicProduct>& pmp, int howMany);
+void displayAndPlay(const SmartPtr<Cassette>& pc, int howMany);
 SmartPtr<CasSingle> dumbMusic(new CasSingle("Achy Breaky Heart"));
-displayAndPlay(dumbMusic, 1);        // 错误!
+displayAndPlay(dumbMusic, 1);  // 错误!
 ~~~
 
 在这个例子里，displayAndPlay 被重载，一个函数带有 `SmartPtr<Cassette>` 对象参数，其它函数的参数为 `SmartPtr<CasSingle>`，我们期望调用 `SmartPtr<Cassette>`，因为 CasSingle 是直接从 Cassette 上继承下来的，而间接继承自 MusicProduct。当然这是 dumb 指针时的工作方法。我们的灵巧指针不会这么灵巧，它们的转换操作符是成员函数，对 `C++` 编译器而言，所有类型转换操作符是同等地位的。因此 displayAndPlay 的调用具有二义性，因为从 `SmartPtr<CasSingle>` 到 `SmartPtr<Cassette>` 的类型转换并不比到 `SmartPtr<MusicProduct>` 的类型转换优先。
@@ -645,56 +634,56 @@ displayAndPlay(dumbMusic, 1);        // 错误!
 对于 dumb 指针来说，const 既可以针对指针所指向的东西，也可以针对于指针本身，或者兼有两者的含义（参见 Effective `C++` 条款 21）：
 
 ~~~cpp
-CD goodCD("Flood");
-const CD *p;                         // p 是一个non-const 指针
-                                     //指向 const CD 对象
-CD * const p = &goodCD;              // p 是一个const 指针
-                                     // 指向non-const CD 对象;
-                                     // 因为 p 是const, 它
-                                     // 必须被初始化
-const CD * const p = &goodCD;        // p 是一个const 指针
-                                     // 指向一个 const CD 对象
+CD        goodCD("Flood");
+const CD* p;                  // p 是一个non-const 指针
+                              //指向 const CD 对象
+CD* const p = &goodCD;        // p 是一个const 指针
+                              // 指向non-const CD 对象;
+                              // 因为 p 是const, 它
+                              // 必须被初始化
+const CD* const p = &goodCD;  // p 是一个const 指针
+                              // 指向一个 const CD 对象
 ~~~
 
 我们自然想要让灵巧指针具有同样的灵活性。不幸的是只能在一个地方放置 const，并只能对指针本身起作用，而不能针对于所指对象：
 
 ~~~cpp
-const SmartPtr<CD> p =                // p 是一个const 灵巧指针
-  &goodCD;                             // 指向 non-const CD 对象
+const SmartPtr<CD> p =  // p 是一个const 灵巧指针
+    &goodCD;            // 指向 non-const CD 对象
 ~~~
 
 好像有一个简单的补救方法，就是建立一个指向 cosnt CD 的灵巧指针：
 
 ~~~cpp
-SmartPtr<const CD> p =            // p 是一个 non-const 灵巧指针
-  &goodCD;                        // 指向const CD 对象
+SmartPtr<const CD> p =  // p 是一个 non-const 灵巧指针
+    &goodCD;            // 指向const CD 对象
 ~~~
 
 现在我们可以建立 const 和 non-const 对象和指针的四种不同组合：
 
 ~~~cpp
-SmartPtr<CD> p;                          // non-const 对象
-                                         // non-const 指针
-SmartPtr<const CD> p;                    // const 对象,
-                                         // non-const 指针
-const SmartPtr<CD> p = &goodCD;          // non-const 对象
-                                         // const指针
-const SmartPtr<const CD> p = &goodCD;    // const 对象
-                                         // const 指针
+SmartPtr<CD> p;                        // non-const 对象
+                                       // non-const 指针
+SmartPtr<const CD> p;                  // const 对象,
+                                       // non-const 指针
+const SmartPtr<CD> p = &goodCD;        // non-const 对象
+                                       // const指针
+const SmartPtr<const CD> p = &goodCD;  // const 对象
+                                       // const 指针
 ~~~
 
 但是美中不足的是，使用 dumb 指针我们能够用 non-const 指针初始化 const 指针，我们也能用指向 non-cosnt 对象的指针初始化指向 const 对象的指针；就像进行赋值一样。例如：
 
 ~~~cpp
-CD *pCD = new CD("Famous Movie Themes");
-const CD * pConstCD = pCD;               // 正确
+CD*       pCD      = new CD("Famous Movie Themes");
+const CD* pConstCD = pCD;  // 正确
 ~~~
 
 但是如果我们试图把这种方法用在灵巧指针上，情况会怎么样呢？
 
 ~~~cpp
-SmartPtr<CD> pCD = new CD("Famous Movie Themes");
-SmartPtr<const CD> pConstCD = pCD;       // 正确么?
+SmartPtr<CD>       pCD      = new CD("Famous Movie Themes");
+SmartPtr<const CD> pConstCD = pCD;  // 正确么?
 ~~~
 
 `SmartPtr<CD>` 与 `SmartPtr<const CD>` 是完全不同的类型。在编译器看来，它们是毫不相关的，所以没有理由相信它们是赋值兼容的。到目前为止这是一个老问题了，把它们变成赋值兼容的唯一方法是你必须提供函数，用来把 `SmartPtr<CD>` 类型的对象转换成 `SmartPtr<const CD>` 类型。如果你使用的编译器支持成员模板，就可以利用前面所说的技巧自动生成你需要的隐式类型转换操作。（我前面说过，只要对应的 dumb 指针能进行类型转换，灵巧指针也就能进行类型转换，我没有欺骗你们。带 const 的类型转换也没有问题。）如果你没有这样的编译器，你必须克服更大的困难。
@@ -710,20 +699,20 @@ SmartPtr<const CD> pConstCD = pCD;       // 正确么?
 </div>
 
 ~~~cpp
-template<class T>                    // 指向const对象的
-class SmartPtrToConst {              // 灵巧指针
-  ...                                // 灵巧指针通常的
-                                     // 成员函数
+template <class T>       // 指向const对象的
+class SmartPtrToConst {  // 灵巧指针
+  ...                    // 灵巧指针通常的
+                         // 成员函数
 protected:
   union {
-    const T* constPointee;           // 让 SmartPtrToConst 访问
-    T* pointee;                      // 让 SmartPtr 访问
+    const T* constPointee;  // 让 SmartPtrToConst 访问
+    T*       pointee;       // 让 SmartPtr 访问
   };
 };
-template<class T>                    // 指向non-const对象
-class SmartPtr:                      // 的灵巧指针
-  public SmartPtrToConst<T> {
-  ...                                // 没有数据成员
+template <class T>  // 指向non-const对象
+class SmartPtr :    // 的灵巧指针
+                  public SmartPtrToConst<T> {
+  ...  // 没有数据成员
 };
 ~~~
 
@@ -734,8 +723,8 @@ class SmartPtr:                      // 的灵巧指针
 利用这种新设计，我们能够获得所要的行为特性：
 
 ~~~cpp
-SmartPtr<CD> pCD = new CD("Famous Movie Themes");
-SmartPtrToConst<CD> pConstCD = pCD;     // 正确
+SmartPtr<CD>        pCD      = new CD("Famous Movie Themes");
+SmartPtrToConst<CD> pConstCD = pCD;  // 正确
 ~~~
 
 ## 评价

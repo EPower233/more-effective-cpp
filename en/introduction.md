@@ -38,8 +38,8 @@ void f(bool);
 
 int x, y;
 ...
-f( x < y );                      // calls f(int), but it
-                                 // should call f(bool)
+f(x < y);  // calls f(int), but it
+           // should call f(bool)
 ```
 
 The enum approximation may thus lead to code whose behavior changes when you submit it to a compiler that truly supports `bool`.
@@ -50,7 +50,7 @@ An alternative is to use a typedef for `bool` and constant objects for `true` an
 typedef int bool;
 
 const bool false = 0;
-const bool true = 1;
+const bool true  = 1;
 ```
 
 This is compatible with the traditional semantics of C and C++, and the behavior of programs using this approximation won’t change when they’re ported to `bool`-supporting compilers. The drawback is that you can’t differentiate between `bool` and `int` when overloading functions. Both approximations are reasonable. Choose the one that best fits your circumstances.
@@ -78,22 +78,18 @@ This notation is the reverse of the convention I employed in the first (but not 
 Inheritance gives rise to pointers and references with two different types, a <em>static type</em> and a <em>dynamic type</em>. The static type of a pointer or reference is its <em>declared</em> type. The dynamic type is determined by the type of object it actually <em>refers</em> to. Here are some examples based on the classes above:
 
 ```cpp
-GameObject *pgo =                // static type of pgo is
-  new SpaceShip;                 // GameObject*, dynamic
-                                 // type is SpaceShip*
+GameObject* pgo = new SpaceShip;  // static type of pgo is GameObject*,
+                                  // dynamic type is SpaceShip*
 
-Asteroid *pa = new Asteroid;     // static type of pa is
-                                 // Asteroid*. So is its
-                                 // dynamic type
+Asteroid* pa = new Asteroid;      // static type of pa is Asteroid*.
+                                  // So is its dynamic type
 
-pgo = pa;                        // static type of pgo is
-                                 // still (and always)
-                                 // GameObject*. Its
-                                 // dynamic type is now
-                                 // Asteroid*
-GameObject& rgo = *pa;           // static type of rgo is
-                                 // GameObject, dynamic
-                                 // type is Asteroid
+pgo = pa;                         // static type of pgo is still
+                                  // (and always) GameObject*.
+                                  // Its dynamic type is now Asteroid*
+
+GameObject& rgo = *pa;            // static type of rgo is GameObject,
+                                  // dynamic type is Asteroid
 ```
 
 These examples also demonstrate a naming convention I like. `pgo` is a pointer-to-`GameObject`; `pa` is a pointer-to-`Asteroid`; `rgo` is a reference-to-`GameObject`. I often concoct pointer and reference names in this fashion.
@@ -101,7 +97,9 @@ These examples also demonstrate a naming convention I like. `pgo` is a pointer-t
 Two of my favorite parameter names are `lhs` and `rhs`, abbreviations for “left-hand side” and “right-hand side,” respectively. To understand the rationale behind these names, consider a class for representing rational numbers:
 
 ```cpp
-class Rational { ... };
+class Rational {
+  ...
+};
 ```
 
 If I wanted a function to compare pairs of `Rational` objects, I’d declare it like this:
@@ -127,14 +125,16 @@ Other abbreviations I employ include <em>ctor</em> for “constructor,” <em>dt
 When you allocate memory and fail to free it, you have a memory leak. Memory leaks arise in both C and C++, but in C++, memory leaks leak more than just memory. That’s because C++ automatically calls constructors when objects are created, and constructors may themselves allocate resources. For example, consider this code:
 
 ```cpp
-class Widget { ... };             // some class — it doesn't
-                                  // matter what it is
+class Widget {
+  ...
+};  // some class — it doesn't
+    // matter what it is
 
-Widget *pw = new Widget;          // dynamically allocate a
-                                  // Widget object
+Widget* pw = new Widget;  // dynamically allocate a
+                          // Widget object
 
-...                               // assume pw is never
-                                  // deleted
+...  // assume pw is never
+     // deleted
 ```
 
 This code leaks memory, because the `Widget` pointed to by `pw` is never deleted. However, if the `Widget` constructor allocates additional resources that are to be released when the `Widget` is destroyed (such as file descriptors, semaphores, window handles, database locks, etc.), those resources are lost just as surely as the memory is. To emphasize that memory leaks in C++ often leak other resources, too, I usually speak of <em>resource leaks</em> in this book rather than memory leaks.

@@ -19,27 +19,25 @@ public:
 Because `EquipmentPiece` lacks a default constructor, its use may be problematic in three contexts. The first is the creation of arrays. There is, in general, no way to specify constructor arguments for objects in arrays, so it is not usually possible to create arrays of `EquipmentPiece` objects:
 
 ```cpp
-EquipmentPiece bestPieces[10];      // error! No way to call
-                                    // EquipmentPiece ctors
+EquipmentPiece bestPieces[10];  // error! No way to call
+                                // EquipmentPiece ctors
 
-EquipmentPiece *bestPieces =
-  new EquipmentPiece[10];           // error! same problem
+EquipmentPiece* bestPieces = new EquipmentPiece[10];  // error! same problem
 ```
 
 There are three ways to get around this restriction. A solution for non-heap arrays is to provide the necessary arguments at the point where the array is defined:
 
 ```cpp
-int ID1, ID2, ID3, ..., ID10;      // variables to hold
-                                   // equipment ID numbers
+int ID1, ID2, ID3, ..., ID10;  // variables to hold
+                               // equipment ID numbers
 ...
 
-EquipmentPiece bestPieces[] = {    // fine, ctor arguments
-  EquipmentPiece(ID1),             // are provided
-  EquipmentPiece(ID2),
-  EquipmentPiece(ID3),
-  ...,
-  EquipmentPiece(ID10)
-};
+EquipmentPiece bestPieces[] = {  // fine, ctor arguments
+    EquipmentPiece(ID1),         // are provided
+    EquipmentPiece(ID2),
+    EquipmentPiece(ID3),
+    ...,
+    EquipmentPiece(ID10)};
 ```
 
 Unfortunately, there is no way to extend this strategy to heap arrays.
@@ -47,19 +45,18 @@ Unfortunately, there is no way to extend this strategy to heap arrays.
 A more general approach is to use an array of <em>pointers</em> instead of an array of objects:
 
 ```cpp
-typedef EquipmentPiece* PEP;        // a PEP is a pointer to
-                                    // an EquipmentPiece
+typedef EquipmentPiece* PEP;  // a PEP is a pointer to
+                              // an EquipmentPiece
 
-PEP bestPieces[10];                 // fine, no ctors called
+PEP bestPieces[10];  // fine, no ctors called
 
-PEP *bestPieces = new PEP[10];      // also fine
+PEP* bestPieces = new PEP[10];  // also fine
 ```
 
 Each pointer in the array can then be made to point to a different `EquipmentPiece` object:
 
 ```cpp
-for (int i = 0; i < 10; ++i)
-  bestPieces[i] = new EquipmentPiece( ID Number );
+for (int i = 0; i < 10; ++i) bestPieces[i] = new EquipmentPiece(ID Number);
 ```
 
 There are two disadvantages to this approach. First, you have to remember to delete all the objects pointed to by the array. If you forget, you have a resource leak. Second, the total amount of memory you need increases, because you need the space for the pointers as well as the space for the `EquipmentPiece` objects.
@@ -70,18 +67,15 @@ You can avoid the space penalty if you allocate the raw memory for the array, th
 // allocate enough raw memory for an array of 10
 // EquipmentPiece objects; see Item 8 for details on
 // the operator new[] function
-void *rawMemory =
-  operator new[](10*sizeof(EquipmentPiece));
+void* rawMemory = operator new[](10 * sizeof(EquipmentPiece));
 
 // make bestPieces point to it so it can be treated as an
 // EquipmentPiece array
-EquipmentPiece *bestPieces =
-  static_cast<EquipmentPiece*>(rawMemory);
+EquipmentPiece* bestPieces = static_cast<EquipmentPiece*>(rawMemory);
 
 // construct the EquipmentPiece objects in the memory
 // using "placement new" (see Item 8)
-for (int i = 0; i < 10; ++i)
-  new (bestPieces+i) EquipmentPiece( ID Number );
+for (int i = 0; i < 10; ++i) new (bestPieces + i) EquipmentPiece(ID Number);
 ```
 
 Notice that you still have to provide a constructor argument for each `EquipmentPiece` object. This technique (as well as the array-of-pointers idea) allows you to create arrays of objects when a class lacks a default constructor; it doesn’t show you how to bypass required constructor arguments. There is no way to do that. If there were, it would defeat the purpose of constructors, which is to <em>guarantee</em> that objects are initialized.
@@ -91,8 +85,7 @@ The downside to using placement `new`, aside from the fact that most programmers
 ```cpp
 // destruct the objects in bestPieces in the inverse
 // order in which they were constructed
-for (int i = 9; i >= 0; --i)
-  bestPieces[i].~EquipmentPiece();
+for (int i = 9; i >= 0; --i) bestPieces[i].~EquipmentPiece();
 
 // deallocate the raw memory
 operator delete[](rawMemory);
@@ -101,9 +94,9 @@ operator delete[](rawMemory);
 If you forget this requirement and use the normal array-deletion syntax, your program will behave unpredictably. That’s because the result of deleting a pointer that didn’t come from the `new` operator is undefined:
 
 ```cpp
-delete [] bestPieces;           // undefined! bestPieces
-                                // didn't come from the new
-                                // operator
+delete[] bestPieces;  // undefined! bestPieces
+                      // didn't come from the new
+                      // operator
 ```
 
 For more information on the `new` operator, placement `new` and how they interact with constructors and destructors, see [Item 8](./item-08.md).
@@ -111,21 +104,20 @@ For more information on the `new` operator, placement `new` and how they interac
 The second problem with classes lacking default constructors is that they are ineligible for use with many template-based container classes. That’s because it’s a common requirement for such templates that the type used to instantiate the template provide a default constructor. This requirement almost always grows out of the fact that inside the template, an array of the template parameter type is being created. For example, a template for an `Array` class might look something like this:
 
 ```cpp
-template<class T>
+template <class T>
 class Array {
 public:
   Array(int size);
   ...
 
 private:
-  T *data;
+  T* data;
 };
 
-template<class T>
-Array<T>::Array(int size)
-{
-  data = new T[size];             // calls T::T() for each
-  ...                             // element of the array
+template <class T>
+Array<T>::Array(int size) {
+  data = new T[size];  // calls T::T() for each
+  ...                  // element of the array
 }
 ```
 
@@ -142,15 +134,15 @@ public:
   ...
 
 private:
-  static const int UNSPECIFIED;     // magic ID number value
-                                    // meaning no ID was
-};                                  // specified
+  static const int UNSPECIFIED;  // magic ID number value
+                                 // meaning no ID was
+};  // specified
 ```
 
 This allows `EquipmentPiece` objects to be created like this:
 
 ```cpp
-EquipmentPiece e;                 // now okay
+EquipmentPiece e;  // now okay
 ```
 
 Such a transformation almost always complicates the other member functions of the class, because there is no longer any guarantee that the fields of an `EquipmentPiece` object have been meaningfully initialized. Assuming it makes no sense to have an `EquipmentPiece` without an ID field, most member functions must check to see if the ID is present. If it’s not, they’ll have to figure out how to stumble on anyway. Often it’s not clear how to do that, and many implementations choose a solution that offers nothing but expediency: they throw an exception or they call a function that terminates the program. When that happens, it’s difficult to argue that the overall quality of the software has been improved by including a default constructor in a class where none was warranted.

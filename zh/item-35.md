@@ -49,10 +49,10 @@ typedef basic_string<char> string;
 这其实仍然隐藏了很多细节，因为 basic\_string 模板带三个参数；除了第一个外都有默认参数。要全面理解 string 类型，必须面对这个未经删节的 basic\_string：
 
 ~~~cpp
-template<class charT,
-         class traits = string_char_traits<charT>,
-         class Allocator = allocator>
-  class basic_string;
+template <class charT,
+          class traits    = string_char_traits<charT>,
+          class Allocator = allocator>
+class basic_string;
 ~~~
 
 使用 string 类型并不需要了解这个官方文章，因为类型定义使得它表现得如同不是模板类。无论你需要定制存入 string 的字符集，或调整这些字符的行为，或控制分配给 string 的内存，这个 basic\_string 模板都能让你完成这些事。
@@ -72,8 +72,7 @@ STL 很可能影响很多－－恐怕是绝大多数－－`C++` 运行库的结�
 我们可以利用这条规则来实现在数组中查找一个特定值的函数。对一个整型数组，函数可能是这样的：
 
 ~~~cpp
-int * find(int *begin, int *end, int value)
-{
+int* find(int* begin, int* end, int value) {
   while (begin != end && *begin != value) ++begin;
   return begin;
 }
@@ -90,36 +89,34 @@ int * find(int *begin, int *end, int value)
 ~~~cpp
 int values[50];
 ...
-int *firstFive = find(values,        // search the range
-                      values+50,     // values[0] - values[49]
-                      5);            // for the value 5
-if (firstFive != values+50) {        // did the search succeed?
-  ...                                // yes
-}
-else {
-  ...                                // no, the search failed
+int* firstFive = find(values,       // search the range
+                      values + 50,  // values[0] - values[49]
+                      5);           // for the value 5
+if (firstFive != values + 50) {     // did the search succeed?
+  ...                               // yes
+} else {
+  ...  // no, the search failed
 }
 ~~~
 
 你也可以只搜索数组的一部分：
 
 ~~~cpp
-int *firstFive = find(values,        // search the range
-                      values+10,     // values[0] - values[9]
-                      5);            // for the value 5
-int age = 36;
+int* firstFive = find(values,       // search the range
+                      values + 10,  // values[0] - values[9]
+                      5);           // for the value 5
+int  age       = 36;
 ...
-int *firstValue = find(values+10,    // search the range
-                       values+20,    // values[10] - values[19]
+int* firstValue = find(values + 10,  // search the range
+                       values + 20,  // values[10] - values[19]
                        age);         // for the value in age
 ~~~
 
 `find()`函数内部并没有限制它只能对 int 型数组操作，所以它可以实际上是一个模板：
 
 ~~~cpp
-template<class T>
-T * find(T *begin, T *end, const T& value)
-{
+template <class T>
+T* find(T* begin, T* end, const T& value) {
   while (begin != end && *begin != value) ++begin;
   return begin;
 }
@@ -134,9 +131,8 @@ T * find(T *begin, T *end, const T& value)
 有了作为类指针对象的选择子的概念，我们可以用选择子代替 `find()`中的指针。改写后的 `find()`类似于：
 
 ~~~cpp
-template<class Iterator, class T>
-Iterator find(Iterator begin, Iterator end, const T& value)
-{
+template <class Iterator, class T>
+Iterator find(Iterator begin, Iterator end, const T& value) {
   while (begin != end && *begin != value) ++begin;
   return begin;
 }
@@ -147,13 +143,11 @@ Iterator find(Iterator begin, Iterator end, const T& value)
 STL 中的包容器有 bitset、vector、list、deque、queue、priority-queue、stack、set 和 map，你可以在其中任一类型上使用 `find()`，例如：
 
 ~~~cpp
-list<char> charList;                  // create STL list object
-                                      // for holding chars
+list<char> charList;  // create STL list object
+                      // for holding chars
 ...
 // find the first occurrence of 'x' in charList
-list<char>::iterator it = find(charList.begin(),
-                               charList.end(),
-                               'x');
+list<char>::iterator it = find(charList.begin(), charList.end(), 'x');
 ~~~
 
 “嗨！”，我听到你大叫，“这和前面使用数组的例子看起来一点都不象！”哈，但它是一样的；你只是必须知道 `find()`期望什么输入。
@@ -167,8 +161,8 @@ list<char>::iterator it = find(charList.begin(),
 ~~~cpp
 int values[50];
 ...
-int *firstFive =   find(values, values+50, 5);     // fine, calls
-                                                   // STL find
+int* firstFive = find(values, values + 50, 5);  // fine, calls
+                                                // STL find
 ~~~
 
 STL 其实非常简单。它只是收集了遵从同样规则的类模板和函数模板。STL 的类提供如同 `begin()`和 `end()`这样的函数，这些函数返回类型定义在此类内的选择子对象。STL 的算法函数使用选择子对象操作这些类。STL 的选择子类似于指针。这就是 STL 的全部。它没有庞大的继承层次，也没有虚函数。只是影响类模板和函数模板，及它们所遵守的规则。

@@ -19,13 +19,13 @@ void drawLine(int x1, int y1, int x2, int y2);
 and your code contains calls to `drawLine` in the usual fashion. Each such call is translated by your compilers into a call to the mangled name of that function, so when you write this,
 
 ```cpp
-drawLine(a, b, c, d);    // call to unmangled function name
+drawLine(a, b, c, d);  // call to unmangled function name
 ```
 
 your object files contain a function call that corresponds to this:
 
 ```cpp
-xyzzy(a, b, c, d);       // call to mangled function mame
+xyzzy(a, b, c, d);  // call to mangled function mame
 ```
 
 But if `drawLine` is a C function, the object file (or archive or dynamically linked library, etc.) that contains the compiled version of `drawLine` contains a function called `drawLine`; no name mangling has taken place. When you try to link the object files comprising your program together, you’ll get an error, because the linker is looking for a function called `xyzzy`, and there is no such function.
@@ -37,8 +37,7 @@ To suppress name mangling, use C++’s `extern` `"C"` directive:
 ```cpp
 // declare a function called drawLine; don't mangle
 // its name
-extern "C"
-void drawLine(int x1, int y1, int x2, int y2);
+extern "C" void drawLine(int x1, int y1, int x2, int y2);
 ```
 
 Don’t be drawn into the trap of assuming that where there’s an `extern "C"`, there must be an `extern` `"Pascal"` and an `extern` `"FORTRAN"` as well. There’s not, at least not in the standard. The best way to view `extern "C"` is not as an assertion that the associated function is written in C, but as a statement that the function should be called as if it <em>were</em> written in C. (Technically, `extern` `"C"` means the function has C linkage, but what that means is far from clear. One thing it always means, however, is that name mangling is suppressed.)
@@ -61,14 +60,13 @@ extern "C" void simulate(int iterations);
 Often you’ll have a slew of functions whose names you don’t want mangled, and it would be a pain to precede each with `extern` `"C"`. Fortunately, you don’t have to. `extern` `"C"` can also be made to apply to a whole set of functions. Just enclose them all in curly braces:
 
 ```cpp
-extern "C" {                 // disable name mangling for
-                             // all the following functions
+extern "C" {  // disable name mangling for
+              // all the following functions
 
-  void drawLine(int x1, int y1, int x2, int y2);
-  void twiddleBits(unsigned char bits);
-  void simulate(int iterations);
-  ...
-
+void drawLine(int x1, int y1, int x2, int y2);
+void twiddleBits(unsigned char bits);
+void simulate(int iterations);
+...
 }
 ```
 
@@ -81,13 +79,12 @@ extern "C" {
 
 #endif
 
-  void drawLine(int x1, int y1, int x2, int y2);
-  void twiddleBits(unsigned char bits);
-  void simulate(int iterations);
-  ...
+void drawLine(int x1, int y1, int x2, int y2);
+void twiddleBits(unsigned char bits);
+void simulate(int iterations);
+...
 
 #ifdef __cplusplus
-
 }
 
 #endif
@@ -119,10 +116,10 @@ Now don’t take this too literally. The functions `performStaticInitialization`
 Sometimes it would seem to make more sense to write `main` in C — say if most of a program is in C and C++ is just a support library. Nevertheless, there’s a good chance the C++ library contains static objects (if it doesn’t now, it probably will in the future — see [Item 32](./item-32.md)), so it’s still a good idea to write `main` in C++ if you possibly can. That doesn’t mean you need to rewrite your C code, however. Just rename the `main` you wrote in C to be `realMain`, then have the C++ version of `main` call `realMain`:
 
 ```cpp
-extern "C"                                // implement this
-int realMain(int argc, char *argv[]);     // function in C
+extern "C"                                 // implement this
+    int realMain(int argc, char* argv[]);  // function in C
 
-int main(int argc, char *argv[])          // write this in C++
+int main(int argc, char* argv[])  // write this in C++
 {
   return realMain(argc, argv);
 }
@@ -139,8 +136,8 @@ That brings us to dynamic memory allocation. The general rule is simple: the C++
 Sometimes this is easier said than done. Consider the humble (but handy) `strdup` function, which, though standard in neither C nor C++, is nevertheless widely available:
 
 ```cpp
-char * strdup(const char *ps);   // return a copy of the
-                                 // string pointed to by ps
+char* strdup(const char* ps);  // return a copy of the
+                               // string pointed to by ps
 ```
 
 If a memory leak is to be avoided, the memory allocated inside `strdup` must be deallocated by `strdup`’s caller. But how is the memory to be deallocated? By using `delete`? By calling `free`? If the `strdup` you’re calling is from a C library, it’s the latter. If it was written for a C++ library, it’s probably the former. What you need to do after calling `strdup`, then, varies not only from system to system, but also from compiler to compiler. To reduce such portability headaches, try to avoid calling functions that are neither in the standard library (see [Item 35](./item-35.md)) nor available in a stable form on most computing platforms.

@@ -15,13 +15,15 @@ Perhaps you’re wondering exactly what I’m talking about. Perhaps an example 
 Consider this code:
 
 ```cpp
-class String { ... };            // a string class (the standard
-                                 // string type may be implemented
-                                 // as described below, but it
-                                 // doesn't have to be)
+class String {
+  ...
+};  // a string class (the standard
+    // string type may be implemented
+    // as described below, but it
+    // doesn't have to be)
 String s1 = "Hello";
 
-String s2 = s1;                  // call String copy ctor
+String s2 = s1;  // call String copy ctor
 ```
 
 A common implementation for the `String` copy constructor would result in `s1` and `s2` each having its own copy of `"Hello"` after `s2` is initialized with `s1`. Such a copy constructor would incur a relatively large expense, because it would have to make a copy of `s1`’s value to give to `s2`, and that would typically entail allocating heap memory via the `new` operator (see [Item 8](./item-08.md)) and calling `strcpy` to copy the data in `s1` into the memory allocated by `s2`. This is <em>eager evaluation</em>: making a copy of `s1` and putting it into `s2` just because the `String` copy constructor was <em>called</em>. At this point, however, there has been no real <em>need</em> for `s2` to have a copy of the value, because `s2` hasn’t been used yet.
@@ -29,9 +31,9 @@ A common implementation for the `String` copy constructor would result in `s1` a
 The lazy approach is a lot less work. Instead of giving `s2` a copy of `s1`’s value, we have `s2` <em>share</em> `s1`’s value. All we have to do is a little bookkeeping so we know who’s sharing what, and in return we save the cost of a call to `new` and the expense of copying anything. The fact that `s1` and `s2` are sharing a data structure is transparent to clients, and it certainly makes no difference in statements like the following, because they only read values, they don’t write them:
 
 ```cpp
-cout << s1;                      // read s1's value
+cout << s1;  // read s1's value
 
-cout << s1 + s2;                 // read s1's and s2's values
+cout << s1 + s2;  // read s1's and s2's values
 ```
 
 In fact, the only time the sharing of values makes a difference is when one or the other string is <em>modified</em>; then it’s important that only one string be changed, not both. In this statement,
@@ -51,12 +53,12 @@ The details on making this kind of value sharing work (including all the code) a
 Pursuing the example of reference-counting strings a bit further, we come upon a second way in which lazy evaluation can help us. Consider this code:
 
 ```cpp
-String s = "Homer's Iliad";    // Assume s is a
-                               // reference-counted string
+String s = "Homer's Iliad";  // Assume s is a
+                             // reference-counted string
 ...
 
-cout << s[3];                  // call operator[] to read s[3]
-s[3] = 'x';                    // call operator[] to write s[3]
+cout << s[3];  // call operator[] to read s[3]
+s[3] = 'x';    // call operator[] to write s[3]
 ```
 
 The first call to `operator[]` is to read part of a string, but the second call is to perform a write. We’d like to be able to distinguish the read call from the write, because reading a reference-counted string is cheap, but writing to such a string may require splitting off a new copy of the string’s value prior to the write.
@@ -68,42 +70,36 @@ This puts us in a difficult implementation position. To achieve what we want, we
 As a third example of lazy evaluation, imagine you’ve got a program that uses large objects containing many constituent fields. Such objects must persist across program runs, so they’re stored in a data-base. Each object has a unique object identifier that can be used to retrieve the object from the database:
 
 ```cpp
-class LargeObject {               // large persistent objects
+class LargeObject {  // large persistent objects
 public:
-  LargeObject(ObjectID id);       // restore object from disk
+  LargeObject(ObjectID id);  // restore object from disk
 
-  const string& field1() const;   // value of field 1
-  int field2() const;             // value of field 2
-  double field3() const;          // ...
+  const string& field1() const;  // value of field 1
+  int           field2() const;  // value of field 2
+  double        field3() const;  // ...
   const string& field4() const;
   const string& field5() const;
   ...
-
 };
 ```
 
 Now consider the cost of restoring a `LargeObject` from disk:
 
 ```cpp
-void restoreAndProcessObject(ObjectID id)
-{
-  LargeObject object(id);       // restore object
+void restoreAndProcessObject(ObjectID id) {
+  LargeObject object(id);  // restore object
 
   ...
-
 }
 ```
 
 Because `LargeObject` instances are big, getting all the data for such an object might be a costly database operation, especially if the data must be retrieved from a remote database and pushed across a network. In some cases, the cost of reading all that data would be unnecessary. For example, consider this kind of application:
 
 ```cpp
-void restoreAndProcessObject(ObjectID id)
-{
+void restoreAndProcessObject(ObjectID id) {
   LargeObject object(id);
 
-  if (object.field2() == 0) {
-    cout << "Object " << id << ": null field2.\n";
-  }
+  if (object.field2() == 0) { cout << "Object " << id << ": null field2.\n"; }
 }
 ```
 
@@ -185,12 +181,10 @@ This function employs a `const_cast` (see [Item 2](./item-02.md)) to cast away t
 
 ```cpp
 // Use of old-style cast to help emulate mutable
-const string& LargeObject::field1() const
-{
-  LargeObject * const fakeThis = (LargeObject* const)this;
+const string& LargeObject::field1() const {
+  LargeObject* const fakeThis = (LargeObject* const)this;
 
-  ...                               // as above
-
+  ...  // as above
 }
 ```
 
@@ -201,15 +195,17 @@ Look again at the pointers inside `LargeObject`. Let’s face it, it’s tedious
 A final example of lazy evaluation comes from numerical applications. Consider this code:
 
 ```cpp
-template<class T>
-class Matrix { ... };           // for homogeneous matrices
+template <class T>
+class Matrix {
+  ...
+};  // for homogeneous matrices
 
-Matrix<int> m1(1000, 1000);     // a 1000 by 1000 matrix
-Matrix<int> m2(1000, 1000);     // ditto
+Matrix<int> m1(1000, 1000);  // a 1000 by 1000 matrix
+Matrix<int> m2(1000, 1000);  // ditto
 
 ...
 
-Matrix<int> m3 = m1 + m2;       // add m1 and m2
+Matrix<int> m3 = m1 + m2;  // add m1 and m2
 ```
 
 The usual implementation of `operator+` would use eager evaluation; in this case it would compute and return the sum of `m1` and `m2`. That’s a fair amount of computation (1,000,000 additions), and of course there’s the cost of allocating the memory to hold all those values, too.
@@ -221,7 +217,7 @@ Suppose that later in the program, before `m3` has been used, this code is execu
 ```cpp
 Matrix<int> m4(1000, 1000);
 
-...                               // give m4 some values
+...  // give m4 some values
 
 m3 = m4 * m1;
 ```
@@ -233,7 +229,7 @@ This example looks contrived, because no good programmer would write a program t
 Nevertheless, if that were the only time lazy evaluation paid off, it would hardly be worth the trouble. A more common scenario is that we need only <em>part</em> of a computation. For example, suppose we use `m3` as follows after initializing it to the sum of `m1` and `m2`:
 
 ```cpp
-cout << m3[4];                   // print the 4th row of m3
+cout << m3[4];  // print the 4th row of m3
 ```
 
 Clearly we can be completely lazy no longer — we’ve got to compute the values in the fourth row of `m3`. But let’s not be overly ambitious, either. There’s no reason we have to compute any <em>more</em> than the fourth row of `m3`; the remainder of `m3` can remain uncomputed until it’s actually needed. With luck, it never will be.
@@ -243,17 +239,17 @@ How likely are we to be lucky? Experience in the domain of matrix computations s
 To be fair, laziness sometimes fails to pay off. If `m3` is used in this way,
 
 ```cpp
-cout << m3;                      // print out all of m3
+cout << m3;  // print out all of m3
 ```
 
 the jig is up and we’ve got to compute a complete value for `m3`. Similarly, if one of the matrices on which `m3` is dependent is about to be modified, we have to take immediate action:
 
 ```cpp
-m3 = m1 + m2;                    // remember that m3 is the
-                                 // sum of m1 and m2
+m3 = m1 + m2;  // remember that m3 is the
+               // sum of m1 and m2
 
-m1 = m4;                         // now m3 is the sum of m2
-                                 // and the OLD value of m1!
+m1 = m4;  // now m3 is the sum of m2
+          // and the OLD value of m1!
 ```
 
 Here we’ve got to do something to ensure that the assignment to `m1` doesn’t change `m3`. Inside the `Matrix<int>` assignment operator, we might compute `m3`’s value prior to changing `m1` or we might make a copy of the old value of `m1` and make `m3` dependent on that, but we have to do <em>something</em> to guarantee that `m3` has the value it’s supposed to have after `m1` has been the target of an assignment. Other functions that might modify a matrix must be handled in a similar fashion.

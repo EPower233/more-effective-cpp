@@ -5,7 +5,7 @@ It occasionally seems as if people went out of their way to make C++ terminology
 When you write code like this,
 
 ```cpp
-string *ps = new string("Memory Management");
+string* ps = new string("Memory Management");
 ```
 
 the `new` you are using is the `new` operator. This operator is built into the language and, like `sizeof`, you can’t change its meaning: it always does the same thing. What it does is twofold. First, it allocates enough memory to hold an object of the type requested. In the example above, it allocates enough memory to hold a `string` object. Second, it calls a constructor to initialize an object in the memory that was allocated. The `new` operator always does those two things; you can’t change its behavior in any way.
@@ -15,7 +15,7 @@ What you can change is <em>how</em> the memory for an object is allocated. The `
 The `operator` `new` function is usually declared like this:
 
 ```cpp
-void * operator new(size_t size);
+void* operator new(size_t size);
 ```
 
 The return type is `void*`, because this function returns a pointer to raw, uninitialized memory. (If you like, you can write a version of `operator` `new` that initializes the memory to some value before returning a pointer to it, but this is not commonly done.) The `size_t` parameter specifies how much memory to allocate. You can overload `operator new` by adding additional parameters, but the first parameter must always be of type `size_t`.
@@ -23,7 +23,7 @@ The return type is `void*`, because this function returns a pointer to raw, unin
 You’ll probably never want to call `operator` `new` directly, but on the off chance you do, you’ll call it just like any other function:
 
 ```cpp
-void *rawMemory = operator new(sizeof(string));
+void* rawMemory = operator new(sizeof(string));
 ```
 
 Here `operator` `new` will return a pointer to a chunk of memory large enough to hold a `string` object.
@@ -31,22 +31,22 @@ Here `operator` `new` will return a pointer to a chunk of memory large enough to
 Like `malloc`, `operator` `new`’s only responsibility is to allocate memory. It knows nothing about constructors. All `operator` `new` understands is memory allocation. It is the job of the `new` operator to take the raw memory that `operator` `new` returns and transform it into an object. When your compilers see a statement like
 
 ```cpp
-string *ps = new string("Memory Management");
+string* ps = new string("Memory Management");
 ```
 
 they must generate code that more or less corresponds to this:
 
 ```cpp
-void *memory =                              // get raw memory
-  operator new(sizeof(string));             // for a string
-                                            // object
+void* memory =                 // get raw memory
+operator new(sizeof(string));  // for a string
+                               // object
 
-call string::string("Memory Management")    // initialize the
-on *memory;                                 // object in the
-                                            // memory
+call string::string("Memory Management")  // initialize the
+    on* memory;                           // object in the
+                                          // memory
 
-string *ps =                                // make ps point to
-  static_cast<string*>(memory);             // the new object
+string* ps =                       // make ps point to
+    static_cast<string*>(memory);  // the new object
 ```
 
 Notice that the second step above involves calling a constructor, something you, a mere programmer, are prohibited from doing. Your compilers are unconstrained by mortal limits, however, and they can do whatever they like. That’s why you must use the `new` operator if you want to conjure up a heap-based object: you can’t directly call the constructor necessary to initialize the object (including such crucial components as its vtbl — see [Item 24](./item-24.md)).
@@ -64,9 +64,7 @@ public:
   ...
 };
 
-Widget * constructWidgetInBuffer(void *buffer,
-                                        int widgetSize)
-{
+Widget* constructWidgetInBuffer(void* buffer, int widgetSize) {
   return new (buffer) Widget(widgetSize);
 }
 ```
@@ -82,8 +80,7 @@ new (buffer) Widget(widgetSize)
 This looks a little strange at first, but it’s just a use of the `new` operator in which an additional argument (`buffer`) is being specified for the implicit call that the `new` operator makes to `operator` `new`. The `operator new` thus called must, in addition to the mandatory `size_t` argument, accept a `void*` parameter that points to the memory the object being constructed is to occupy. That `operator` `new` <em>is</em> placement `new`, and it looks like this:
 
 ```cpp
-void * operator new(size_t, void *location)
-{
+void* operator new(size_t, void* location) {
   return location;
 }
 ```
@@ -97,9 +94,9 @@ If we step back from placement `new` for a moment, we’ll see that the relation
 To avoid resource leaks, every dynamic allocation must be matched by an equal and opposite deallocation. The function `operator` `delete` is to the built-in `delete` operator as `operator` `new` is to the `new` operator. When you say something like this,
 
 ```cpp
-string *ps;
+string* ps;
 ...
-delete ps;                         // use the delete operator
+delete ps;  // use the delete operator
 ```
 
 your compilers must generate code both to destruct the object `ps` points to and to deallocate the memory occupied by that object.
@@ -107,7 +104,7 @@ your compilers must generate code both to destruct the object `ps` points to and
 The memory deallocation is performed by the `operator` `delete` function, which is usually declared like this:
 
 ```cpp
-void operator delete(void *memoryToBeDeallocated);
+void operator delete(void* memoryToBeDeallocated);
 ```
 
 Hence,
@@ -119,23 +116,23 @@ delete ps;
 causes compilers to generate code that approximately corresponds to this:
 
 ```cpp
-ps->~string();                   // call the object's dtor
+ps->~string();  // call the object's dtor
 
-operator delete(ps);             // deallocate the memory
-                                 // the object occupied
+operator delete(ps);  // deallocate the memory
+                      // the object occupied
 ```
 
 One implication of this is that if you want to deal only with raw, uninitialized memory, you should bypass the `new` and `delete` operators entirely. Instead, you should call `operator` `new` to get the memory and `operator` `delete` to return it to the system:
 
 ```cpp
-void *buffer =                     // allocate enough
-  operator new(50*sizeof(char));   // memory to hold 50
-                                   // chars; call no ctors
+void* buffer =                    // allocate enough
+operator new(50 * sizeof(char));  // memory to hold 50
+                                  // chars; call no ctors
 
 ...
 
-operator delete(buffer);           // deallocate the memory;
-                                   // call no dtors
+operator delete(buffer);  // deallocate the memory;
+                          // call no dtors
 ```
 
 This is the C++ equivalent of calling `malloc` and `free`.
@@ -145,26 +142,26 @@ If you use placement `new` to create an object in some memory, you should avoid 
 ```cpp
 // functions for allocating and deallocating memory in
 // shared memory
-void * mallocShared(size_t size);
-void freeShared(void *memory);
+void* mallocShared(size_t size);
+void  freeShared(void* memory);
 
-void *sharedMemory = mallocShared(sizeof(Widget));
+void* sharedMemory = mallocShared(sizeof(Widget));
 
-Widget *pw =                                     // as above,
-  constructWidgetInBuffer( sharedMemory, 10);    // placement
-                                                 // new is used
+Widget* pw =                                    // as above,
+    constructWidgetInBuffer(sharedMemory, 10);  // placement
+                                                // new is used
 
 ...
 
-delete pw;                                       // undefined! sharedMemory came from
-                                                 // mallocShared, not operator new
+delete pw;  // undefined! sharedMemory came from
+            // mallocShared, not operator new
 
-pw->~Widget();                                   // fine, destructs the Widget pointed to
-                                                 // by pw, but doesn't deallocate the
-                                                 // memory containing the Widget
+pw->~Widget();  // fine, destructs the Widget pointed to
+                // by pw, but doesn't deallocate the
+                // memory containing the Widget
 
-freeShared(pw);                                  // fine, deallocates the memory pointed
-                                                 // to by pw, but calls no destructor
+freeShared(pw);  // fine, deallocates the memory pointed
+                 // to by pw, but calls no destructor
 ```
 
 As this example demonstrates, if the raw memory passed to placement `new` was itself dynamically allocated (through some unconventional means), you must still deallocate that memory if you wish to avoid a memory leak.
@@ -174,8 +171,8 @@ As this example demonstrates, if the raw memory passed to placement `new` was it
 So far so good, but there’s farther to go. Everything we’ve examined so far concerns itself with only one object at a time. What about array allocation? What happens here?
 
 ```cpp
-string *ps = new string[10];   // allocate an array of
-                               // objects
+string* ps = new string[10];  // allocate an array of
+                              // objects
 ```
 
 The `new` being used is still the `new` operator, but because an array is being created, the `new` operator behaves slightly differently from the case of single-object creation. For one thing, memory is no longer allocated by `operator` `new`. Instead, it’s allocated by the array-allocation equivalent, a function called `operator` `new[]` (often referred to as “array `new`.”) Like `operator` `new`, `operator` `new[]` can be overloaded. This allows you to seize control of memory allocation for arrays in the same way you can control memory allocation for single objects.
@@ -185,19 +182,19 @@ The `new` being used is still the `new` operator, but because an array is being 
 The second way in which the `new` operator behaves differently for arrays than for objects is in the number of constructor calls it makes. For arrays, a constructor must be called for <em>each object</em> in the array:
 
 ```cpp
-string *ps =              // call operator new[] to allocate
-  new string[10];         // memory for 10 string objects,
-                          // then call the default string
-                          // ctor for each array element
+string* ps =         // call operator new[] to allocate
+    new string[10];  // memory for 10 string objects,
+                     // then call the default string
+                     // ctor for each array element
 ```
 
 Similarly, when the `delete` operator is used on an array, it calls a destructor for each array element and then calls `operator` `delete[]` to deallocate the memory:
 
 ```cpp
-delete [] ps;             // call the string dtor for each
-                          // array element, then call
-                          // operator delete[] to
-                          // deallocate the array's memory
+delete[] ps;  // call the string dtor for each
+              // array element, then call
+              // operator delete[] to
+              // deallocate the array's memory
 ```
 
 Just as you can replace or overload `operator` `delete`, you can replace or overload `operator` `delete[]`. There are some restrictions on how they can be overloaded, however; consult a good C++ text for details. (For ideas on good C++ texts, see the recommendations beginning on page 285B.)

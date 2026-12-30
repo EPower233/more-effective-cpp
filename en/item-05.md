@@ -7,20 +7,18 @@ You can’t do anything about such conversions, because they’re hardcoded into
 Two kinds of functions allow compilers to perform such conversions: <em>single-argument constructors</em> and <em>implicit type conversion operators</em>. A single-argument constructor is a constructor that may be called with only one argument. Such a constructor may declare a single parameter or it may declare multiple parameters, with each parameter after the first having a default value. Here are two examples:
 
 ```cpp
-class Name {                         // for names of things
+class Name {  // for names of things
 public:
-  Name(const string& s);             // converts string to
-                                     // Name
+  Name(const string& s);  // converts string to
+                          // Name
   ...
-
 };
 
-class Rational {                     // for rational numbers
+class Rational {  // for rational numbers
 public:
-  Rational(int numerator = 0,        // converts int to
-             int denominator = 1);   // Rational
+  Rational(int numerator   = 0,   // converts int to
+           int denominator = 1);  // Rational
   ...
-
 };
 ```
 
@@ -30,17 +28,17 @@ An implicit type conversion operator is simply a member function with a strange-
 class Rational {
 public:
   ...
-  operator double() const;        // converts Rational to
-};                                // double
+  operator double() const;  // converts Rational to
+};  // double
 ```
 
 This function would be automatically invoked in contexts like this:
 
 ```cpp
-Rational r(1, 2);               // r has the value 1/2
+Rational r(1, 2);  // r has the value 1/2
 
-double d = 0.5 * r;             // converts r to a double,
-                                // then does multiplication
+double d = 0.5 * r;  // converts r to a double,
+                     // then does multiplication
 ```
 
 Perhaps all this is review. That’s fine, because what I really want to explain is why you usually don’t want to provide type conversion functions of <em>any</em> ilk.
@@ -52,7 +50,7 @@ Let us deal first with implicit type conversion operators, as they are the easie
 ```cpp
 Rational r(1, 2);
 
-cout << r;                       // should print "1/2"
+cout << r;  // should print "1/2"
 ```
 
 Further suppose you forgot to write an `operator<<` for `Rational` objects. You would probably expect that the attempt to print `r` would fail, because there is no appropriate `operator<<` to call. You would be mistaken. Your compilers, faced with a call to a function called `operator<<` that takes a `Rational`, would find that no such function existed, but they would then try to find an acceptable sequence of implicit type conversions they could apply to make the call succeed. The rules defining which sequences of conversions are acceptable are complicated, but in this case your compilers would discover they could make the call succeed by implicitly converting `r` to a `double` by calling `Rational`::`operator` `double`. The result of the code above would be to print `r` as a floating point number, not as a rational number. This is hardly a disaster, but it demonstrates the disadvantage of implicit type conversion operators: their presence can lead to the <em>wrong function</em> being called (i.e., one other than the one intended).
@@ -63,8 +61,8 @@ The solution is to replace the operators with equivalent functions that don’t 
 class Rational {
 public:
   ...
-  double asDouble() const;        // converts Rational
-};                                // to double
+  double asDouble() const;  // converts Rational
+};  // to double
 ```
 
 Such a member function must be called explicitly:
@@ -72,10 +70,10 @@ Such a member function must be called explicitly:
 ```cpp
 Rational r(1, 2);
 
-cout << r;                       // error! No operator<<
-                                 // for Rationals
-cout << r.asDouble();            // fine, prints r as a
-                                 // double
+cout << r;             // error! No operator<<
+                       // for Rationals
+cout << r.asDouble();  // fine, prints r as a
+                       // double
 ```
 
 In most cases, the inconvenience of having to call conversion functions explicitly is more than compensated for by the fact that unintended functions can no longer be silently invoked. In general, the more experience C++ programmers have, the more likely they are to eschew type conversion operators. The members of the committee working on the standard C++ library (see [Item 35](./item-35.md)), for example, are among the most experienced in the business, and perhaps that’s why the `string` type they added to the library contains no implicit conversion from a `string` object to a C-style `char*`. Instead, there’s an explicit member function, `c_str`, that performs that conversion. Coincidence? I think not.
@@ -85,7 +83,7 @@ Implicit conversions via single-argument constructors are more difficult to elim
 As an example, consider a class template for array objects. These arrays allow clients to specify upper and lower index bounds:
 
 ```cpp
-template<class T>
+template <class T>
 class Array {
 public:
   Array(int lowBound, int highBound);
@@ -94,7 +92,6 @@ public:
   T& operator[](int index);
 
   ...
-
 };
 ```
 
@@ -124,7 +121,7 @@ We intended to compare each element of `a` to the corresponding element in `b`, 
 
 ```cpp
 for (int i = 0; i < 10; ++i)
-  if (a == static_cast< Array<int> >(b[i])) ...
+  if (a == static_cast<Array<int> >(b[i])) ...
 ```
 
 Each iteration through the loop thus compares the contents of `a` with the contents of a temporary array of size `b[i]` (whose contents are presumably undefined). Not only is this unlikely to behave in a satisfactory manner, it is also tremendously inefficient, because each time through the loop we both create and destroy a temporary `Array<int>` object (see [Item 19](./item-19.md)).
@@ -134,36 +131,37 @@ The drawbacks to implicit type conversion operators can be avoided by simply fai
 The easy way is to avail yourself of one of the newest C++ features, the `explicit` keyword. This feature was introduced specifically to address the problem of implicit type conversion, and its use is about as straightforward as can be. Constructors can be declared `explicit`, and if they are, compilers are prohibited from invoking them for purposes of implicit type conversion. Explicit conversions are still legal, however:
 
 ```cpp
-template<class T>
+template <class T>
 class Array {
 public:
   ...
-  explicit Array(int size);     // note use of "explicit"
+  explicit Array(int size);  // note use of "explicit"
   ...
 };
 
-Array<int> a(10);               // okay, explicit ctors can
-                                // be used as usual for
-                                // object construction
+Array<int> a(10);  // okay, explicit ctors can
+                   // be used as usual for
+                   // object construction
 
-Array<int> b(10);               // also okay
+Array<int> b(10);  // also okay
 
-if (a == b[i]) ...              // error! no way to
-                                // implicitly convert
-                                // int to Array<int>
+if (a == b[i])
+...  // error! no way to
+     // implicitly convert
+     // int to Array<int>
 
-if (a == Array<int>(b[i])) ...  // okay, the conversion
-                                // from int to Array<int> is
-                                // explicit (but the logic of
-                                // the code is suspect)
+    if (a == Array<int>(b[i]))...  // okay, the conversion
+                                   // from int to Array<int> is
+                                   // explicit (but the logic of
+                                   // the code is suspect)
 
-if (a == static_cast< Array<int> >(b[i])) ...
-                                // equally okay, equally
-                                // suspect
+    if (a == static_cast<Array<int> >(b[i]))...
+    // equally okay, equally
+    // suspect
 
-if (a == (Array<int>)b[i]) ...  // C-style casts are also
-                                // okay, but the logic of
-                                // the code is still suspect
+    if (a == (Array<int>)b[i])...  // C-style casts are also
+                                   // okay, but the logic of
+                                   // the code is still suspect
 ```
 
 In the example using `static_cast` (see [Item 2](./item-02.md)), the space separating the two “`>`” characters is no accident. If the statement were written like this,
@@ -181,13 +179,12 @@ I mentioned earlier that there are complicated rules governing which sequences o
 Consider the `Array` template again. You need a way to allow an integer specifying the size of the array to be used as a constructor argument, but you must at the same time prevent the implicit conversion of an integer into a temporary `Array` object. You accomplish this by first creating a new class, `ArraySize`. Objects of this type have only one purpose: they represent the size of an array that’s about to be created. You then modify `Array`’s single-argument constructor to take an `ArraySize` object instead of an `int`. The code looks like this:
 
 ```cpp
-template<class T>
+template <class T>
 class Array {
 public:
-
-  class ArraySize {              // this class is new
+  class ArraySize {  // this class is new
   public:
-    ArraySize(int numElements): theSize(numElements) {}
+    ArraySize(int numElements) : theSize(numElements) {}
     int size() const { return theSize; }
 
   private:
@@ -195,10 +192,9 @@ public:
   };
 
   Array(int lowBound, int highBound);
-  Array(ArraySize size);         // note new declaration
+  Array(ArraySize size);  // note new declaration
 
   ...
-
 };
 ```
 
@@ -215,8 +211,7 @@ Your compilers are asked to call a constructor in the `Array<int>` class that ta
 The fact that you can still construct `Array` objects with an `int` argument is reassuring, but it does you little good unless the type conversions you want to avoid are prevented. They are. Consider this code again:
 
 ```cpp
-bool operator==( const Array<int>& lhs,
-                    const Array<int>& rhs);
+bool operator==(const Array<int>& lhs, const Array<int>& rhs);
 
 Array<int> a(10);
 Array<int> b(10);
@@ -224,8 +219,9 @@ Array<int> b(10);
 ...
 
 for (int i = 0; i < 10; ++i)
-  if (a == b[i]) ...             // oops! "a" should be "a[i]";
-                                 // this is now an error
+  if (a == b[i])
+...  // oops! "a" should be "a[i]";
+     // this is now an error
 ```
 
 Compilers need an object of type `Array<int>` on the right-hand side of the “`==`” in order to call `operator==` for `Array<int>` objects, but there is no single-argument constructor taking an `int` argument. Furthermore, compilers cannot consider converting the `int` into a temporary `ArraySize` object and then creating the necessary `Array<int>` object from this temporary, because that would call for two user-defined conversions, one from `int` to `ArraySize` and one from `ArraySize` to `Array<int>`. Such a conversion sequence is <em>verboten</em>, so compilers must issue an error for the code attempting to perform the comparison.

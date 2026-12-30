@@ -5,25 +5,24 @@ On the face of it, it doesn’t make much sense to talk about “virtual constru
 It’s easy. Though virtual constructors may seem nonsensical, they are remarkably useful. (If you think nonsensical ideas are never useful, how do you explain the success of modern physics?) For example, suppose you write applications for working with newsletters, where a newsletter consists of components that are either textual or graphical. You might organize things this way:
 
 ```cpp
-class NLComponent {               // abstract base class for
-public:                           // newsletter components
+class NLComponent {  // abstract base class for
+public:              // newsletter components
+  ...                // contains at least one
+};  // pure virtual function
 
-  ...                             // contains at least one
-};                                // pure virtual function
-
-class TextBlock: public NLComponent {
+class TextBlock : public NLComponent {
 public:
-  ...                             // contains no pure virtual
-};                                // functions
+  ...  // contains no pure virtual
+};  // functions
 
-class Graphic: public NLComponent {
+class Graphic : public NLComponent {
 public:
-  ...                             // contains no pure virtual
-};                                // functions
+  ...  // contains no pure virtual
+};  // functions
 
-class NewsLetter {                // a newsletter object
-public:                           // consists of a list of
-  ...                             // NLComponent objects
+class NewsLetter {  // a newsletter object
+public:             // consists of a list of
+  ...               // NLComponent objects
 
 private:
   list<NLComponent*> components;
@@ -76,12 +75,11 @@ public:
 private:
   // read the data for the next NLComponent from str,
   // create the component and return a pointer to it
-  static NLComponent * readComponent(istream& str);
+  static NLComponent* readComponent(istream& str);
   ...
 };
 
-NewsLetter::NewsLetter(istream& str)
-{
+NewsLetter::NewsLetter(istream& str) {
   while (str) {
     // add the pointer returned by readComponent to the
     // end of the components list; "push_back" is a list
@@ -99,25 +97,26 @@ A particular kind of virtual constructor — the <em>virtual copy constructor</e
 class NLComponent {
 public:
   // declaration of virtual copy constructor
-  virtual NLComponent * clone() const = 0;
+  virtual NLComponent* clone() const = 0;
   ...
-
 };
 
-class TextBlock: public NLComponent {
+class TextBlock : public NLComponent {
 public:
-  virtual TextBlock * clone() const     // virtual copy
-  { return new TextBlock(*this); }      // constructor
+  virtual TextBlock* clone() const  // virtual copy
+  {
+    return new TextBlock(*this);
+  }  // constructor
   ...
-
 };
 
-class Graphic: public NLComponent {
+class Graphic : public NLComponent {
 public:
-  virtual Graphic * clone() const       // virtual copy
-  { return new Graphic(*this); }        // constructor
+  virtual Graphic* clone() const  // virtual copy
+  {
+    return new Graphic(*this);
+  }  // constructor
   ...
-
 };
 ```
 
@@ -137,17 +136,14 @@ private:
   list<NLComponent*> components;
 };
 
-NewsLetter::NewsLetter(const NewsLetter& rhs)
-{
+NewsLetter::NewsLetter(const NewsLetter& rhs) {
   // iterate over rhs's list, using each element's
   // virtual copy constructor to copy the element into
   // the components list for this object. For details on
   // how the following code works, see Item 35.
-  for (list<NLComponent*>::const_iterator it =
-          rhs.components.begin();
-        it != rhs.components.end();
-        ++it) {
-
+  for (list<NLComponent*>::const_iterator it = rhs.components.begin();
+       it != rhs.components.end();
+       ++it) {
     // "it" points to the current element of rhs.components,
     // so call that element's clone function to get a copy
     // of the element, and add that copy to the end of
@@ -173,30 +169,30 @@ public:
   ...
 };
 
-class TextBlock: public NLComponent {
+class TextBlock : public NLComponent {
 public:
   // virtual output operator (also unconventional)
   virtual ostream& operator<<(ostream& str) const;
 };
 
-class Graphic: public NLComponent {
+class Graphic : public NLComponent {
 public:
   // virtual output operator (still unconventional)
   virtual ostream& operator<<(ostream& str) const;
 };
 
 TextBlock t;
-Graphic g;
+Graphic   g;
 
 ...
 
-t << cout;                       // print t on cout via
-                                 // virtual operator<<; note
-                                 // unconventional syntax
+t << cout;  // print t on cout via
+            // virtual operator<<; note
+            // unconventional syntax
 
-g << cout;                       // print g on cout via
-                                 // virtual operator<<; note
-                                 // unconventional syntax
+g << cout;  // print g on cout via
+            // virtual operator<<; note
+            // unconventional syntax
 ```
 
 Clients must place the stream object on the <em>right-hand side</em> of the “`<<`” symbol, and that’s contrary to the convention for output operators. To get back to the normal syntax, we must move `operator<<` out of the `TextBlock` and `Graphic` classes, but if we do that, we can no longer declare it virtual.)
@@ -210,26 +206,21 @@ class NLComponent {
 public:
   virtual ostream& print(ostream& s) const = 0;
   ...
-
 };
 
-class TextBlock: public NLComponent {
+class TextBlock : public NLComponent {
 public:
   virtual ostream& print(ostream& s) const;
   ...
-
 };
 
-class Graphic: public NLComponent {
+class Graphic : public NLComponent {
 public:
   virtual ostream& print(ostream& s) const;
   ...
-
 };
 
-inline
-ostream& operator<<(ostream& s, const NLComponent& c)
-{
+inline ostream& operator<<(ostream& s, const NLComponent& c) {
   return c.print(s);
 }
 ```

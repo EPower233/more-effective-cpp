@@ -7,16 +7,16 @@ The second motivation for reference counting is simple common sense. If many obj
 Like most simple ideas, this one hovers above a sea of interesting details. God may or may not be in the details, but successful implementations of reference counting certainly are. Before delving into details, however, let us master basics. A good way to begin is by seeing how we might come to have many objects with the same value in the first place. Here’s one way:
 
 ```cpp
-class String {            // the standard string type may
-public:                   // employ the techniques in this
-                          // Item, but that is not required
+class String {  // the standard string type may
+public:         // employ the techniques in this
+                // Item, but that is not required
 
-  String(const char *value = "");
+  String(const char* value = "");
   String& operator=(const String& rhs);
   ...
 
 private:
-  char *data;
+  char* data;
 };
 
 String a, b, c, d, e;
@@ -27,11 +27,10 @@ a = b = c = d = e = "Hello";
 It should be apparent that objects `a` through `e` all have the same value, namely `"Hello"`. How that value is represented depends on how the `String` class is implemented, but a common implementation would have each `String` object carry its own copy of the value. For example, `String`’s assignment operator might be implemented like this:
 
 ```cpp
-String& String::operator=(const String& rhs)
-{
+String& String::operator=(const String& rhs) {
   if (this == &rhs) return *this;
 
-  delete [] data;
+  delete[] data;
   data = new char[strlen(rhs.data) + 1];
   strcpy(data, rhs.data);
 
@@ -78,14 +77,16 @@ Our basic design looks like this:
 ```cpp
 class String {
 public:
-  ...                             // the usual String member
-                                  // functions go here
+  ...  // the usual String member
+       // functions go here
 
 private:
-  struct StringValue { ... };     // holds a reference count
-                                  // and a string value
+  struct StringValue {
+    ...
+  };  // holds a reference count
+      // and a string value
 
-  StringValue *value;             // value of this String
+  StringValue* value;  // value of this String
 };
 ```
 
@@ -98,27 +99,22 @@ class String {
 private:
   struct StringValue {
     size_t refCount;
-    char *data;
+    char*  data;
 
-    StringValue(const char *initValue);
+    StringValue(const char* initValue);
     ~StringValue();
-
   };
 
   ...
-
 };
 
-String::StringValue::StringValue(const char *initValue)
-: refCount(1)
-{
+String::StringValue::StringValue(const char* initValue) : refCount(1) {
   data = new char[strlen(initValue) + 1];
   strcpy(data, initValue);
 }
 
-String::StringValue::~StringValue()
-{
-  delete [] data;
+String::StringValue::~StringValue() {
+  delete[] data;
 }
 ```
 
@@ -129,20 +125,17 @@ We’re now ready to walk our way through `String`’s member functions. We’ll
 ```cpp
 class String {
 public:
-  String(const char *initValue = "");
+  String(const char* initValue = "");
   String(const String& rhs);
 
   ...
-
 };
 ```
 
 The first constructor is implemented about as simply as possible. We use the passed-in `char*` string to create a new `StringValue` object, then we make the `String` object we’re constructing point to the newlyminted `StringValue`:
 
 ```cpp
-String::String(const char *initValue)
-: value(new StringValue(initValue))
-{}
+String::String(const char* initValue) : value(new StringValue(initValue)) {}
 ```
 
 For client code that looks like this,
@@ -179,9 +172,7 @@ It is possible to eliminate such duplication by having `String` (or `StringValue
 The `String` copy constructor is not only unfeared and unhated, it’s also efficient: the newly created `String` object shares the same `StringValue` object as the `String` object that’s being copied:
 
 ```cpp
-String::String(const String& rhs)
-: value(rhs.value)
-{
+String::String(const String& rhs) : value(rhs.value) {
   ++value->refCount;
 }
 ```
@@ -212,8 +203,7 @@ public:
   ...
 };
 
-String::~String()
-{
+String::~String() {
   if (--value->refCount == 0) delete value;
 }
 ```
@@ -229,32 +219,30 @@ class String {
 public:
   String& operator=(const String& rhs);
   ...
-
 };
 ```
 
 When a client writes code like this,
 
 ```cpp
-s1 = s2;                // s1 and s2 are both String objects
+s1 = s2;  // s1 and s2 are both String objects
 ```
 
 the result of the assignment should be that `s1` and `s2` both point to the same `StringValue` object. That object’s reference count should therefore be incremented during the assignment. Furthermore, the `StringValue` object that `s1` pointed to prior to the assignment should have its reference count decremented, because `s1` will no longer have that value. If `s1` was the only `String` with that value, the value should be destroyed. In C++, all that looks like this:
 
 ```cpp
-String& String::operator=(const String& rhs)
-{
-  if (value == rhs.value) {       // do nothing if the values
-    return *this;                 // are already the same; this
-  }                               // subsumes the usual test of
-                                  // this against &rhs
+String& String::operator=(const String& rhs) {
+  if (value == rhs.value) {  // do nothing if the values
+    return *this;            // are already the same; this
+  }  // subsumes the usual test of
+  // this against &rhs
 
-  if (--value->refCount == 0) {   // destroy *this's value if
-    delete value;                 // no one else is using it
+  if (--value->refCount == 0) {  // destroy *this's value if
+    delete value;                // no one else is using it
   }
 
-  value = rhs.value;              // have *this share rhs's
-  ++value->refCount;              // value
+  value = rhs.value;  // have *this share rhs's
+  ++value->refCount;  // value
 
   return *this;
 }
@@ -267,21 +255,18 @@ To round out our examination of reference-counted strings, consider an array-bra
 ```cpp
 class String {
 public:
-  const char&
-    operator[](int index) const;    // for const Strings
+  const char& operator[](int index) const;  // for const Strings
 
-  char& operator[](int index);      // for non-const Strings
+  char& operator[](int index);  // for non-const Strings
 
   ...
-
 };
 ```
 
 Implementation of the `const` version of this function is straightforward, because it’s a read-only operation; the value of the string can’t be affected:
 
 ```cpp
-const char& String::operator[](int index) const
-{
+const char& String::operator[](int index) const {
   return value->data[index];
 }
 ```
@@ -295,8 +280,8 @@ String s;
 
 ...
 
-cout << s[3];                    // this is a read
-s[5] = 'x';                      // this is a write
+cout << s[3];  // this is a read
+s[5] = 'x';    // this is a write
 ```
 
 We’d like to deal with reads and writes differently. A simple read can be dealt with in the same way as the `const` version of `operator[]` above, but a write must be implemented in quite a different fashion.
@@ -306,17 +291,16 @@ When we modify a `String`’s value, we have to be careful to avoid modifying th
 To implement the non-`const` `operator[]` safely, we must ensure that no other `String` object shares the `StringValue` to be modified by the presumed write. In short, we must ensure that the reference count for a `String`’s `StringValue` object is exactly one any time we return a reference to a character inside that `StringValue` object. Here’s how we do it:
 
 ```cpp
-char& String::operator[](int index)
-{
+char& String::operator[](int index) {
   // if we're sharing a value with other String objects,
   // break off a separate copy of the value for ourselves
   if (value->refCount > 1) {
-    --value->refCount;                 // decrement current value's
-                                       // refCount, because we won't
-                                       // be using that value any more
+    --value->refCount;  // decrement current value's
+                        // refCount, because we won't
+                        // be using that value any more
 
     value =                            // make a copy of the
-      new StringValue(value->data);    // value for ourselves
+        new StringValue(value->data);  // value for ourselves
   }
 
   // return a reference to a character inside our
@@ -334,7 +318,7 @@ This implementation of copy-on-write allows us to preserve both efficiency and c
 ```cpp
 String s1 = "Hello";
 
-char *p = &s1[1];
+char* p = &s1[1];
 ```
 
 Our data structure at this point looks like this:
@@ -362,7 +346,7 @@ The `String` copy constructor will make `s2` share `s1`’s `StringValue`, so th
 The implications of a statement such as the following, then, are not pleasant to contemplate:
 
 ```cpp
-*p = 'x';                        // modifies both s1 and s2!
+*p = 'x';  // modifies both s1 and s2!
 ```
 
 There is no way the `String` copy constructor can detect this problem, because it has no way to know that a pointer into `s1`’s `StringValue` object exists. And this problem isn’t limited to pointers: it would exist if someone had saved a <em>reference</em> to the result of a call to `String`’s non-`const` `operator[]`.
@@ -380,37 +364,33 @@ class String {
 private:
   struct StringValue {
     size_t refCount;
-    bool shareable;                       // add this
-    char *data;
+    bool   shareable;  // add this
+    char*  data;
 
-    StringValue(const char *initValue);
+    StringValue(const char* initValue);
     ~StringValue();
-
   };
 
-...
-
+  ...
 };
 
-String::StringValue::StringValue(const char *initValue)
-: refCount(1),
-    shareable(true)                       // add this
+String::StringValue::StringValue(const char* initValue)
+    : refCount(1),
+      shareable(true)  // add this
 {
   data = new char[strlen(initValue) + 1];
   strcpy(data, initValue);
 }
 
-String::StringValue::~StringValue()
-{
-  delete [] data;
+String::StringValue::~StringValue() {
+  delete[] data;
 }
 ```
 
 As you can see, not much needs to change; the two lines that require modification are flagged with comments. Of course, `String`’s member functions must be updated to take the `shareable` field into account. Here’s how the copy constructor would do that:
 
 ```cpp
-String::String(const String& rhs)
-{
+String::String(const String& rhs) {
   if (rhs.value->shareable) {
     value = rhs.value;
     ++value->refCount;
@@ -425,14 +405,13 @@ String::String(const String& rhs)
 All the other `String` member functions would have to check the `shareable` field in an analogous fashion. The non-`const` version of `operator[]` would be the only function to set the `shareable` flag to `false`:
 
 ```cpp
-char& String::operator[](int index)
-{
+char& String::operator[](int index) {
   if (value->refCount > 1) {
     --value->refCount;
     value = new StringValue(value->data);
   }
 
-  value->shareable = false;     // add this
+  value->shareable = false;  // add this
 
   return value->data[index];
 }
@@ -465,7 +444,7 @@ public:
 
 private:
   size_t refCount;
-  bool shareable;
+  bool   shareable;
 };
 ```
 
@@ -474,34 +453,39 @@ private:
 The code to implement `RCObject` is, if nothing else, brief:
 
 ```cpp
-RCObject::RCObject()
-: refCount(0), shareable(true) {}
+RCObject::RCObject() : refCount(0), shareable(true) {}
 
-RCObject::RCObject(const RCObject&)
-: refCount(0), shareable(true) {}
+RCObject::RCObject(const RCObject&) : refCount(0), shareable(true) {}
 
-RCObject& RCObject::operator=(const RCObject&)
-{ return *this; }
+RCObject& RCObject::operator=(const RCObject&) {
+  return *this;
+}
 
-RCObject::~RCObject() {}        // virtual dtors must always
-                                // be implemented, even if
-                                // they are pure virtual
-                                // and do nothing (see also
-                                // Item 33)
+RCObject::~RCObject() {}  // virtual dtors must always
+                          // be implemented, even if
+                          // they are pure virtual
+                          // and do nothing (see also
+                          // Item 33)
 
-void RCObject::addReference() { ++refCount; }
+void RCObject::addReference() {
+  ++refCount;
+}
 
-void RCObject::removeReference()
-{ if (--refCount == 0) delete this; }
+void RCObject::removeReference() {
+  if (--refCount == 0) delete this;
+}
 
-void RCObject::markUnshareable()
-{ shareable = false; }
+void RCObject::markUnshareable() {
+  shareable = false;
+}
 
-bool RCObject::isShareable() const
-{ return shareable; }
+bool RCObject::isShareable() const {
+  return shareable;
+}
 
-bool RCObject::isShared() const
-{ return refCount > 1; }
+bool RCObject::isShared() const {
+  return refCount > 1;
+}
 ```
 
 Curiously, we set `refCount` to 0 inside both constructors. This seems counterintuitive. Surely at least the creator of the new `RCObject` is referring to it! As it turns out, it simplifies things for the creators of `RCObject`s to set `refCount` to 1 themselves, so we oblige them here by not getting in their way. We’ll get a chance to see the resulting code simplification shortly.
@@ -513,8 +497,8 @@ The `RCObject` assignment operator looks downright subversive: it does <em>nothi
 Nevertheless, it is conceivable that some as-yet-unwritten class might someday inherit from `RCObject` and might wish to allow assignment of reference-counted values (see [Item 32](./item-32.md)). If so, `RCObject`’s assignment operator should do the right thing, and the right thing is to do nothing. To see why, imagine that we wished to allow assignments between `StringValue` objects. Given `StringValue` objects `sv1` and `sv2`, what should happen to `sv1`’s and `sv2`’s reference counts in an assignment?
 
 ```cpp
-sv1 = sv2;              // how are sv1's and sv2's reference
-                        // counts affected?
+sv1 = sv2;  // how are sv1's and sv2's reference
+            // counts affected?
 ```
 
 Before the assignment, some number of `String` objects are pointing to `sv1`. That number is unchanged by the assignment, because only `sv1`’s <em>value</em> changes. Similarly, some number of `String` objects are pointing to `sv2` prior to the assignment, and after the assignment, exactly the same `String` objects point to `sv2`. `sv2`’s reference count is also unchanged. When `RCObjects` are involved in an assignment, then, the number of objects pointing to those objects is unaffected, hence `RCObject`::`operator=` should change no reference counts. That’s exactly what the implementation above does. Counterintuitive? Perhaps, but it’s still correct.
@@ -526,27 +510,23 @@ To take advantage of our new reference-counting base class, we modify `StringVal
 ```cpp
 class String {
 private:
-  struct StringValue: public RCObject {
-    char *data;
+  struct StringValue : public RCObject {
+    char* data;
 
-    StringValue(const char *initValue);
+    StringValue(const char* initValue);
     ~StringValue();
-
   };
 
-...
-
+  ...
 };
 
-String::StringValue::StringValue(const char *initValue)
-{
+String::StringValue::StringValue(const char* initValue) {
   data = new char[strlen(initValue) + 1];
   strcpy(data, initValue);
 }
 
-String::StringValue::~StringValue()
-{
-  delete [] data;
+String::StringValue::~StringValue() {
+  delete[] data;
 }
 ```
 
@@ -565,12 +545,13 @@ Notice that each `String` object contains a pointer to the `StringValue` object 
 ```cpp
 class String {
 private:
-  struct StringValue: public RCObject { ... };
+  struct StringValue : public RCObject {
+    ...
+  };
 
-  StringValue *value;           // value of this String
+  StringValue* value;  // value of this String
 
   ...
-
 };
 ```
 
@@ -584,7 +565,7 @@ Here’s a template for objects that act as smart pointers to reference-counted 
 // template class for smart pointers-to-T objects. T must
 // support the RCObject interface, typically by inheriting
 // from RCObject
-template<class T>
+template <class T>
 class RCPtr {
 public:
   RCPtr(T* realPtr = 0);
@@ -593,15 +574,15 @@ public:
 
   RCPtr& operator=(const RCPtr& rhs);
 
-  T* operator->() const;        // see Item 28
-  T& operator*() const;         // see Item 28
+  T* operator->() const;  // see Item 28
+  T& operator*() const;   // see Item 28
 
 private:
-  T *pointee;                   // dumb pointer this
-                                // object is emulating
+  T* pointee;  // dumb pointer this
+               // object is emulating
 
-  void init();                  // common initialization
-};                              // code
+  void init();  // common initialization
+};  // code
 ```
 
 This template gives smart pointer objects control over what happens during their construction, assignment, and destruction. When such events occur, these objects can automatically perform the appropriate manipulations of the `refCount` field in the objects to which they point.
@@ -609,30 +590,27 @@ This template gives smart pointer objects control over what happens during their
 For example, when an `RCPtr` is created, the object it points to needs to have its reference count increased. There’s no need to burden application developers with the requirement to tend to this irksome detail manually, because `RCPtr` constructors can handle it themselves. The code in the two constructors is all but identical — only the member initialization lists differ — so rather than write it twice, we put it in a private member function called `init` and have both constructors call that:
 
 ```cpp
-template<class T>
-RCPtr<T>::RCPtr(T* realPtr): pointee(realPtr)
-{
+template <class T>
+RCPtr<T>::RCPtr(T* realPtr) : pointee(realPtr) {
   init();
 }
 
-template<class T>
-RCPtr<T>::RCPtr(const RCPtr& rhs): pointee(rhs.pointee)
-{
+template <class T>
+RCPtr<T>::RCPtr(const RCPtr& rhs) : pointee(rhs.pointee) {
   init();
 }
-template<class T>
-void RCPtr<T>::init()
-{
-  if (pointee == 0) {                        // if the dumb pointer is
-    return;                                  // null, so is the smart one
+template <class T>
+void RCPtr<T>::init() {
+  if (pointee == 0) {  // if the dumb pointer is
+    return;            // null, so is the smart one
   }
 
-  if (pointee->isShareable() == false) {     // if the value
-    pointee = new T(*pointee);               // isn't shareable,
-  }                                          // copy it
+  if (pointee->isShareable() == false) {  // if the value
+    pointee = new T(*pointee);            // isn't shareable,
+  }  // copy it
 
-  pointee->addReference();                   // note that there is now a
-}                                            // new reference to the value
+  pointee->addReference();  // note that there is now a
+}  // new reference to the value
 ```
 
 Moving common code into a separate function like `init` is exemplary software engineering, but its luster dims when, as in this case, the function doesn’t behave correctly.
@@ -650,20 +628,16 @@ The correct behavior of the `RCPtr<T>` template depends on `T` containing a copy
 ```cpp
 class String {
 private:
-
-  struct StringValue: public RCObject {
+  struct StringValue : public RCObject {
     StringValue(const StringValue& rhs);
 
     ...
-
   };
 
   ...
-
 };
 
-String::StringValue::StringValue(const StringValue& rhs)
-{
+String::StringValue::StringValue(const StringValue& rhs) {
   data = new char[strlen(rhs.data) + 1];
   strcpy(data, rhs.data);
 }
@@ -676,21 +650,24 @@ A final assumption in `RCPtr<T>` is that the type of the object pointed to is `T
 ```cpp
 class String {
 private:
-  struct StringValue: public RCObject { ... };
+  struct StringValue : public RCObject {
+    ...
+  };
 
-  struct SpecialStringValue: public StringValue { ... };
+  struct SpecialStringValue : public StringValue {
+    ...
+  };
 
   ...
-
 };
 ```
 
 we could end up with a `String` containing a `RCPtr<StringValue>` pointing to a `SpecialStringValue` object. In that case, we’d want this part of `init`,
 
 ```cpp
-pointee = new T(*pointee);      // T is StringValue, but
-                                // pointee really points to
-                                // a SpecialStringValue
+pointee = new T(*pointee);  // T is StringValue, but
+                            // pointee really points to
+                            // a SpecialStringValue
 ```
 
 to call `SpecialStringValue`’s copy constructor, not `StringValue`’s. We can arrange for this to happen by using a virtual copy constructor (see [Item 25](./item-25.md)). In the case of our `String` class, we don’t expect classes to derive from `StringValue`, so we’ll disregard this issue.
@@ -698,22 +675,21 @@ to call `SpecialStringValue`’s copy constructor, not `StringValue`’s. We can
 With `RCPtr`’s constructors out of the way, the rest of the class’s functions can be dispatched with considerably greater alacrity. Assignment of an `RCPtr` is straightforward, though the need to test whether the newly assigned value is shareable complicates matters slightly. Fortunately, such complications have already been handled by the `init` function that was created for `RCPtr`’s constructors. We take advantage of that fact by using it again here:
 
 ```cpp
-template<class T>
-RCPtr<T>& RCPtr<T>::operator=(const RCPtr& rhs)
-{
-  if (pointee != rhs.pointee) {       // skip assignments
-                                      // where the value
-                                      // doesn't change
+template <class T>
+RCPtr<T>& RCPtr<T>::operator=(const RCPtr& rhs) {
+  if (pointee != rhs.pointee) {  // skip assignments
+                                 // where the value
+                                 // doesn't change
 
-    T *oldPointee = pointee;          // save old pointee value
+    T* oldPointee = pointee;  // save old pointee value
 
-    pointee = rhs.pointee;            // point to new value
-    init();                           // if possible, share it
-                                      // else make own copy
+    pointee = rhs.pointee;  // point to new value
+    init();                 // if possible, share it
+                            // else make own copy
 
     if (oldPointee) {
       oldPointee->removeReference();  // remove reference to
-    }                                 // current value
+    }  // current value
   }
 
   return *this;
@@ -723,9 +699,8 @@ RCPtr<T>& RCPtr<T>::operator=(const RCPtr& rhs)
 The destructor is easier. When an `RCPtr` is destroyed, it simply removes its reference to the reference-counted object:
 
 ```cpp
-template<class T>
-RCPtr<T>::~RCPtr()
-{
+template <class T>
+RCPtr<T>::~RCPtr() {
   if (pointee) pointee->removeReference();
 }
 ```
@@ -735,11 +710,15 @@ If the `RCPtr` that just expired was the last reference to the object, that obje
 Finally, `RCPtr`’s pointer-emulating operators are part of the smart pointer boilerplate you can read about in [Item 28](./item-28.md):
 
 ```cpp
-template<class T>
-T* RCPtr<T>::operator->() const { return pointee; }
+template <class T>
+T* RCPtr<T>::operator->() const {
+  return pointee;
+}
 
-template<class T>
-T& RCPtr<T>::operator*() const { return *pointee; }
+template <class T>
+T& RCPtr<T>::operator*() const {
+  return *pointee;
+}
 ```
 
 ## Putting it All Together
@@ -757,9 +736,9 @@ Each reference-counted string is implemented via this data structure:
 The classes making up this data structure are defined like this:
 
 ```cpp
-template<class T>                // template class for smart
-class RCPtr {                    // pointers-to-T objects; T
-public:                          // must inherit from RCObject
+template <class T>  // template class for smart
+class RCPtr {       // pointers-to-T objects; T
+public:             // must inherit from RCObject
   RCPtr(T* realPtr = 0);
   RCPtr(const RCPtr& rhs);
   ~RCPtr();
@@ -770,12 +749,12 @@ public:                          // must inherit from RCObject
   T& operator*() const;
 
 private:
-  T *pointee;
+  T* pointee;
 
   void init();
 };
-class RCObject {                 // base class for reference-
-public:                          // counted objects
+class RCObject {  // base class for reference-
+public:           // counted objects
   RCObject();
   RCObject(const RCObject& rhs);
   RCObject& operator=(const RCObject& rhs);
@@ -791,25 +770,24 @@ public:                          // counted objects
 
 private:
   size_t refCount;
-  bool shareable;
+  bool   shareable;
 };
 
-class String {                   // class to be used by
-public:                          // application developers
-
-  String(const char *value = "");
+class String {  // class to be used by
+public:         // application developers
+  String(const char* value = "");
 
   const char& operator[](int index) const;
-  char& operator[](int index);
+  char&       operator[](int index);
 
 private:
   // class representing string values
-  struct StringValue: public RCObject {
-    char *data;
+  struct StringValue : public RCObject {
+    char* data;
 
-    StringValue(const char *initValue);
+    StringValue(const char* initValue);
     StringValue(const StringValue& rhs);
-    void init(const char *initValue);
+    void init(const char* initValue);
     ~StringValue();
   };
 
@@ -828,67 +806,69 @@ Actually, no. Nothing is amiss. In fact, some things are working perfectly. If y
 Just so you have everything in one place, here’s the implementation of `RCObject`:
 
 ```cpp
-RCObject::RCObject()
-: refCount(0), shareable(true) {}
+RCObject::RCObject() : refCount(0), shareable(true) {}
 
-RCObject::RCObject(const RCObject&)
-: refCount(0), shareable(true) {}
+RCObject::RCObject(const RCObject&) : refCount(0), shareable(true) {}
 
-RCObject& RCObject::operator=(const RCObject&)
-{ return *this; }
+RCObject& RCObject::operator=(const RCObject&) {
+  return *this;
+}
 
 RCObject::~RCObject() {}
 
-void RCObject::addReference() { ++refCount; }
+void RCObject::addReference() {
+  ++refCount;
+}
 
-void RCObject::removeReference()
-{ if (--refCount == 0) delete this; }
+void RCObject::removeReference() {
+  if (--refCount == 0) delete this;
+}
 
-void RCObject::markUnshareable()
-{ shareable = false; }
+void RCObject::markUnshareable() {
+  shareable = false;
+}
 
-bool RCObject::isShareable() const
-{ return shareable; }
+bool RCObject::isShareable() const {
+  return shareable;
+}
 
-bool RCObject::isShared() const
-{ return refCount > 1; }
+bool RCObject::isShared() const {
+  return refCount > 1;
+}
 ```
 
 And here’s the implementation of `RCPtr`:
 
 ```cpp
-template<class T>
-void RCPtr<T>::init()
-{
+template <class T>
+void RCPtr<T>::init() {
   if (pointee == 0) return;
 
-  if (pointee->isShareable() == false) {
-    pointee = new T(*pointee);
-  }
+  if (pointee->isShareable() == false) { pointee = new T(*pointee); }
 
   pointee->addReference();
 }
 
-template<class T>
-RCPtr<T>::RCPtr(T* realPtr)
-: pointee(realPtr)
-{ init(); }
+template <class T>
+RCPtr<T>::RCPtr(T* realPtr) : pointee(realPtr) {
+  init();
+}
 
-template<class T>
-RCPtr<T>::RCPtr(const RCPtr& rhs)
-: pointee(rhs.pointee)
-{ init(); }
+template <class T>
+RCPtr<T>::RCPtr(const RCPtr& rhs) : pointee(rhs.pointee) {
+  init();
+}
 
-template<class T>
-RCPtr<T>::~RCPtr()
-{ if (pointee) pointee->removeReference(); }
+template <class T>
+RCPtr<T>::~RCPtr() {
+  if (pointee) pointee->removeReference();
+}
 
-template<class T>
-RCPtr<T>& RCPtr<T>::operator=(const RCPtr& rhs)
-{
+template <class T>
+RCPtr<T>& RCPtr<T>::operator=(const RCPtr& rhs) {
   if (pointee != rhs.pointee) {
-    T *oldPointee = pointee;
-    pointee = rhs.pointee;
+    T* oldPointee = pointee;
+    pointee       = rhs.pointee;
     init();
     if (oldPointee) oldPointee->removeReference();
   }
@@ -896,45 +876,48 @@ RCPtr<T>& RCPtr<T>::operator=(const RCPtr& rhs)
   return *this;
 }
 
-template<class T>
-T* RCPtr<T>::operator->() const { return pointee; }
+template <class T>
+T* RCPtr<T>::operator->() const {
+  return pointee;
+}
 
-template<class T>
-T& RCPtr<T>::operator*() const { return *pointee; }
+template <class T>
+T& RCPtr<T>::operator*() const {
+  return *pointee;
+}
 ```
 
 The implementation of `String::StringValue` looks like this:
 
 ```cpp
-void String::StringValue::init(const char *initValue)
-{
+void String::StringValue::init(const char* initValue) {
   data = new char[strlen(initValue) + 1];
   strcpy(data, initValue);
 }
 
-String::StringValue::StringValue(const char *initValue)
-{ init(initValue); }
-String::StringValue::StringValue(const StringValue& rhs)
-{ init(rhs.data); }
+String::StringValue::StringValue(const char* initValue) {
+  init(initValue);
+}
+String::StringValue::StringValue(const StringValue& rhs) {
+  init(rhs.data);
+}
 
-String::StringValue::~StringValue()
-{ delete [] data; }
+String::StringValue::~StringValue() {
+  delete[] data;
+}
 ```
 
 Ultimately, all roads lead to `String`, and that class is implemented this way:
 
 ```cpp
-String::String(const char *initValue)
-: value(new StringValue(initValue)) {}
+String::String(const char* initValue) : value(new StringValue(initValue)) {}
 
-const char& String::operator[](int index) const
-{ return value->data[index]; }
+const char& String::operator[](int index) const {
+  return value->data[index];
+}
 
-char& String::operator[](int index)
-{
-  if (value->isShared()) {
-    value = new StringValue(value->data);
-  }
+char& String::operator[](int index) {
+  if (value->isShared()) { value = new StringValue(value->data); }
 
   value->markUnshareable();
 
@@ -971,7 +954,7 @@ We can now apply the maxim that most problems in Computer Science can be solved 
 Just as `StringValue` was an implementation detail hidden from clients of `String`, `CountHolder` is an implementation detail hidden from clients of `RCWidget`. In fact, it’s an implementation detail of `RCIPtr`, so it’s nested inside that class. `RCIPtr` is implemented this way:
 
 ```cpp
-template<class T>
+template <class T>
 class RCIPtr {
 public:
   RCIPtr(T* realPtr = 0);
@@ -983,51 +966,50 @@ public:
   T* operator->() const;
   T& operator*() const;
 
-  RCObject& getRCObject()       // give clients access to
-  { return *counter; }          // isShared, etc.
+  RCObject& getRCObject()  // give clients access to
+  {
+    return *counter;
+  }  // isShared, etc.
 
 private:
-  struct CountHolder: public RCObject {
+  struct CountHolder : public RCObject {
     ~CountHolder() { delete pointee; }
-    T *pointee;
+    T* pointee;
   };
 
-  CountHolder *counter;
+  CountHolder* counter;
 
   void init();
 };
 
-template<class T>
-void RCIPtr<T>::init()
-{
+template <class T>
+void RCIPtr<T>::init() {
   if (counter->isShareable() == false) {
-    T *oldValue = counter->pointee;
-    counter = new CountHolder;
+    T* oldValue      = counter->pointee;
+    counter          = new CountHolder;
     counter->pointee = oldValue ? new T(*oldValue) : 0;
   }
 
   counter->addReference();
 }
 
-template<class T>
-RCIPtr<T>::RCIPtr(T* realPtr)
-: counter(new CountHolder)
-{
+template <class T>
+RCIPtr<T>::RCIPtr(T* realPtr) : counter(new CountHolder) {
   counter->pointee = realPtr;
   init();
 }
 
-template<class T>
-RCIPtr<T>::RCIPtr(const RCIPtr& rhs)
-: counter(rhs.counter)
-{ init(); }
+template <class T>
+RCIPtr<T>::RCIPtr(const RCIPtr& rhs) : counter(rhs.counter) {
+  init();
+}
 
-template<class T>
-RCIPtr<T>::~RCIPtr()
-{ counter->removeReference(); }
-template<class T>
-RCIPtr<T>& RCIPtr<T>::operator=(const RCIPtr& rhs)
-{
+template <class T>
+RCIPtr<T>::~RCIPtr() {
+  counter->removeReference();
+}
+template <class T>
+RCIPtr<T>& RCIPtr<T>::operator=(const RCIPtr& rhs) {
   if (counter != rhs.counter) {
     counter->removeReference();
     counter = rhs.counter;
@@ -1035,13 +1017,15 @@ RCIPtr<T>& RCIPtr<T>::operator=(const RCIPtr& rhs)
   }
   return *this;
 }
-template<class T>
-T* RCIPtr<T>::operator->() const
-{ return counter->pointee; }
+template <class T>
+T* RCIPtr<T>::operator->() const {
+  return counter->pointee;
+}
 
-template<class T>
-T& RCIPtr<T>::operator*() const
-{ return *(counter->pointee); }
+template <class T>
+T& RCIPtr<T>::operator*() const {
+  return *(counter->pointee);
+}
 ```
 
 If you compare this implementation with that of `RCPtr`, you’ll see they are conceptually identical. They differ only in that `RCPtr` objects point to values directly, while `RCIPtr` objects point to values through an intervening `CountHolder` object.
@@ -1055,8 +1039,8 @@ public:
   Widget(const Widget& rhs);
   ~Widget();
   Widget& operator=(const Widget& rhs);
-  void doThis();
-  int showThat() const;
+  void    doThis();
+  int     showThat() const;
 };
 ```
 
@@ -1065,15 +1049,15 @@ public:
 ```cpp
 class RCWidget {
 public:
-  RCWidget(int size): value(new Widget(size)) {}
-  void doThis()
-  {
+  RCWidget(int size) : value(new Widget(size)) {}
+  void doThis() {
     if (value.getRCObject().isShared()) {  // do COW if
       value = new Widget(*value);          // Widget is shared
     }
     value->doThis();
   }
   int showThat() const { return value->showThat(); }
+
 private:
   RCIPtr<Widget> value;
 };

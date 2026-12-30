@@ -5,7 +5,7 @@
 当你写这样的代码：
 
 ~~~cpp
-string *ps = new string("Memory Management");
+string* ps = new string("Memory Management");
 ~~~
 
 你使用的 new 是 new 操作符。这个操作符就象 sizeof 一样是语言内置的，你不能改变它的含义，它的功能总是一样的。它要完成的功能分成两部分。第一部分是分配足够的内存以便容纳所需类型的对象。第二部分是它调用构造函数初始化内存中的对象。new 操作符总是做这两件事情，你不能以任何方式改变它的行为。
@@ -15,7 +15,7 @@ string *ps = new string("Memory Management");
 函数 operator new 通常这样声明：
 
 ~~~cpp
-void * operator new(size_t size);
+void* operator new(size_t size);
 ~~~
 
 返回值类型是 void\*，因为这个函数返回一个未经处理（raw）的指针，未初始化的内存。（如果你喜欢，你能写一种 operator new 函数，在返回一个指针之前能够初始化内存以存储一些数值，但是一般不这么做。）参数 size\_t 确定分配多少内存。你能增加额外的参数重载函数 operator new，但是第一个参数类型必须是 size\_t。（有关 operator new 更多的信息参见 Effective `C++` 条款 8 至条款 10。）
@@ -23,7 +23,7 @@ void * operator new(size_t size);
 你一般不会直接调用 operator new，但是一旦这么做，你可以象调用其它函数一样调用它：
 
 ~~~cpp
-void *rawMemory = operator new(sizeof(string));
+void* rawMemory = operator new(sizeof(string));
 ~~~
 
 操作符 operator new 将返回一个指针，指向一块足够容纳一个 string 类型对象的内存。
@@ -31,19 +31,19 @@ void *rawMemory = operator new(sizeof(string));
 就象 malloc 一样，operator new 的职责只是分配内存。它对构造函数一无所知。operator new 所了解的是内存分配。把 operator new 返回的未经处理的指针传递给一个对象是 new 操作符的工作。当你的编译器遇见这样的语句：
 
 ~~~cpp
-string *ps = new string("Memory Management");
+string* ps = new string("Memory Management");
 ~~~
 
 它生成的代码或多或少与下面的代码相似（更多的细节见 Effective `C++` 条款 8 和条款 10，还有我的文章 Counting object 里的注释。）：
 
 ~~~cpp
-void *memory =                              // 得到未经处理的内存
-  operator new(sizeof(string));             // 为String对象
-call string::string("Memory Management")    //初始化
-on *memory;                                 // 内存中
-                                            // 的对象
-string *ps =                                // 是ps指针指向
-  static_cast<string*>(memory);             // 新的对象
+void* memory =                            // 得到未经处理的内存
+operator new(sizeof(string));             // 为String对象
+call string::string("Memory Management")  //初始化
+    on* memory;                           // 内存中
+                                          // 的对象
+string* ps =                              // 是ps指针指向
+    static_cast<string*>(memory);         // 新的对象
 ~~~
 
 注意第二步包含了构造函数的调用，你做为一个程序员被禁止这样去做。你的编译器则没有这个约束，它可以做它想做的一切。因此如果你想建立一个堆对象就必须用 new 操作符，不能直接调用构造函数来初始化对象。
@@ -60,9 +60,7 @@ public:
   Widget(int widgetSize);
   ...
 };
-Widget * constructWidgetInBuffer(void *buffer,
-                                 int widgetSize)
-{
+Widget* constructWidgetInBuffer(void* buffer, int widgetSize) {
   return new (buffer) Widget(widgetSize);
 }
 ~~~
@@ -78,8 +76,7 @@ new (buffer) Widget(widgetSize)
 这初看上去有些陌生，但是它是 new 操作符的一个用法，需要使用一个额外的变量（buffer），当 new 操作符隐含调用 operator new 函数时，把这个变量传递给它。被调用的 operator new 函数除了待有强制的参数 size\_t 外，还必须接受 void\*指针参数，指向构造对象占用的内存空间。这个 operator new 就是 placement new，它看上去象这样：
 
 ~~~cpp
-void * operator new(size_t, void *location)
-{
+void* operator new(size_t, void* location) {
   return location;
 }
 ~~~
@@ -95,9 +92,9 @@ void * operator new(size_t, void *location)
 为了避免内存泄漏，每个动态内存分配必须与一个等同相反的 deallocation 对应。函数 operator delete 与 delete 操作符的关系与 operator new 与 new 操作符的关系一样。当你看到这些代码：
 
 ~~~cpp
-string *ps;
+string* ps;
 ...
-delete ps;                          // 使用delete 操作符
+delete ps;  // 使用delete 操作符
 ~~~
 
 你的编译器会生成代码来析构对象并释放对象占有的内存。
@@ -105,7 +102,7 @@ delete ps;                          // 使用delete 操作符
 Operator delete 用来释放内存，它被这样声明：
 
 ~~~cpp
-void operator delete(void *memoryToBeDeallocated);
+void operator delete(void* memoryToBeDeallocated);
 ~~~
 
 因此，
@@ -117,20 +114,20 @@ delete ps;
 导致编译器生成类似于这样的代码：
 
 ~~~cpp
-ps->~string();                      // call the object's dtor
-operator delete(ps);                // deallocate the memory
-                                    // the object occupied
+ps->~string();        // call the object's dtor
+operator delete(ps);  // deallocate the memory
+                      // the object occupied
 ~~~
 
 这有一个隐含的意思是如果你只想处理未被初始化的内存，你应该绕过 new 和 delete 操作符，而调用 operator new 获得内存和 operator delete 释放内存给系统：
 
 ~~~cpp
-void *buffer =                      // 分配足够的
-  operator new(50*sizeof(char));      // 内存以容纳50个char
-                                 //没有调用构造函数
+void* buffer =                    // 分配足够的
+operator new(50 * sizeof(char));  // 内存以容纳50个char
+                                  //没有调用构造函数
 ...
-operator delete(buffer);              // 释放内存
-                                 // 没有调用析构函数
+operator delete(buffer);  // 释放内存
+                          // 没有调用析构函数
 ~~~
 
 这与在 C 中调用 malloc 和 free 等同。
@@ -139,20 +136,20 @@ operator delete(buffer);              // 释放内存
 
 ~~~cpp
 // 在共享内存中分配和释放内存的函数
-void * mallocShared(size_t size);
-void freeShared(void *memory);
-void *sharedMemory = mallocShared(sizeof(Widget));
-Widget *pw =                                   // 如上所示,
-  constructWidgetInBuffer(sharedMemory, 10);   // 使用
-                                               // placement new
+void*   mallocShared(size_t size);
+void    freeShared(void* memory);
+void*   sharedMemory = mallocShared(sizeof(Widget));
+Widget* pw           =                          // 如上所示,
+    constructWidgetInBuffer(sharedMemory, 10);  // 使用
+                                                // placement new
 ...
-delete pw;            // 结果不确定! 共享内存来自
-                      // mallocShared, 而不是operator new
-pw->~Widget();        // 正确。 析构 pw指向的Widget，
-                      // 但是没有释放
-                      //包含Widget的内存
-freeShared(pw);       // 正确。 释放pw指向的共享内存
-                      // 但是没有调用析构函数
+delete pw;       // 结果不确定! 共享内存来自
+                 // mallocShared, 而不是operator new
+pw->~Widget();   // 正确。 析构 pw指向的Widget，
+                 // 但是没有释放
+                 //包含Widget的内存
+freeShared(pw);  // 正确。 释放pw指向的共享内存
+                 // 但是没有调用析构函数
 ~~~
 
 如上例所示，如果传递给 placement new 的 raw 内存是自己动态分配的（通过一些不常用的方法），如果你希望避免内存泄漏，你必须释放它。（参见我的文章 Counting objects 里面关于 placement delete 的注释。）
@@ -162,8 +159,8 @@ freeShared(pw);       // 正确。 释放pw指向的共享内存
 到目前为止一切顺利，但是还得接着走。到目前为止我们所测试的都是一次建立一个对象。怎样分配数组？会发生什么？
 
 ~~~cpp
-string *ps = new string[10];          // allocate an array of
-                                // objects
+string* ps = new string[10];  // allocate an array of
+                              // objects
 ~~~
 
 被使用的 new 仍然是 new 操作符，但是建立数组时 new 操作符的行为与单个对象建立有少许不同。第一是内存不再用 operator new 分配，代替以等同的数组分配函数，叫做 operator new\[\]（经常被称为 array new）。它与 operator new 一样能被重载。这就允许你控制数组的内存分配，就象你能控制单个对象内存分配一样（但是有一些限制性说明，参见 Effective `C++` 条款 8）。
@@ -173,10 +170,10 @@ string *ps = new string[10];          // allocate an array of
 第二个不同是 new 操作符调用构造函数的数量。对于数组，在数组里的每一个对象的构造函数都必须被调用：
 
 ~~~cpp
-string *ps =               // 调用operator new[]为10个
-  new string[10];          // string对象分配内存,
-                           // 然后对每个数组元素调用
-                           // string对象的缺省构造函数。
+string* ps =         // 调用operator new[]为10个
+    new string[10];  // string对象分配内存,
+                     // 然后对每个数组元素调用
+                     // string对象的缺省构造函数。
 ~~~
 
 同样当 delete 操作符用于数组时，它为每个数组元素调用析构函数，然后调用 operator delete 来释放内存。

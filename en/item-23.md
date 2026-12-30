@@ -19,10 +19,9 @@ Let’s examine a simple-minded benchmark program that exercises only the most r
 using namespace std;
 #endif
 
-const int VALUES = 30000;                  // # of values to read/write
+const int VALUES = 30000;  // # of values to read/write
 
-int main()
-{
+int main() {
   double d;
 
   for (int n = 1; n <= VALUES; ++n) {
@@ -31,11 +30,11 @@ int main()
     printf("%10.5f", d);
 #else
     cin >> d;
-    cout << setw(10)                       // set field width
-          << setprecision(5)               // set decimal places
-          << setiosflags(ios::showpoint)   // keep trailing 0s
-          << setiosflags(ios::fixed)       // use these settings
-          << d;
+    cout << setw(10)                     // set field width
+         << setprecision(5)              // set decimal places
+         << setiosflags(ios::showpoint)  // keep trailing 0s
+         << setiosflags(ios::fixed)      // use these settings
+         << d;
 #endif
 
     if (n % 5 == 0) {
@@ -54,27 +53,20 @@ int main()
 When this program is given the natural logarithms of the positive integers as input, it produces output like this:
 
 ```cpp
-0.00000   0.69315   1.09861   1.38629   1.60944
-1.79176   1.94591   2.07944   2.19722   2.30259
-2.39790   2.48491   2.56495   2.63906   2.70805
-2.77259   2.83321   2.89037   2.94444   2.99573
-3.04452   3.09104   3.13549   3.17805   3.21888
+0.00000 0.69315 1.09861 1.38629 1.60944 1.79176 1.94591 2.07944 2.19722 2.30259 2.39790 2.48491 2.56495 2.63906 2.70805 2.77259 2.83321 2.89037 2.94444 2.99573 3.04452 3.09104 3.13549 3.17805 3.21888
 ```
 
 Such output demonstrates, if nothing else, that it’s possible to produce fixed-format I/O using iostreams. Of course,
 
 ```cpp
-  cout << setw(10)
-        << setprecision(5)
-        << setiosflags(ios::showpoint)
-        << setiosflags(ios::fixed)
-        << d;
+cout << setw(10) << setprecision(5) << setiosflags(ios::showpoint)
+     << setiosflags(ios::fixed) << d;
 ```
 
 is nowhere near as easy to type as
 
 ```cpp
-    printf("%10.5f", d);
+printf("%10.5f", d);
 ```
 
 but `operator<<` is both type-safe and extensible, and `printf` is neither.

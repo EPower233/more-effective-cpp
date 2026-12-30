@@ -17,20 +17,17 @@ class Animal {
 public:
   Animal& operator=(const Animal& rhs);
   ...
-
 };
-class Lizard: public Animal {
+class Lizard : public Animal {
 public:
   Lizard& operator=(const Lizard& rhs);
   ...
-
 };
 
-class Chicken: public Animal {
+class Chicken : public Animal {
 public:
   Chicken& operator=(const Chicken& rhs);
   ...
-
 };
 ```
 
@@ -40,8 +37,8 @@ Only the assignment operators are shown here, but that’s more than enough to k
 Lizard liz1;
 Lizard liz2;
 
-Animal *pAnimal1 = &liz1;
-Animal *pAnimal2 = &liz2;
+Animal* pAnimal1 = &liz1;
+Animal* pAnimal2 = &liz2;
 
 ...
 
@@ -60,13 +57,13 @@ public:
   virtual Animal& operator=(const Animal& rhs);
   ...
 };
-class Lizard: public Animal {
+class Lizard : public Animal {
 public:
   virtual Lizard& operator=(const Animal& rhs);
   ...
 };
 
-class Chicken: public Animal {
+class Chicken : public Animal {
 public:
   virtual Chicken& operator=(const Animal& rhs);
   ...
@@ -76,16 +73,16 @@ public:
 Due to relatively recent changes to the language, we can customize the return value of the assignment operators so that each returns a reference to the correct class, but the rules of C++ force us to declare identical <em>parameter</em> types for a virtual function in every class in which it is declared. That means the assignment operator for the `Lizard` and `Chicken` classes must be prepared to accept <em>any</em> kind of `Animal` object on the right-hand side of an assignment. That, in turn, means we have to confront the fact that code like the following is legal:
 
 ```cpp
-Lizard liz;
+Lizard  liz;
 Chicken chick;
 
-Animal *pAnimal1 = &liz;
-Animal *pAnimal2 = &chick;
+Animal* pAnimal1 = &liz;
+Animal* pAnimal2 = &chick;
 
 ...
 
-*pAnimal1 = *pAnimal2;          // assign a chicken to
-                                // a lizard!
+*pAnimal1 = *pAnimal2;  // assign a chicken to
+                        // a lizard!
 ```
 
 This is a mixed-type assignment: a `Lizard` is on the left and a `Chicken` is on the right. Mixed-type assignments aren’t usually a problem in C++, because the language’s strong typing generally renders them illegal. By making `Animal`’s assignment operator virtual, however, we opened the door to such mixed-type operations.
@@ -93,23 +90,23 @@ This is a mixed-type assignment: a `Lizard` is on the left and a `Chicken` is on
 This puts us in a difficult position. We’d like to allow same-type assignments through pointers, but we’d like to forbid mixed-type assignments through those same pointers. In other words, we want to allow this,
 
 ```cpp
-Animal *pAnimal1 = &liz1;
-Animal *pAnimal2 = &liz2;
+Animal* pAnimal1 = &liz1;
+Animal* pAnimal2 = &liz2;
 
 ...
 
-*pAnimal1 = *pAnimal2;        // assign a lizard to a lizard
+*pAnimal1 = *pAnimal2;  // assign a lizard to a lizard
 ```
 
 but we want to prohibit this:
 
 ```cpp
-Animal *pAnimal1 = &liz;
-Animal *pAnimal2 = &chick;
+Animal* pAnimal1 = &liz;
+Animal* pAnimal2 = &chick;
 
 ...
 
-*pAnimal1 = *pAnimal2;        // assign a chicken to a lizard
+*pAnimal1 = *pAnimal2;  // assign a chicken to a lizard
 ```
 
 Distinctions such as these can be made only at runtime, because sometimes assigning `*pAnimal2` to `*pAnimal1` is valid, sometimes it’s not. We thus enter the murky world of type-based runtime errors. In particular, we need to signal an error inside `operator=` if we’re faced with a mixed-type assignment, but if the types are the same, we want to perform the assignment in the usual fashion.
@@ -136,45 +133,43 @@ Lizard liz1, liz2;
 
 ...
 
-liz1 = liz2;                     // no need to perform a
-                                 // dynamic_cast: this
-                                 // assignment must be valid
+liz1 = liz2;  // no need to perform a
+              // dynamic_cast: this
+              // assignment must be valid
 ```
 
 We can handle this case without paying for the complexity or cost of a `dynamic_cast` by adding to `Lizard` the conventional assignment operator:
 
 ```cpp
-class Lizard: public Animal {
+class Lizard : public Animal {
 public:
   virtual Lizard& operator=(const Animal& rhs);
 
-  Lizard& operator=(const Lizard& rhs);          // add this
+  Lizard& operator=(const Lizard& rhs);  // add this
 
   ...
-
 };
 
 Lizard liz1, liz2;
 
 ...
 
-liz1 = liz2;                                     // calls operator= taking
-                                                 // a const Lizard&
+liz1 = liz2;  // calls operator= taking
+              // a const Lizard&
 
-Animal *pAnimal1 = &liz1;
-Animal *pAnimal2 = &liz2;
+Animal* pAnimal1 = &liz1;
+Animal* pAnimal2 = &liz2;
 
 ...
 
-*pAnimal1 = *pAnimal2;                           // calls operator= taking
-                                                 // a const Animal&
+*pAnimal1 = *pAnimal2;  // calls operator= taking
+                        // a const Animal&
 ```
 
 In fact, given this latter `operator=`, it’s simplicity itself to implement the former one in terms of it:
 
 ```cpp
-Lizard& Lizard::operator=(const Animal& rhs)
-{
+Lizard& Lizard::operator=(const Animal& rhs) {
   return operator=(dynamic_cast<const Lizard&>(rhs));
 }
 ```
@@ -190,38 +185,35 @@ The easiest way to prevent such assignments is to make `operator=` private in `A
 ```cpp
 class Animal {
 private:
-  Animal& operator=(const Animal& rhs);        // this is now
-  ...                                          // private
-
+  Animal& operator=(const Animal& rhs);  // this is now
+  ...                                    // private
 };
 
-class Lizard: public Animal {
+class Lizard : public Animal {
 public:
   Lizard& operator=(const Lizard& rhs);
   ...
-
 };
 
-class Chicken: public Animal {
+class Chicken : public Animal {
 public:
   Chicken& operator=(const Chicken& rhs);
   ...
-
 };
 
 Lizard liz1, liz2;
 ...
-liz1 = liz2;                                   // fine
+liz1 = liz2;  // fine
 
 Chicken chick1, chick2;
 ...
-chick1 = chick2;                               // also fine
+chick1 = chick2;  // also fine
 
-Animal *pAnimal1 = &liz1;
-Animal *pAnimal2 = &chick1;
+Animal* pAnimal1 = &liz1;
+Animal* pAnimal2 = &chick1;
 ...
-*pAnimal1 = *pAnimal2;                         // error! attempt to call
-                                               // private Animal::operator=
+*pAnimal1 = *pAnimal2;  // error! attempt to call
+                        // private Animal::operator=
 ```
 
 Unfortunately, `Animal` is a concrete class, and this approach also makes assignments between `Animal` objects illegal:
@@ -231,23 +223,22 @@ Animal animal1, animal2;
 
 ...
 
-animal1 = animal2;              // error! attempt to call
-                                // private Animal::operator=
+animal1 = animal2;  // error! attempt to call
+                    // private Animal::operator=
 ```
 
 Moreover, it makes it impossible to implement the `Lizard` and `Chicken` assignment operators correctly, because assignment operators in derived classes are responsible for calling assignment operators in their base classes:
 
 ```cpp
-Lizard& Lizard::operator=(const Lizard& rhs)
-{
+Lizard& Lizard::operator=(const Lizard& rhs) {
   if (this == &rhs) return *this;
 
-  Animal::operator=(rhs);         // error! attempt to call
-                                  // private function. But
-                                  // Lizard::operator= must
-                                  // call this function to
-  ...                             // assign the Animal parts
-}                                 // of *this!
+  Animal::operator=(rhs);  // error! attempt to call
+                           // private function. But
+                           // Lizard::operator= must
+                           // call this function to
+  ...                      // assign the Animal parts
+}  // of *this!
 ```
 
 We can solve this latter problem by declaring `Animal`::`operator=` `protected`, but the conundrum of allowing assignments between `Animal` objects while preventing partial assignments of `Lizard` and `Chicken` objects through `Animal` pointers remains. What’s a poor programmer to do?
@@ -268,23 +259,22 @@ protected:
   AbstractAnimal& operator=(const AbstractAnimal& rhs);
 
 public:
-  virtual ~AbstractAnimal() = 0;                // see below
+  virtual ~AbstractAnimal() = 0;  // see below
   ...
-
 };
-class Animal: public AbstractAnimal {
+class Animal : public AbstractAnimal {
 public:
   Animal& operator=(const Animal& rhs);
   ...
 };
 
-class Lizard: public AbstractAnimal {
+class Lizard : public AbstractAnimal {
 public:
   Lizard& operator=(const Lizard& rhs);
   ...
 };
 
-class Chicken: public AbstractAnimal {
+class Chicken : public AbstractAnimal {
 public:
   Chicken& operator=(const Chicken& rhs);
   ...
@@ -348,30 +338,30 @@ You can’t modify the library to insert a new abstract class, so your choices a
 - Implement your new class in terms of the library class you’d like to inherit from. For example, you could have an object of the library class as a data member, then reimplement the library class’s interface in your new class:
 
 ```cpp
-  class Window {               // this is the library class
-  public:
-    virtual void resize(int newWidth, int newHeight);
-    virtual void repaint() const;
+class Window {  // this is the library class
+public:
+  virtual void resize(int newWidth, int newHeight);
+  virtual void repaint() const;
 
-    int width() const;
-    int height() const;
-  };
+  int width() const;
+  int height() const;
+};
 
-  class SpecialWindow {        // this is the class you
-  public:                      // wanted to have inherit
-    ...                        // from Window
+class SpecialWindow {  // this is the class you
+public:                // wanted to have inherit
+  ...                  // from Window
 
-    // pass-through implementations of nonvirtual functions
-    int width() const { return w.width(); }
-    int height() const { return w.height(); }
+  // pass-through implementations of nonvirtual functions
+  int width() const { return w.width(); }
+  int height() const { return w.height(); }
 
-    // new implementations of "inherited" virtual functions
-    virtual void resize(int newWidth, int newHeight);
-    virtual void repaint() const;
+  // new implementations of "inherited" virtual functions
+  virtual void resize(int newWidth, int newHeight);
+  virtual void repaint() const;
 
-  private:
-    Window w;
-  };
+private:
+  Window w;
+};
 ```
 
 This strategy requires that you be prepared to update your class each time the library vendor updates the class on which you’re dependent. It also requires that you be willing to forgo the ability to redefine virtual functions declared in the library class, because you can’t redefine virtual functions unless you inherit them.

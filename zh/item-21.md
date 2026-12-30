@@ -3,15 +3,15 @@
 以下是一段代码，如果没有什么不寻常的原因，实在看不出什么东西：
 
 ~~~cpp
-class UPInt {                                 // unlimited precision
-public:                                       // integers 类
+class UPInt {  // unlimited precision
+public:        // integers 类
   UPInt();
   UPInt(int value);
   ...
 };
 //有关为什么返回值是const的解释，参见Effective C++ 条款21
 const UPInt operator+(const UPInt& lhs, const UPInt& rhs);
-UPInt upi1, upi2;
+UPInt       upi1, upi2;
 ...
 UPInt upi3 = upi1 + upi2;
 ~~~
@@ -32,26 +32,26 @@ upi3 = 10 + upi2;
 让我们回退一步，认识到我们的目的不是真的要进行类型转换，而是用 UPint 和 int 做为参数调用 `operator+`。隐式类型转换只是用来达到目的的手段，但是我们不要混淆手段与目的。还有一种方法可以成功进行 `operator+` 的混合类型调用，它将消除隐式类型转换的需要。如果我们想要把 UPInt 和 int 对象相加，通过声明如下几个函数达到这个目的，每一个函数有不同的参数类型集。
 
 ~~~cpp
-const UPInt operator+(const UPInt& lhs,      // add UPInt
-                      const UPInt& rhs);     // and UPInt
-const UPInt operator+(const UPInt& lhs,      // add UPInt
-                      int rhs);              // and int
-const UPInt operator+(int lhs,               // add int and
-                      const UPInt& rhs);     // UPInt
-UPInt upi1, upi2;
+const UPInt operator+(const UPInt& lhs,   // add UPInt
+                      const UPInt& rhs);  // and UPInt
+const UPInt operator+(const UPInt& lhs,   // add UPInt
+                      int          rhs);  // and int
+const UPInt operator+(int          lhs,   // add int and
+                      const UPInt& rhs);  // UPInt
+UPInt       upi1, upi2;
 ...
-UPInt upi3 = upi1 + upi2;                  // 正确,没有由upi1 或 upi2
-                                           // 生成的临时对象
-upi3 = upi1 + 10;                          // 正确, 没有由upi1 or 10
-                                           // 生成的临时对象
-upi3 = 10 + upi2;                          //正确, 没有由10 or upi2
-                                           //生成的临时对象。
+UPInt upi3 = upi1 + upi2;  // 正确,没有由upi1 或 upi2
+                           // 生成的临时对象
+upi3 = upi1 + 10;          // 正确, 没有由upi1 or 10
+                           // 生成的临时对象
+upi3 = 10 + upi2;          //正确, 没有由10 or upi2
+                           //生成的临时对象。
 ~~~
 
 一旦你开始用函数重载来消除类型转换，你就有可能这样声明函数，把自己陷入危险之中：
 
 ~~~cpp
-const UPInt operator+(int lhs, int rhs);           // 错误!
+const UPInt operator+(int lhs, int rhs);  // 错误!
 ~~~
 
 这个想法是合情合理的。对于 UPInt 和 int 类型，我们想要用所有可能的组合来重载 operator 函数。上面只给出了三种重载函数，唯一漏掉的是带有两个 int 参数的 operator，所以我们想把它加上。

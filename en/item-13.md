@@ -5,28 +5,26 @@ When you write a `catch` clause, you must specify how exception objects are to b
 Let us consider first catch by pointer. In theory, this should be the least inefficient way to implement the invariably slow process of moving an exception from `throw` site to `catch` clause (see [Item 15](./item-15.md)). That’s because throw by pointer is the only way of moving exception information without copying an object (see [Item 12](./item-12.md)). For example:
 
 ```cpp
-class exception { ... };          // from the standard C++
-                                  // library exception
-                                  // hierarchy (see Item 12)
+class exception {
+  ...
+};  // from the standard C++
+    // library exception
+    // hierarchy (see Item 12)
 
-void someFunction()
-{
-  static exception ex;            // exception object
+void someFunction() {
+  static exception ex;  // exception object
 
   ...
-  throw &ex;                      // throw a pointer to ex
+  throw &ex;  // throw a pointer to ex
 
   ...
-
 }
 
-void doSomething()
-{
+void doSomething() {
   try {
-    someFunction();               // may throw an exception*
-  }
-  catch (exception *ex) {         // catches the exception*;
-    ...                           // no object is copied
+    someFunction();          // may throw an exception*
+  } catch (exception* ex) {  // catches the exception*;
+    ...                      // no object is copied
   }
 }
 ```
@@ -34,16 +32,15 @@ void doSomething()
 This looks neat and tidy, but it’s not quite as well-kept as it appears. For this to work, programmers must define exception objects in a way that guarantees the objects exist after control leaves the functions throwing pointers to them. Global and static objects work fine, but it’s easy for programmers to forget the constraint. If they do, they typically end up writing code like this:
 
 ```cpp
-void someFunction()
-{
-  exception ex;                   // local exception object;
-                                  // will be destroyed when
-                                  // this function's scope is
-  ...                             // exited
+void someFunction() {
+  exception ex;  // local exception object;
+                 // will be destroyed when
+                 // this function's scope is
+  ...            // exited
 
-  throw &ex;                      // throw a pointer to an
-  ...                             // object that's about to
-}                                 // be destroyed
+  throw &ex;  // throw a pointer to an
+  ...         // object that's about to
+}  // be destroyed
 ```
 
 This is worse than useless, because the `catch` clause handling this exception receives a pointer to an object that no longer exists.
@@ -51,14 +48,13 @@ This is worse than useless, because the `catch` clause handling this exception r
 An alternative is to throw a pointer to a new heap object:
 
 ```cpp
-void someFunction()
-{
+void someFunction() {
   ...
-  throw new exception;     // throw a pointer to a new heap-
-  ...                      // based object (and hope that
-}                          // operator new — see Item 8 —
-                           // doesn't itself throw an
-                           // exception!)
+  throw new exception;  // throw a pointer to a new heap-
+  ...                   // based object (and hope that
+}  // operator new — see Item 8 —
+// doesn't itself throw an
+// exception!)
 ```
 
 This avoids the I-just-caught-a-pointer-to-a-destroyed-object problem, but now authors of `catch` clauses confront a nasty question: should they delete the pointer they receive? If the exception object was allocated on the heap, they must, otherwise they suffer a resource leak. If the exception object wasn’t allocated on the heap, they mustn’t, otherwise they suffer undefined program behavior. What to do?

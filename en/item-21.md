@@ -3,12 +3,11 @@
 Here’s some code that looks nothing if not eminently reasonable:
 
 ```cpp
-class UPInt {                    // class for unlimited
-public:                          // precision integers
+class UPInt {  // class for unlimited
+public:        // precision integers
   UPInt();
   UPInt(int value);
   ...
-
 };
 
 // For an explanation of why the return value is const,
@@ -39,32 +38,32 @@ It is convenient to have compilers perform these kinds of conversions, but the t
 We can take a step back and recognize that our goal isn’t really type conversion, it’s being able to make calls to `operator+` with a combination of `UPInt` and `int` arguments. Implicit type conversion happens to be a means to that end, but let us not confuse means and ends. There is another way to make mixed-type calls to `operator+` succeed, and that’s to eliminate the need for type conversions in the first place. If we want to be able to add `UPInt` and `int` objects, all we have to do is say so. We do it by declaring <em>several</em> functions, each with a different set of parameter types:
 
 ```cpp
-const UPInt operator+(const UPInt& lhs,           // add UPInt
-                           const UPInt& rhs);     // and UPInt
-const UPInt operator+(const UPInt& lhs,           // add UPInt
-                           int rhs);              // and int
+const UPInt operator+(const UPInt& lhs,   // add UPInt
+                      const UPInt& rhs);  // and UPInt
+const UPInt operator+(const UPInt& lhs,   // add UPInt
+                      int          rhs);  // and int
 
-const UPInt operator+(int lhs,                    // add int and
-                           const UPInt& rhs);     // UPInt
+const UPInt operator+(int          lhs,   // add int and
+                      const UPInt& rhs);  // UPInt
 
 UPInt upi1, upi2;
 
 ...
 
-UPInt upi3 = upi1 + upi2;                         // fine, no temporary for
-                                                  // upi1 or upi2
+UPInt upi3 = upi1 + upi2;  // fine, no temporary for
+                           // upi1 or upi2
 
-upi3 = upi1 + 10;                                 // fine, no temporary for
-                                                  // upi1 or 10
+upi3 = upi1 + 10;  // fine, no temporary for
+                   // upi1 or 10
 
-upi3 = 10 + upi2;                                 // fine, no temporary for
-                                                  // 10 or upi2
+upi3 = 10 + upi2;  // fine, no temporary for
+                   // 10 or upi2
 ```
 
 Once you start overloading to eliminate type conversions, you run the risk of getting swept up in the passion of the moment and declaring functions like this:
 
 ```cpp
-const UPInt operator+(int lhs, int rhs);      // error!
+const UPInt operator+(int lhs, int rhs);  // error!
 ```
 
 The thinking here is reasonable enough. For the types `UPInt` and `int`, we want to overload on all possible combinations for `operator+`. Given the three overloadings above, the only one missing is `operator+` taking two `int` arguments, so we want to add it.

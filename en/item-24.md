@@ -13,7 +13,7 @@ public:
 
   virtual ~C1();
   virtual void f1();
-  virtual int f2(char c) const;
+  virtual int  f2(char c) const;
   virtual void f3(const string& s);
 
   void f4() const;
@@ -35,12 +35,12 @@ Note that the nonvirtual function `f4` is not in the table, nor is `C1`’s cons
 If a class `C2` inherits from `C1`, redefines some of the virtual functions it inherits, and adds some new ones of its own,
 
 ```cpp
-class C2: public C1 {
+class C2 : public C1 {
 public:
-  C2();                           // nonvirtual function
-  virtual ~C2();                  // redefined function
-  virtual void f1();              // redefined function
-  virtual void f5(char *str);     // new virtual function
+  C2();                        // nonvirtual function
+  virtual ~C2();               // redefined function
+  virtual void f1();           // redefined function
+  virtual void f5(char* str);  // new virtual function
   ...
 };
 ```
@@ -88,8 +88,7 @@ Suppose we have a program with several objects of types `C1` and `C2`. Given the
 Now consider this program fragment:
 
 ```cpp
-void makeACall(C1 *pC1)
-{
+void makeACall(C1* pC1) {
   pC1->f1();
 }
 ```
@@ -128,10 +127,18 @@ Multiple inheritance often leads to the need for virtual base classes. Without v
 For example, consider this, which I generally call “the dreaded multiple inheritance diamond:”
 
 ```cpp
- class A { ... };
- class B: virtual public A { ... };
- class C: virtual public A { ... };
- class D: public B, public C { ... };
+class A {
+  ...
+};
+class B : virtual public A {
+  ...
+};
+class C : virtual public A {
+  ...
+};
+class D : public B, public C {
+  ...
+};
 ```
 
 <div id="fig-en-item-24-p460-1" class="book-figure">

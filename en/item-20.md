@@ -15,8 +15,7 @@ public:
 
 // For an explanation of why the return value is const,
 // see Item 6
-const Rational operator*(const Rational& lhs,
-                              const Rational& rhs);
+const Rational operator*(const Rational& lhs, const Rational& rhs);
 ```
 
 Without even looking at the code for `operator*`, we know it must return an object, because it returns the product of two arbitrary numbers. These are <em>arbitrary</em> numbers. How can `operator*` possibly avoid creating a new object to hold their product? It can’t, so it must create a new object and return it. C++ programmers have nevertheless expended Herculean efforts in a search for the legendary elimination of the by-value return.
@@ -25,14 +24,13 @@ Sometimes people return pointers, which leads to this syntactic travesty:
 
 ```cpp
 // an unreasonable way to avoid returning an object
-const Rational * operator*(const Rational& lhs,
-                                 const Rational& rhs);
+const Rational* operator*(const Rational& lhs, const Rational& rhs);
 
 Rational a = 10;
 Rational b(1, 2);
 
-Rational c = *(a * b);          // Does this look "natural"
-                                // to you?
+Rational c = *(a * b);  // Does this look "natural"
+                        // to you?
 ```
 
 It also raises a question. Should the caller delete the pointer returned by the function? The answer is usually yes, and that usually leads to resource leaks.
@@ -42,13 +40,12 @@ Other developers return references. That yields an acceptable syntax,
 ```cpp
 // a dangerous (and incorrect) way to avoid returning
 // an object
-const Rational& operator*(const Rational& lhs,
-                                const Rational& rhs);
+const Rational& operator*(const Rational& lhs, const Rational& rhs);
 
 Rational a = 10;
 Rational b(1, 2);
 
-Rational c = a * b;             // looks perfectly reasonable
+Rational c = a * b;  // looks perfectly reasonable
 ```
 
 but such functions can’t be implemented in a way that behaves correctly. A common attempt looks like this:
@@ -56,11 +53,9 @@ but such functions can’t be implemented in a way that behaves correctly. A com
 ```cpp
 // another dangerous (and incorrect) way to avoid
 // returning an object
-const Rational& operator*(const Rational& lhs,
-                                const Rational& rhs)
-{
+const Rational& operator*(const Rational& lhs, const Rational& rhs) {
   Rational result(lhs.numerator() * rhs.numerator(),
-                      lhs.denominator() * rhs.denominator());
+                  lhs.denominator() * rhs.denominator());
   return result;
 }
 ```
@@ -76,11 +71,9 @@ It is frequently possible to write functions that return objects in such a way t
 ```cpp
 // an efficient and correct way to implement a
 // function that returns an object
-const Rational operator*(const Rational& lhs,
-                               const Rational& rhs)
-{
+const Rational operator*(const Rational& lhs, const Rational& rhs) {
   return Rational(lhs.numerator() * rhs.numerator(),
-                      lhs.denominator() * rhs.denominator());
+                  lhs.denominator() * rhs.denominator());
 }
 ```
 
@@ -88,7 +81,7 @@ Look closely at the expression being returned. It looks like you’re calling a 
 
 ```cpp
 Rational(lhs.numerator() * rhs.numerator(),
-           lhs.denominator() * rhs.denominator());
+         lhs.denominator() * rhs.denominator());
 ```
 
 and it is this temporary object the function is copying for its return value.
@@ -99,7 +92,7 @@ This business of returning constructor arguments instead of local objects doesn�
 Rational a = 10;
 Rational b(1, 2);
 
-Rational c = a * b;             // operator* is called here
+Rational c = a * b;  // operator* is called here
 ```
 
 your compilers are allowed to eliminate both the temporary inside `operator*` <em>and</em> the temporary returned by `operator*`. They can construct the object defined by the `return` expression <em>inside the memory allotted for the object</em> `c`. If your compilers do this, the total cost of temporary objects as a result of your calling `operator*` is zero: no temporaries are created. Instead, you pay for only one constructor call — the one to create `c`. Furthermore, you can’t do any better than this, because `c` is a named object, and named objects can’t be eliminated (see also [Item 22](./item-22.md)).† You can, however, eliminate the overhead of the call to `operator*` by declaring that function `inline`:
@@ -107,11 +100,9 @@ your compilers are allowed to eliminate both the temporary inside `operator*` <e
 ```cpp
 // the most efficient way to write a function returning
 // an object
-inline const Rational operator*(const Rational& lhs,
-                                       const Rational& rhs)
-{
+inline const Rational operator*(const Rational& lhs, const Rational& rhs) {
   return Rational(lhs.numerator() * rhs.numerator(),
-                      lhs.denominator() * rhs.denominator());
+                  lhs.denominator() * rhs.denominator());
 }
 ```
 

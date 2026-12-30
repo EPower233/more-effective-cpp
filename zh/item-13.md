@@ -5,23 +5,22 @@
 我们首先讨论通过指针方式捕获异常（catch by pointer）。从 throw 处传递一个异常到 catch 子句是一个缓慢的过程，在理论上这种方法的实现对于这个过程来说是效率最高的。因为在传递异常信息时，只有采用通过指针抛出异常的方法才能够做到不拷贝对象（参见条款 [M12](./item-12.md)），例如：
 
 ~~~cpp
-class exception { ... };          // 来自标准C++库（STL）
-                                  // 中的异常类层次
-                                  // （参见条款12）
-void someFunction()
-{
-  static exception ex;            // 异常对象
+class exception {
   ...
-  throw &ex;                      // 抛出一个指针，指向ex
+};  // 来自标准C++库（STL）
+    // 中的异常类层次
+    // （参见条款12）
+void someFunction() {
+  static exception ex;  // 异常对象
+  ...
+  throw &ex;  // 抛出一个指针，指向ex
   ...
 }
-void doSomething()
-{
+void doSomething() {
   try {
-    someFunction();               // 抛出一个 exception*
-  }
-  catch (exception *ex) {         // 捕获 exception*;
-    ...                           // 没有对象被拷贝
+    someFunction();          // 抛出一个 exception*
+  } catch (exception* ex) {  // 捕获 exception*;
+    ...                      // 没有对象被拷贝
   }
 }
 ~~~
@@ -29,14 +28,13 @@ void doSomething()
 这看上去很不错，但是实际情况却不是这样。为了能让程序正常运行，程序员定义异常对象时必须确保当程序控制权离开抛出指针的函数后，对象还能够继续生存。全局与静态对象都能够做到这一点，但是程序员很容易忘记这个约束。如果真是如此的话，他们会这样写代码：
 
 ~~~cpp
-void someFunction()
-{
-  exception ex;                   // 局部异常对象;
-                                  // 当退出函数的生存空间时
-                                  // 这个对象将被释放。
+void someFunction() {
+  exception ex;  // 局部异常对象;
+                 // 当退出函数的生存空间时
+                 // 这个对象将被释放。
   ...
-  throw &ex;                      // 抛出一个指针，指向
-  ...                             // 已被释放的对象
+  throw &ex;  // 抛出一个指针，指向
+  ...         // 已被释放的对象
 }
 ~~~
 
@@ -45,14 +43,13 @@ void someFunction()
 另一种抛出指针的方法是建立一个堆对象（new heap object）：
 
 ~~~cpp
-void someFunction()
-{
+void someFunction() {
   ...
-  throw new exception;            // 抛出一个指针，指向一个在堆中
-  ...                             // 建立的对象(希望
-}                                 // 操作符new — 参见条款M8—
-                                  // 自己不要再抛出一个
-                                  // 异常!)
+  throw new exception;  // 抛出一个指针，指向一个在堆中
+  ...                   // 建立的对象(希望
+}  // 操作符new — 参见条款M8—
+// 自己不要再抛出一个
+// 异常!)
 ~~~
 
 这避免了捕获一个指向已被释放对象的指针的问题，但是 catch 子句的作者又面临一个令人头疼的问题：他们是否应该删除他们接受的指针？如果是在堆中建立的异常对象，那他们必须删除它，否则会造成资源泄漏。如果不是在堆中建立的异常对象，他们绝对不能删除它，否则程序的行为将不可预测。该如何做呢？

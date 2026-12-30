@@ -9,7 +9,7 @@ Unfortunately, it’s easy to write functions that make this terrible thing occu
 Consider a declaration for a function `f1` that has no exception specification. Such a function may throw any kind of exception:
 
 ```cpp
-extern void f1();               // might throw anything
+extern void f1();  // might throw anything
 ```
 
 Now consider a function `f2` that claims, through its exception specification, it will throw only exceptions of type `int`:
@@ -21,11 +21,10 @@ void f2() throw(int);
 It is perfectly legal C++ for `f2` to call `f1`, even though `f1` might throw an exception that would violate `f2`’s exception specification:
 
 ```cpp
-void f2() throw(int)
-{
+void f2() throw(int) {
   ...
-  f1();                  // legal even though f1 might throw
-                         // something besides an int
+  f1();  // legal even though f1 might throw
+         // something besides an int
   ...
 }
 ```
@@ -36,9 +35,8 @@ Because your compilers are content to let you call functions whose exception spe
 
 ```cpp
 // a poorly designed template wrt exception specifications
-template<class T>
-bool operator==(const T& lhs, const T& rhs) throw()
-{
+template <class T>
+bool operator==(const T& lhs, const T& rhs) throw() {
   return &lhs == &rhs;
 }
 ```
@@ -54,32 +52,30 @@ A second technique you can use to avoid calls to `unexpected` is to omit excepti
 ```cpp
 // Function pointer type for a window system callback
 // when a window system event occurs
-typedef void (*CallBackPtr)(int eventXLocation,
-                                  int eventYLocation,
-                                  void *dataToPassBack);
+typedef void (*CallBackPtr)(int   eventXLocation,
+                            int   eventYLocation,
+                            void* dataToPassBack);
 
 // Window system class for holding onto callback
 // functions registered by window system clients
 class CallBack {
 public:
-  CallBack(CallBackPtr fPtr, void *dataToPassBack)
-  : func(fPtr), data(dataToPassBack) {}
+  CallBack(CallBackPtr fPtr, void* dataToPassBack)
+      : func(fPtr), data(dataToPassBack) {}
 
-  void makeCallBack(int eventXLocation,
-                        int eventYLocation) const throw();
+  void makeCallBack(int eventXLocation, int eventYLocation) const throw();
 
 private:
-  CallBackPtr func;               // function to call when
-                                  // callback is made
+  CallBackPtr func;  // function to call when
+                     // callback is made
 
-  void *data;                     // data to pass to callback
-};                                // function
+  void* data;  // data to pass to callback
+};  // function
 
 // To implement the callback, we call the registered func-
 // tion with event's coordinates and the registered data
-void CallBack::makeCallBack(int eventXLocation,
-                                 int eventYLocation) const throw()
-{
+void CallBack::makeCallBack(int eventXLocation, int eventYLocation) const
+    throw() {
   func(eventXLocation, eventYLocation, data);
 }
 ```
@@ -89,34 +85,33 @@ Here the call to `func` in `makeCallBack` runs the risk of a violated exception 
 This problem can be eliminated by tightening the exception specification in the `CallBackPtr` typedef:†
 
 ```cpp
-typedef void (*CallBackPtr)(int eventXLocation,
-                                  int eventYLocation,
-                                  void *dataToPassBack) throw();
+typedef void (*CallBackPtr)(int   eventXLocation,
+                            int   eventYLocation,
+                            void* dataToPassBack) throw();
 ```
 
 Given this typedef, it is now an error to register a `callback` function that fails to guarantee it throws nothing:
 
 ```cpp
 // a callback function without an exception specification
-void callBackFcn1(int eventXLocation, int eventYLocation,
-                      void *dataToPassBack);
+void callBackFcn1(int eventXLocation, int eventYLocation, void* dataToPassBack);
 
-void *callBackData;
+void* callBackData;
 
 ...
 
 CallBack c1(callBackFcn1, callBackData);
-                                // error! callBackFcn1
-                                // might throw an exception
+// error! callBackFcn1
+// might throw an exception
 
 // a callback function with an exception specification
-void callBackFcn2(int eventXLocation,
-                      int eventYLocation,
-                      void *dataToPassBack) throw();
+void callBackFcn2(int   eventXLocation,
+                  int   eventYLocation,
+                  void* dataToPassBack) throw();
 
 CallBack c2(callBackFcn2, callBackData);
-                                // okay, callBackFcn2 has a
-                                // conforming ex. spec.
+// okay, callBackFcn2 has a
+// conforming ex. spec.
 ```
 
 This checking of exception specifications when passing function pointers is a relatively recent addition to the language, so don’t be surprised if your compilers don’t yet support it. If they don’t, it’s up to you to ensure you don’t make this kind of mistake.
@@ -128,13 +123,13 @@ Now, an ounce of prevention may be better than a pound of cure, but sometimes pr
 If preventing unexpected exceptions isn’t practical, you can exploit the fact that C++ allows you to replace unexpected exceptions with exceptions of a different type. For example, suppose you’d like all unexpected exceptions to be replaced by `UnexpectedException` objects. You can set it up like this,
 
 ```cpp
-class UnexpectedException {};     // all unexpected exception
-                                  // objects will be replaced
-                                  // by objects of this type
+class UnexpectedException {};  // all unexpected exception
+                               // objects will be replaced
+                               // by objects of this type
 
-void convertUnexpected()          // function to call if
-{                                 // an unexpected exception
-  throw UnexpectedException();    // is thrown
+void convertUnexpected()        // function to call if
+{                               // an unexpected exception
+  throw UnexpectedException();  // is thrown
 }
 ```
 
@@ -149,15 +144,15 @@ Once you’ve done this, any unexpected exception results in `convertUnexpected`
 Another way to translate unexpected exceptions into a well known type is to rely on the fact that if the `unexpected` function’s replacement rethrows the current exception, that exception will be replaced by a new exception of the standard type `bad_exception`. Here’s how you’d arrange for that to happen:
 
 ```cpp
-void convertUnexpected()          // function to call if
-{                                 // an unexpected exception
-  throw;                          // is thrown; just rethrow
-}                                 // the current exception
+void convertUnexpected()  // function to call if
+{                         // an unexpected exception
+  throw;                  // is thrown; just rethrow
+}  // the current exception
 
 set_unexpected(convertUnexpected);
-                                  // install convertUnexpected
-                                  // as the unexpected
-                                  // replacement
+// install convertUnexpected
+// as the unexpected
+// replacement
 ```
 
 If you do this and you include `bad_exception` (or its base class, the standard class `exception`) in all your exception specifications, you’ll never have to worry about your program halting if an unexpected exception is encountered. Instead, any wayward exception will be replaced by a `bad_exception`, and that exception will be propagated in the stead of the original one.
@@ -165,21 +160,19 @@ If you do this and you include `bad_exception` (or its base class, the standard 
 By now you understand that exception specifications can be a lot of trouble. Compilers perform only partial checks for their consistent usage, they’re problematic in templates, they’re easy to violate inadvertently, and, by default, they lead to abrupt program termination when they’re violated. Exception specifications have another drawback, too, and that’s that they result in `unexpected` being invoked even when a higher-level caller is prepared to cope with the exception that’s arisen. For example, consider this code, which is taken almost verbatim from [Item 11](./item-11.md):
 
 ```cpp
-class Session {                  // for modeling online
-public:                          // sessions
+class Session {  // for modeling online
+public:          // sessions
   ~Session();
   ...
 
 private:
-  static void logDestruction(Session *objAddr) throw();
+  static void logDestruction(Session* objAddr) throw();
 };
 
-Session::~Session()
-{
+Session::~Session() {
   try {
     logDestruction(this);
-  }
-  catch (...) {}
+  } catch (...) {}
 }
 ```
 

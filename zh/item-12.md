@@ -3,18 +3,20 @@
 从语法上看，在函数里声明参数与在 catch 子句中声明参数几乎没有什么差别：
 
 ~~~cpp
-class Widget { ... };                 //一个类，具体是什么类
-                                 // 在这里并不重要
-void f1(Widget w);                    // 一些函数，其参数分别为
-void f2(Widget& w);                   // Widget, Widget&,或
-void f3(const Widget& w);             // Widget* 类型
-void f4(Widget *pw);
-void f5(const Widget *pw);
-catch (Widget w) ...                  //一些catch 子句，用来
-catch (Widget& w)   ...               //捕获异常，异常的类型为
-catch (const Widget& w) ...           // Widget, Widget&, 或
-catch (Widget *pw) ...                // Widget*
-catch (const Widget *pw) ...
+class Widget {
+  ...
+};                         //一个类，具体是什么类
+                           // 在这里并不重要
+void f1(Widget w);         // 一些函数，其参数分别为
+void f2(Widget& w);        // Widget, Widget&,或
+void f3(const Widget& w);  // Widget* 类型
+void f4(Widget* pw);
+void f5(const Widget* pw);
+catch (Widget w)...             //一些catch 子句，用来
+    catch (Widget& w)...        //捕获异常，异常的类型为
+    catch (const Widget& w)...  // Widget, Widget&, 或
+    catch (Widget* pw)...       // Widget*
+    catch (const Widget* pw)...
 ~~~
 
 你因此可能会认为用 throw 抛出一个异常到 catch 子句中与通过函数调用传递一个参数两者基本相同。这里面确有一些相同点，但是他们也存在着巨大的差异。
@@ -26,11 +28,10 @@ catch (const Widget *pw) ...
 ~~~cpp
 // 一个函数，从流中读值到Widget中
 istream operator>>(istream& s, Widget& w);
-void passAndThrowWidget()
-{
+void    passAndThrowWidget() {
   Widget localWidget;
-  cin >> localWidget;          //传递localWidget到 operator>>
-  throw localWidget;           // 抛出localWidget异常
+  cin >> localWidget;  //传递localWidget到 operator>>
+  throw localWidget;   // 抛出localWidget异常
 }
 ~~~
 
@@ -39,13 +40,12 @@ void passAndThrowWidget()
 即使被抛出的对象不会被释放，也会进行拷贝操作。例如如果 passAndThrowWidget 函数声明 localWidget 为静态变量（static），
 
 ~~~cpp
-void passAndThrowWidget()
-{
-  static Widget localWidget;        // 现在是静态变量（static）;
-                                    //一直存在至程序结束
-  cin >> localWidget;               // 象以前那样运行
-  throw localWidget;                // 仍将对localWidget
-}                                   //进行拷贝操作
+void passAndThrowWidget() {
+  static Widget localWidget;  // 现在是静态变量（static）;
+                              //一直存在至程序结束
+  cin >> localWidget;         // 象以前那样运行
+  throw localWidget;          // 仍将对localWidget
+}  //进行拷贝操作
 ~~~
 
 当抛出异常时仍将复制出 localWidget 的一个拷贝。这表示即使通过引用来捕获异常，也不能在 catch 块中修改 localWidget；仅仅能修改 localWidget 的拷贝。对异常对象进行强制复制拷贝，这个限制有助于我们理解参数传递与抛出异常的第二个差异：抛出异常运行速度比参数传递要慢。
@@ -53,15 +53,18 @@ void passAndThrowWidget()
 当异常对象被拷贝时，拷贝操作是由对象的拷贝构造函数完成的。该拷贝构造函数是对象的静态类型（static type）所对应类的拷贝构造函数，而不是对象的动态类型（dynamic type）对应类的拷贝构造函数。比如以下这经过少许修改的 passAndThrowWidget：
 
 ~~~cpp
-class Widget { ... };
-class SpecialWidget: public Widget { ... };
-void passAndThrowWidget()
-{
+class Widget {
+  ...
+};
+class SpecialWidget : public Widget {
+  ...
+};
+void passAndThrowWidget() {
   SpecialWidget localSpecialWidget;
   ...
-  Widget& rw = localSpecialWidget;      // rw 引用SpecialWidget
-  throw rw;                             //它抛出一个类型为Widget
-                                        // 的异常
+  Widget& rw = localSpecialWidget;  // rw 引用SpecialWidget
+  throw rw;                         //它抛出一个类型为Widget
+                                    // 的异常
 }
 ~~~
 
@@ -70,16 +73,16 @@ void passAndThrowWidget()
 异常是其它对象的拷贝，这个事实影响到你如何在 catch 块中再抛出一个异常。比如下面这两个 catch 块，乍一看好像一样：
 
 ~~~cpp
-catch (Widget& w)                 // 捕获Widget异常
+catch (Widget& w)  // 捕获Widget异常
 {
-  ...                             // 处理异常
-  throw;                          // 重新抛出异常，让它
-}                                 // 继续传递
-catch (Widget& w)                 // 捕获Widget异常
+  ...     // 处理异常
+  throw;  // 重新抛出异常，让它
+}  // 继续传递
+catch (Widget& w)  // 捕获Widget异常
 {
-  ...                             // 处理异常
-  throw w;                        // 传递被捕获异常的
-}                                 // 拷贝
+  ...       // 处理异常
+  throw w;  // 传递被捕获异常的
+}  // 拷贝
 ~~~
 
 这两个 catch 块的差别在于第一个 catch 块中重新抛出的是当前捕获的异常，而第二个 catch 块中重新抛出的是当前捕获异常的一个新的拷贝。如果忽略生成额外拷贝的系统开销，这两种方法还有差异么？
@@ -89,11 +92,11 @@ catch (Widget& w)                 // 捕获Widget异常
 让我们测试一下下面这三种用来捕获 Widget 异常的 catch 子句，异常是做为 `passAndThrowWidget` 抛出的：
 
 ~~~cpp
-catch (Widget w) ...                // 通过传值捕获异常
-catch (Widget& w) ...               // 通过传递引用捕获
+catch (Widget w)...             // 通过传值捕获异常
+    catch (Widget& w)...        // 通过传递引用捕获
                                 // 异常
-catch (const Widget& w) ...         //通过传递指向const的引用
-                               //捕获异常
+    catch (const Widget& w)...  //通过传递指向const的引用
+                                //捕获异常
 ~~~
 
 我们立刻注意到了传递参数与传递异常的另一个差异。一个被异常抛出的对象（刚才解释过，总是一个临时对象）可以通过普通的引用捕获；它不需要通过指向 const 对象的引用（reference-to-const）捕获。在函数调用中不允许转递一个临时对象到一个非 const 引用类型的参数里（参见条款 [M19](./item-19.md)），但是在异常中却被允许。
@@ -101,14 +104,14 @@ catch (const Widget& w) ...         //通过传递指向const的引用
 让我们先不管这个差异，回到异常对象拷贝的测试上来。我们知道当用传值的方式传递函数的参数，我们制造了被传递对象的一个拷贝（参见 Effective `C++` 条款 22），并把这个拷贝存储到函数的参数里。同样我们通过传值的方式传递一个异常时，也是这么做的。当我们这样声明一个 catch 子句时：
 
 ~~~cpp
-catch (Widget w) ...                // 通过传值捕获
+catch (Widget w)...  // 通过传值捕获
 ~~~
 
 会建立两个被抛出对象的拷贝，一个是所有异常都必须建立的临时对象，第二个是把临时对象拷贝进 w 中（WQ 加注，重要：是两个！）。同样，当我们通过引用捕获异常时，
 
 ~~~cpp
-catch (Widget& w) ...               // 通过引用捕获
-catch (const Widget& w) ...         //也通过引用捕获
+catch (Widget& w)...            // 通过引用捕获
+    catch (const Widget& w)...  //也通过引用捕获
 ~~~
 
 这仍旧会建立一个被抛出对象的拷贝：拷贝同样是一个临时对象。相反当我们通过引用传递函数参数时，没有进行对象拷贝。当抛出一个异常时，系统构造的（以后会析构掉）被抛出对象的拷贝数比以相同对象做为参数传递给函数时构造的拷贝数要多一个。
@@ -118,28 +121,26 @@ catch (const Widget& w) ...         //也通过引用捕获
 对象从函数的调用处传递到函数参数里与从异常抛出点传递到 catch 子句里所采用的方法不同，这只是参数传递与异常传递的区别的一个方面；第二个差异是在函数调用者或抛出异常者与被调用者或异常捕获者之间的类型匹配的过程不同。比如在标准数学库（the standard math library）中 sqrt 函数：
 
 ~~~cpp
-double sqrt(double);                 // from <cmath> or <math.h>
+double sqrt(double);  // from <cmath> or <math.h>
 ~~~
 
 我们能这样计算一个整数的平方根，如下所示：
 
 ~~~cpp
-int i;
+int    i;
 double sqrtOfi = sqrt(i);
 ~~~
 
 毫无疑问，`C++` 允许进行从 int 到 double 的隐式类型转换，所以在 sqrt 的调用中，i 被悄悄地转变为 double 类型，并且其返回值也是 double。（有关隐式类型转换的详细讨论参见条款 [M5](./item-05.md)）一般来说，catch 子句匹配异常类型时不会进行这样的转换。见下面的代码：
 
 ~~~cpp
-void f(int value)
-{
+void f(int value) {
   try {
-    if (someFunction()) {      // 如果 someFunction()返回
-      throw value;             //真，抛出一个整形值
-    ...
+    if (someFunction()) {  // 如果 someFunction()返回
+      throw value;         //真，抛出一个整形值
+      ...
     }
-  }
-  catch (double d) {           // 只处理double类型的异常
+  } catch (double d) {  // 只处理double类型的异常
     ...
   }
   ...
@@ -155,20 +156,20 @@ void f(int value)
 这种派生类与基类（inheritance\_based）间的异常类型转换可以作用于数值、引用以及指针上：
 
 ~~~cpp
-catch (runtime_error) ...               // can catch errors of type
-catch (runtime_error&) ...              // runtime_error,
-catch (const runtime_error&) ...        // range_error, or
-                                 // overflow_error
-catch (runtime_error*) ...              // can catch errors of type
-catch (const runtime_error*) ...        // runtime_error*,
-                                        // range_error*, or
-                                        // overflow_error*
+catch (runtime_error)...             // can catch errors of type
+    catch (runtime_error&)...        // runtime_error,
+    catch (const runtime_error&)...  // range_error, or
+                                     // overflow_error
+    catch (runtime_error*)...        // can catch errors of type
+    catch (const runtime_error*)...  // runtime_error*,
+                                     // range_error*, or
+                                     // overflow_error*
 ~~~
 
 第二种是允许从一个类型化指针（typed pointer）转变成无类型指针（untyped pointer），所以带有 const void\* 指针的 catch 子句能捕获任何类型的指针类型异常：
 
 ~~~cpp
-catch (const void*) ...                 //捕获任何指针类型异常
+catch (const void*)...  //捕获任何指针类型异常
 ~~~
 
 传递参数和传递异常间最后一点差别是 catch 子句匹配顺序总是取决于它们在程序中出现的顺序。因此一个派生类异常可能被处理其基类异常的 catch 子句捕获，即使同时存在有能直接处理该派生类异常的 catch 子句，与相同的 try 块相对应。例如：
@@ -176,16 +177,15 @@ catch (const void*) ...                 //捕获任何指针类型异常
 ~~~cpp
 try {
   ...
-}
-catch (logic_error& ex) {              // 这个catch块 将捕获
-  ...                                  // 所有的logic_error
-}                                      // 异常, 包括它的派生类
+} catch (logic_error& ex) {  // 这个catch块 将捕获
+  ...                        // 所有的logic_error
+}  // 异常, 包括它的派生类
 
-catch (invalid_argument& ex) {         // 这个块永远不会被执行
-  ...                                  //因为所有的
-}                                      // invalid_argument
-                                       // 异常 都被上面的
-                                       // catch子句捕获。
+catch (invalid_argument& ex) {  // 这个块永远不会被执行
+  ...                           //因为所有的
+}  // invalid_argument
+// 异常 都被上面的
+// catch子句捕获。
 ~~~
 
 与上面这种行为相反，当你调用一个虚拟函数时，被调用的函数位于与发出函数调用的对象的动态类型（dynamic type）最相近的类里。你可以这样说虚拟函数采用最优适合法，而异常处理采用的是最先适合法。如果一个处理派生类异常的 catch 子句位于处理基类异常的 catch 子句后面，编译器会发出警告。（因为这样的代码在 `C++` 里通常是不合法的。）不过你最好做好预先防范：不要把处理基类异常的 catch 子句放在处理派生类异常的 catch 子句的前面。象上面那个例子，应该这样去写：
@@ -193,12 +193,10 @@ catch (invalid_argument& ex) {         // 这个块永远不会被执行
 ~~~cpp
 try {
   ...
-}
-catch (invalid_argument& ex) {          // 处理 invalid_argument
-  ...                                   //异常
-}
-catch (logic_error& ex) {               // 处理所有其它的
-  ...                                   // logic_errors异常
+} catch (invalid_argument& ex) {  // 处理 invalid_argument
+  ...                             //异常
+} catch (logic_error& ex) {       // 处理所有其它的
+  ...                             // logic_errors异常
 }
 ~~~
 

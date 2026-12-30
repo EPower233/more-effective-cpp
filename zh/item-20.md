@@ -14,8 +14,7 @@ public:
 };
 
 // 有关为什么返回值是const的解释，参见条款M6,
-const Rational operator*(const Rational& lhs,
-                         const Rational& rhs);
+const Rational operator*(const Rational& lhs, const Rational& rhs);
 ~~~
 
 甚至不用看 `operator*`的代码，我们就知道它肯定要返回一个对象，因为它返回的是两个任意数字的计算结果。这些结果是任意的数字。`operator*`如何能避免建立新对象来容纳它们的计算结果呢？这是不可能的，所以它必须得建立新对象并返回它。不过 `C++` 程序员仍然花费大量的精力寻找传说中的方法，能够去除传值返回的对象（参见 Effective `C++` 条款 23 和条款 31）。
@@ -24,11 +23,10 @@ const Rational operator*(const Rational& lhs,
 
 ~~~cpp
 // 一种不合理的避免返回对象的方法
-const Rational * operator*(const Rational& lhs,
-                           const Rational& rhs);
-Rational a = 10;
-Rational b(1, 2);
-Rational c = *(a * b);             //你觉得这样很“正常”么？
+const Rational* operator*(const Rational& lhs, const Rational& rhs);
+Rational        a = 10;
+Rational        b(1, 2);
+Rational        c = *(a * b);  //你觉得这样很“正常”么？
 ~~~
 
 它也引发出一个问题。调用者应该删除函数返回对象的指针么？答案通常是肯定的，并且通常会导致资源泄漏。
@@ -37,11 +35,10 @@ Rational c = *(a * b);             //你觉得这样很“正常”么？
 
 ~~~cpp
 //一种危险的(和不正确的)方法，用来避免返回对象
-const Rational& operator*(const Rational& lhs,
-                          const Rational& rhs);
-Rational a = 10;
-Rational b(1, 2);
-Rational c = a * b;                          // 看上去很合理
+const Rational& operator*(const Rational& lhs, const Rational& rhs);
+Rational        a = 10;
+Rational        b(1, 2);
+Rational        c = a * b;  // 看上去很合理
 ~~~
 
 但是函数不能被正确地实现。一种尝试的方法是这样的:
@@ -49,12 +46,10 @@ Rational c = a * b;                          // 看上去很合理
 ~~~cpp
 // 另一种危险的方法 (和不正确的)方法，用来
 // 避免返回对象
-const Rational& operator*(const Rational& lhs,
-                          const Rational& rhs)
-{
+const Rational& operator*(const Rational& lhs, const Rational& rhs) {
   Rational result(lhs.numerator() * rhs.numerator(),
                   lhs.denominator() * rhs.denominator());
-  return result;//WQ加注 返回时，其指向的对象已经不存在了
+  return result;  //WQ加注 返回时，其指向的对象已经不存在了
 }
 ~~~
 
@@ -69,9 +64,7 @@ const Rational& operator*(const Rational& lhs,
 ~~~cpp
 // 一种高效和正确的方法，用来实现
 // 返回对象的函数
-const Rational operator*(const Rational& lhs,
-                         const Rational& rhs)
-{
+const Rational operator*(const Rational& lhs, const Rational& rhs) {
   return Rational(lhs.numerator() * rhs.numerator(),
                   lhs.denominator() * rhs.denominator());
 }
@@ -91,7 +84,7 @@ Rational(lhs.numerator() * rhs.numerator(),
 ~~~cpp
 Rational a = 10;
 Rational b(1, 2);
-Rational c = a * b;                          // 在这里调用operator*
+Rational c = a * b;  // 在这里调用operator*
 ~~~
 
 编译器就会被允许消除在 `operator*`内的临时变量和 `operator*`返回的临时变量。它们能在为目标 c 分配的内存里构造 return 表达式定义的对象。如果你的编译器这样去做，调用 `operator*`的临时对象的开销就是零：没有建立临时对象。你的代价就是调用一个构造函数――建立 c 时调用的构造函数。而且你不能比这做得更好了，因为 c 是命名对象，命名对象不能被消除（参见条款 [M22](./item-22.md)）。不过你还可以通过把函数声明为 inline 来消除 `operator*`的调用开销（不过首先参见 Effective `C++` 条款 33）：
@@ -99,9 +92,7 @@ Rational c = a * b;                          // 在这里调用operator*
 ~~~cpp
 // the most efficient way to write a function returning
 // an object
-inline const Rational operator*(const Rational& lhs,
-                                const Rational& rhs)
-{
+inline const Rational operator*(const Rational& lhs, const Rational& rhs) {
   return Rational(lhs.numerator() * rhs.numerator(),
                   lhs.denominator() * rhs.denominator());
 }

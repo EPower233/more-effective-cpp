@@ -13,10 +13,12 @@
 ## 引用计数
 
 ~~~cpp
-class String { ... };            // 一个string 类 (the standard
-                                // string type may be implemented
-                                // as described below, but it
-                                // doesn't have to be)
+class String {
+  ...
+};  // 一个string 类 (the standard
+    // string type may be implemented
+    // as described below, but it
+    // doesn't have to be)
 String s1 = "Hello";
 String s2 = s1;  // 调用 string 拷贝构造函数
 ~~~
@@ -26,8 +28,8 @@ String s2 = s1;  // 调用 string 拷贝构造函数
 懒惰能就是少工作。不应该赋给 s2 一个 s1 的拷贝，而是让 s2 与 s1 共享一个值。我们只须做一些记录以便知道谁在共享什么，就能够省掉调用 new 和拷贝字符的开销。事实上 s1 和 s2 共享一个数据结构，这对于 client 来说是透明的，对于下面的例子来说，这没有什么差别，因为它们只是读数据：
 
 ~~~cpp
-cout << s1;                              // 读s1的值
-cout << s1 + s2;                         // 读s1和s2的值
+cout << s1;       // 读s1的值
+cout << s1 + s2;  // 读s1和s2的值
 ~~~
 
 仅仅当这个或那个 string 的值被修改时，共享同一个值的方法才会造成差异。仅仅修改一个 string 的值，而不是两个都被修改，这一点是极为重要的。例如这条语句：
@@ -47,11 +49,11 @@ s2.convertToUpperCase();
 继续讨论上面的 reference-counting string 对象。来看看使用 lazy evaluation 的第二种方法。考虑这样的代码：
 
 ~~~cpp
-String s = "Homer's Iliad";            // 假设是一个
-                                      // reference-counted string
+String s = "Homer's Iliad";  // 假设是一个
+                             // reference-counted string
 ...
-cout << s[3];                         // 调用 operator[] 读取s[3]
-s[3] = 'x';                           // 调用 operator[] 写入 s[3]
+cout << s[3];  // 调用 operator[] 读取s[3]
+s[3] = 'x';    // 调用 operator[] 写入 s[3]
 ~~~
 
 首先调用 `operator[]`用来读取 string 的部分值，但是第二次调用该函数是为了完成写操作。我们应能够区别对待读调用和写调用，因为读取 reference-counted string 是很容易的，而写入这个 string 则需要在写入前对该 string 值制作一个新拷贝。
@@ -63,12 +65,12 @@ s[3] = 'x';                           // 调用 operator[] 写入 s[3]
 第三个 lazy evaluation 的例子，假设你的程序使用了一些包含许多字段的大型对象。这些对象的生存期超越了程序运行期，所以它们必须被存储在数据库里。每一个对都有一个唯一的对象标识符，用来从数据库中重新获得对象：
 
 ~~~cpp
-class LargeObject {                        // 大型持久对象
+class LargeObject {  // 大型持久对象
 public:
-  LargeObject(ObjectID id);                // 从磁盘中恢复对象
-  const string& field1() const;            // field 1的值
-  int field2() const;                      // field 2的值
-  double field3() const;                   // ...
+  LargeObject(ObjectID id);      // 从磁盘中恢复对象
+  const string& field1() const;  // field 1的值
+  int           field2() const;  // field 2的值
+  double        field3() const;  // ...
   const string& field4() const;
   const string& field5() const;
   ...
@@ -78,9 +80,8 @@ public:
 现在考虑一下从磁盘中恢复 LargeObject 的开销：
 
 ~~~cpp
-void restoreAndProcessObject(ObjectID id)
-{
-  LargeObject object(id);                  // 恢复对象
+void restoreAndProcessObject(ObjectID id) {
+  LargeObject object(id);  // 恢复对象
   ...
 }
 ~~~
@@ -88,12 +89,9 @@ void restoreAndProcessObject(ObjectID id)
 因为 LargeObject 对象实例很大，为这样的对象获取所有的数据，数据库的操作的开销将非常大，特别是如果从远程数据库中获取数据和通过网络发送数据时。而在这种情况下，不需要读去所有数据。例如，考虑这样一个程序：
 
 ~~~cpp
-void restoreAndProcessObject(ObjectID id)
-{
+void restoreAndProcessObject(ObjectID id) {
   LargeObject object(id);
-  if (object.field2() == 0) {
-    cout << "Object " << id << ": null field2.\n";
-  }
+  if (object.field2() == 0) { cout << "Object " << id << ": null field2.\n"; }
 }
 ~~~
 
@@ -167,10 +165,9 @@ const string& LargeObject::field1() const
 
 ~~~cpp
 // 使用老式的cast，来模仿mutable
-const string& LargeObject::field1() const
-{
-  LargeObject * const fakeThis = (LargeObject* const)this;
-  ...                                        // as above
+const string& LargeObject::field1() const {
+  LargeObject* const fakeThis = (LargeObject* const)this;
+  ...  // as above
 }
 ~~~
 
@@ -181,12 +178,14 @@ const string& LargeObject::field1() const
 有关 lazy evaluation 的最后一个例子来自于数字程序。考虑这样的代码：
 
 ~~~cpp
-template<class T>
-class Matrix { ... };                         // for homogeneous matrices
-Matrix<int> m1(1000, 1000);                   // 一个 1000 ＊ 1000 的矩阵
-Matrix<int> m2(1000, 1000);                   // 同上
+template <class T>
+class Matrix {
+  ...
+};                           // for homogeneous matrices
+Matrix<int> m1(1000, 1000);  // 一个 1000 ＊ 1000 的矩阵
+Matrix<int> m2(1000, 1000);  // 同上
 ...
-Matrix<int> m3 = m1 + m2;                     // m1＋m2
+Matrix<int> m3 = m1 + m2;  // m1＋m2
 ~~~
 
 通常 operator 的实现使用 eagar evaluation：在这种情况下，它会计算和返回 m1 与 m2 的和。这个计算量相当大（1000000 次加法运算），当然系统也会分配内存来存储这些值。
@@ -197,7 +196,7 @@ lazy evaluation 方法说这样做工作太多，所以还是不要去做。而�
 
 ~~~cpp
 Matrix<int> m4(1000, 1000);
-...                                           // 赋给m4一些值
+...  // 赋给m4一些值
 m3 = m4 * m1;
 ~~~
 
@@ -208,7 +207,7 @@ m3 = m4 * m1;
 但是如果这就是使用 lazy evaluation 唯一的时机，那就太不值得了。一个更常见的应用领域是当我们仅仅需要计算结果的一部分时。例如假设我们初始化 m3 的值为 m1 和 m2 的和，然后象这样使用 m3：
 
 ~~~cpp
-cout << m3[4];                                // 打印m3的第四行
+cout << m3[4];  // 打印m3的第四行
 ~~~
 
 很明显，我们不能再懒惰了，应该计算 m3 的第四行值。但是我们也不能雄心过大，我们没有理由计算 m3 第四行以外的结果；m3 其余的部分仍旧保持未计算的状态直到确实需要它们的值。很走运，我们一直不需要。
@@ -218,16 +217,16 @@ cout << m3[4];                                // 打印m3的第四行
 公正地讲，懒惰有时也会失败。如果这样使用 m3：
 
 ~~~cpp
-cout << m3;                                  // 打印m3所有的值
+cout << m3;  // 打印m3所有的值
 ~~~
 
 一切都完了，我们必须计算 m3 的全部数值。同样如果修改 m3 所依赖的任一个矩阵，我们也必须立即计算：
 
 ~~~cpp
-m3 = m1 + m2;                                // 记住m3是m1与m2的和
-                                             //
-m1 = m4;                                     // 现在m3是m2与m1的旧值之和！
-                                             //
+m3 = m1 + m2;  // 记住m3是m1与m2的和
+               //
+m1 = m4;       // 现在m3是m2与m1的旧值之和！
+               //
 ~~~
 
 这里我们我们必须采取措施确保赋值给 m1 以后不会改变 m3。在 `Matrix<int>` 赋值操作符里，我们能够在改变 m1 之前捕获 m3 的值，或者我们可以给 m1 的旧值制作一个拷贝让 m3 依赖于这个拷贝计算，我们必须采取措施确保 m1 被赋值以后 m3 的值保持不变。其它可能会修改矩阵的函数都必须用同样的方式处理。
